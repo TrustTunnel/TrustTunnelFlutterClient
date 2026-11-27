@@ -27,8 +27,10 @@ jobs:
       - uses: AdGuardSoftwareLimited/actions/actions/epoch-version-metadata@master
         id: meta
 
-      # The shared workflows cannot reference caller secrets in `with`, so the
-      # GitHub Packages token is passed to them as a job output.
+      # The shared workflows cannot read caller secrets: `secrets` is not
+      # allowed in a reusable workflow's `with`, and GitHub drops job outputs
+      # that contain a secret. This output cannot carry GPR_KEY yet; the
+      # shared workflows need packages/secret support (see the PR description).
       - name: Expose the GitHub Packages token
         id: gpr
         env:
