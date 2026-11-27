@@ -7,10 +7,10 @@ import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
 import 'package:trusttunnel/widgets/custom_alert_dialog.dart';
 
-/// Shows a full-window confirmation dialog for the form that contains [context].
+/// Asks whether to close the form that contains [context].
 ///
-/// Confirmation closes the form if its route is still current. If the form
-/// route closes first, this function dismisses its dialog.
+/// The dialog covers the whole window. It closes when the form route closes.
+/// Confirmation closes the form if its route is still current.
 void showDiscardChangesDialog(BuildContext context) {
   final formRoute = ModalRoute.of(context);
   if (formRoute == null || !formRoute.isCurrent) {
