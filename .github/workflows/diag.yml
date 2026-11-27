@@ -1,0 +1,30 @@
+name: Diag
+
+on:
+  push:
+    branches: [feature/EML-3670-move-flutter-actions-to-common-repo-fb199a8f]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  keys:
+    runs-on: [team-flutter]
+    steps:
+      - name: Authenticate to Vault
+        uses: hashicorp/vault-action@v4
+        with:
+          url: ${{ vars.VAULT_URL }}
+          method: jwt
+          path: jwt
+          role: trusttunnel-app
+          exportToken: true
+
+      - name: List trusttunnel-app secret keys
+        env:
+          VAULT_ADDR: ${{ vars.VAULT_URL }}
+        run: |
+          curl -fsS -H "X-Vault-Token: $VAULT_TOKEN" \
+            "$VAULT_ADDR/v1/secret/data/ci-secrets/trusttunnel-app" \
+            | grep -oE '"[A-Za-z0-9_]+":' | sort -u
