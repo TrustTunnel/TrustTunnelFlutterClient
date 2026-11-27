@@ -1,6 +1,7 @@
 # Make targets used exclusively by the GitHub Actions workflows.
 #
-# The shared AdGuardSoftwareLimited/flutter-actions build workflows export
+# The caller workflows export GPR_KEY (GitHub Packages) before invoking these
+# targets. The shared AdGuardSoftwareLimited/flutter-actions build workflows export
 # BUILD_NAME, BUILD_NUMBER, BUILD_MODE, SIGNING_TYPE and MACOS_SIGNING_TYPE;
 # these targets read those variables instead of taking arguments, so a workflow
 # only passes one-line commands.
