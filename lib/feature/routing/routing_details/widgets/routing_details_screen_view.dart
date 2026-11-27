@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/common/localization/extensions/locale_enum_extension.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
+import 'package:trusttunnel/common/utils/routing_profile_utils.dart';
 import 'package:trusttunnel/data/model/routing_mode.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope_controller.dart';
@@ -38,15 +39,21 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
     super.didChangeDependencies();
     _routingController = RoutingScope.controllerOf(context, listen: false);
     _detailsController = RoutingDetailsScope.controllerOf(context, aspect: RoutingDetailsScopeAspect.data);
+    final profileData = _detailsController.data;
 
     _hasErrors = _detailsController.hasInvalidRules;
     _hasChanges = _detailsController.hasChanges;
-    _name = _detailsController.name;
+    _name = profileData == null
+        ? ''
+        : RoutingProfileUtils.displayName(
+            name: profileData.name,
+            defaultProfileName: context.ln.defaultProfile,
+          );
     _isEditing = _detailsController.editing;
-    _mode = _detailsController.data.defaultMode;
+    _mode = profileData?.defaultMode ?? RoutingMode.vpn;
 
     final loadingUpdate = RoutingDetailsScope.controllerOf(context, aspect: RoutingDetailsScopeAspect.loading);
-    _loading = loadingUpdate.loading;
+    _loading = loadingUpdate.loading || profileData == null;
     _updatingPartOfProfile = loadingUpdate.updatingPartOfProfile;
   }
 
