@@ -6,23 +6,10 @@ on:
 
 permissions:
   contents: read
-  id-token: write
+  packages: read
 
 jobs:
-  vars:
-    runs-on: [team-flutter]
-    steps:
-      - name: Variable lengths
-        env:
-          V1: ${{ vars.PUBLIC_REPO_GPR_KEY }}
-          V2: ${{ vars.GPR_KEY }}
-          V3: ${{ vars.VAULT_URL }}
-        run: |
-          echo "PUBLIC_REPO_GPR_KEY len=${#V1}"
-          echo "GPR_KEY len=${#V2}"
-          echo "VAULT_URL len=${#V3}"
-
-  runner-env:
+  package-access:
     runs-on:
       - ephemeral
       - ephemeral-linux
@@ -30,10 +17,14 @@ jobs:
       - ephemeral-limit-memory-5120
       - ephemeral-limit-cpu-2
       - ephemeral-limit-disk-gb-20
-      - ephemeral-job-key-${{ github.run_id }}-diag-runner-env
+      - ephemeral-job-key-${{ github.run_id }}-diag-package-access
     container: registry.int.agrd.dev/library/flutter-mail-android:3.47.8--1
     steps:
-      - name: Check for injected GPR_KEY
+      - name: Probe GitHub Packages with GITHUB_TOKEN and with the PAT
+        env:
+          GH_TOKEN_VALUE: ${{ github.token }}
+          PAT: ${{ secrets.PUBLIC_REPO_GPR_KEY }}
+          URL: https://maven.pkg.github.com/TrustTunnel/TrustTunnelClient/com/adguard/trusttunnel/trusttunnel-client-apple/1.3.0-rc.3/TrustTunnelClient-apple-1.3.0-rc.3.zip
         run: |
-          echo "GPR_KEY len=${#GPR_KEY}"
-          env | grep -iE 'gpr|package|token' | sed 's/=.*/=<set>/' || true
+          echo "github.token status: $(curl -s -o /dev/null -w '%{http_code}' -u ":$GH_TOKEN_VALUE" "$URL")"
+          echo "PAT status: $(curl -s -o /dev/null -w '%{http_code}' -u ":$PAT" "$URL")"
