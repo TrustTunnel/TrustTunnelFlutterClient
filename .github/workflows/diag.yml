@@ -9,15 +9,7 @@ permissions:
   packages: read
 
 jobs:
-  package-access:
-    runs-on: [team-flutter]
-    steps:
-      - name: Probe GitHub Packages with GITHUB_TOKEN and with the PAT
-        env:
-          GH_TOKEN_VALUE: ${{ github.token }}
-          PAT: ${{ secrets.PUBLIC_REPO_GPR_KEY }}
-          URL: https://maven.pkg.github.com/TrustTunnel/TrustTunnelClient/com/adguard/trusttunnel/trusttunnel-client-apple/1.3.0-rc.3/TrustTunnelClient-apple-1.3.0-rc.3.zip
-        run: |
-          echo "unauthenticated: $(curl -sL -o /dev/null -w '%{http_code} %{size_download}' "$URL")"
-          echo "github.token: $(curl -sL -o /dev/null -w '%{http_code} %{size_download}' -u ":$GH_TOKEN_VALUE" "$URL")"
-          echo "PAT: $(curl -sL -o /dev/null -w '%{http_code} %{size_download}' -u ":$PAT" "$URL")"
+  call:
+    uses: ./.github/workflows/diag-child.yml
+    with:
+      token: ${{ github.token }}
