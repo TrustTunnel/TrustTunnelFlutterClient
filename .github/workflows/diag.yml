@@ -12,5 +12,6 @@ permissions:
 jobs:
   call:
     uses: ./.github/workflows/diag-child.yml
+    secrets: inherit
     with:
-      token: ${{ github.token }}
+      token: ${{ secrets.PUBLIC_REPO_GPR_KEY }}
