@@ -101,7 +101,7 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
                       ),
                       RoutingDetailsSubmitButtonSection(
                         editing: _isEditing,
-                        onPressed: !_hasErrors && _hasChanges ? _onSubmitPressed : null,
+                        onPressed: !_hasErrors && _hasChanges ? () => _onSubmitPressed(context) : null,
                       ),
                     ],
                   ),
@@ -144,14 +144,13 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
     });
   }
 
-  void _onSubmitPressed() {
+  void _onSubmitPressed(BuildContext context) {
     final fetchProfiles = _routingController.fetchProfiles;
-    final formRoute = ModalRoute.of(context);
 
     _detailsController.submit(() {
       fetchProfiles();
 
-      if (mounted && formRoute?.isCurrent == true) {
+      if (context.mounted && ModalRoute.isCurrentOf(context) == true) {
         _onSubmitted(context);
       }
     });

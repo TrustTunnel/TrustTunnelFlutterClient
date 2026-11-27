@@ -17,7 +17,6 @@ import 'package:trusttunnel/feature/vpn/widgets/vpn_scope_controller.dart';
 import 'package:trusttunnel/widgets/buttons/custom_icon_button.dart';
 import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
-import 'package:trusttunnel/widgets/discard_changes_dialog.dart';
 
 class ServerDetailsFullScreenView extends StatefulWidget {
   final Widget body;
@@ -64,67 +63,58 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_hasChanges || _loading,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) {
-        showDiscardChangesDialog(context);
-      }
-    },
-    child: Scaffold(
-      appBar: CustomAppBar(
-        actions: [
-          if (_editing)
-            Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: CustomIconButton.square(
-                icon: AssetIcons.delete,
-                color: context.colors.error,
-                size: 24,
-                onPressed: _loading ? null : _showDeleteDialog,
-              ),
-            ),
-        ],
-        leadingIconType: AppBarLeadingIconType.back,
-        centerTitle: true,
-        onBackPressed: () => Navigator.of(context).maybePop(),
-        title: _editing ? context.ln.editServer : context.ln.addServer,
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: _loading ? const SizedBox.shrink() : widget.body,
-          ),
-          const Divider(),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: CustomAppBar(
+      actions: [
+        if (_editing)
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: FilledButton(
-              onPressed: !_loading && _hasChanges ? _submit : null,
-              child: Text(
-                _editing ? context.ln.save : context.ln.add,
-              ),
+            padding: const EdgeInsets.all(4.0),
+            child: CustomIconButton.square(
+              icon: AssetIcons.delete,
+              color: context.colors.error,
+              size: 24,
+              onPressed: _loading ? null : () => _showDeleteDialog(context),
             ),
           ),
-        ],
-      ),
+      ],
+      leadingIconType: AppBarLeadingIconType.back,
+      centerTitle: true,
+      onBackPressed: () => Navigator.of(context).maybePop(),
+      title: _editing ? context.ln.editServer : context.ln.addServer,
+    ),
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: _loading ? const SizedBox.shrink() : widget.body,
+        ),
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton(
+            onPressed: !_loading && _hasChanges ? () => _submit(context) : null,
+            child: Text(
+              _editing ? context.ln.save : context.ln.add,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 
-  void _submit() {
+  void _submit(BuildContext context) {
     final fetchServers = _serversController.fetchServers;
-    final formRoute = ModalRoute.of(context);
 
     _detailsController.submit((name) {
       fetchServers();
 
-      if (mounted && formRoute?.isCurrent == true) {
-        _onSubmitted(name);
+      if (context.mounted && ModalRoute.isCurrentOf(context) == true) {
+        _onSubmitted(context, name);
       }
     });
   }
 
-  void _showDeleteDialog() {
+  void _showDeleteDialog(BuildContext context) {
     final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
 
     unawaited(
@@ -134,23 +124,23 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
           value: parentScaffoldMessenger ?? ScaffoldMessenger.of(innerContext),
           child: ServerDetailsDeleteDialog(
             serverName: _data.name,
-            onDeletePressed: _delete,
+            onDeletePressed: () => _delete(context),
           ),
         ),
       ),
     );
   }
 
-  void _delete() {
-    if (!mounted || _loading) {
+  void _delete(BuildContext context) {
+    if (!context.mounted || _loading || ModalRoute.isCurrentOf(context) != true) {
       return;
     }
 
-    _detailsController.delete(_onDeleted);
+    _detailsController.delete((name) => _onDeleted(context, name));
   }
 
-  void _onDeleted(String name) {
-    if (!mounted) {
+  void _onDeleted(BuildContext context, String name) {
+    if (!context.mounted) {
       return;
     }
 
@@ -164,13 +154,17 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
       _serversController.selectServer(replacement?.id);
     }
 
-    if (Navigator.of(context).canPop()) {
+    if (ModalRoute.isCurrentOf(context) != true) {
+      return;
+    }
+
+    if (Navigator.canPop(context)) {
       context.pop();
     }
     context.showInfoSnackBar(message: context.ln.serverDeletedSnackbar(name));
   }
 
-  void _onSubmitted(String name) {
+  void _onSubmitted(BuildContext context, String name) {
     final String snackbarText;
 
     if (_editing) {

@@ -53,18 +53,16 @@ class _ExcludedRoutesScreenViewState extends State<ExcludedRoutesScreenView> {
             const Expanded(
               child: ExcludedRoutesForm(),
             ),
-            ExcludedRoutesButtonSection(onSavePressed: _loading ? null : _saveExcludedRoutes),
+            ExcludedRoutesButtonSection(onSavePressed: _loading ? null : () => _saveExcludedRoutes(context)),
           ],
         ),
       ),
     ),
   );
 
-  void _saveExcludedRoutes() {
-    final formRoute = ModalRoute.of(context);
-
+  void _saveExcludedRoutes(BuildContext context) {
     _controller.submit(() {
-      if (mounted && formRoute?.isCurrent == true && Navigator.canPop(context)) {
+      if (context.mounted && ModalRoute.isCurrentOf(context) == true && Navigator.canPop(context)) {
         context.pop();
       }
     });
