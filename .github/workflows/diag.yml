@@ -9,22 +9,31 @@ permissions:
   id-token: write
 
 jobs:
-  keys:
+  vars:
     runs-on: [team-flutter]
     steps:
-      - name: Authenticate to Vault
-        uses: hashicorp/vault-action@v4
-        with:
-          url: ${{ vars.VAULT_URL }}
-          method: jwt
-          path: jwt
-          role: trusttunnel-app
-          exportToken: true
-
-      - name: List trusttunnel-app secret keys
+      - name: Variable lengths
         env:
-          VAULT_ADDR: ${{ vars.VAULT_URL }}
+          V1: ${{ vars.PUBLIC_REPO_GPR_KEY }}
+          V2: ${{ vars.GPR_KEY }}
+          V3: ${{ vars.VAULT_URL }}
         run: |
-          curl -fsS -H "X-Vault-Token: $VAULT_TOKEN" \
-            "$VAULT_ADDR/v1/secret/data/ci-secrets/trusttunnel-app" \
-            | grep -oE '"[A-Za-z0-9_]+":' | sort -u
+          echo "PUBLIC_REPO_GPR_KEY len=${#V1}"
+          echo "GPR_KEY len=${#V2}"
+          echo "VAULT_URL len=${#V3}"
+
+  runner-env:
+    runs-on:
+      - ephemeral
+      - ephemeral-linux
+      - registry.int.agrd.dev/linux/flutter-android-builder:@edge
+      - ephemeral-limit-memory-5120
+      - ephemeral-limit-cpu-2
+      - ephemeral-limit-disk-gb-20
+      - ephemeral-job-key-${{ github.run_id }}-diag-runner-env
+    container: registry.int.agrd.dev/library/flutter-mail-android:3.47.8--1
+    steps:
+      - name: Check for injected GPR_KEY
+        run: |
+          echo "GPR_KEY len=${#GPR_KEY}"
+          env | grep -iE 'gpr|package|token' | sed 's/=.*/=<set>/' || true
