@@ -21,21 +21,9 @@ jobs:
     runs-on: [team-flutter]
     outputs:
       version: ${{ steps.meta.outputs.version }}
-      version-title: ${{ steps.meta.outputs.version-title }}
-      gpr-key: ${{ steps.gpr.outputs.key }}
     steps:
       - uses: AdGuardSoftwareLimited/actions/actions/epoch-version-metadata@master
         id: meta
-
-      # The shared workflows cannot read caller secrets: `secrets` is not
-      # allowed in a reusable workflow's `with`, and GitHub drops job outputs
-      # that contain a secret. This output cannot carry GPR_KEY yet; the
-      # shared workflows need packages/secret support (see the PR description).
-      - name: Expose the GitHub Packages token
-        id: gpr
-        env:
-          GPR_KEY: ${{ secrets.PUBLIC_REPO_GPR_KEY }}
-        run: echo "key=$GPR_KEY" >> "$GITHUB_OUTPUT"
 
   toolchain-pins:
     uses: ./.github/workflows/toolchain-pins.yml
@@ -62,9 +50,15 @@ jobs:
     uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/test.yml@master
     with:
       container-image: ${{ needs.toolchain-pins.outputs.container-image }}
-      prepare-command: export GPR_KEY="${{ needs.prepare.outputs.gpr-key }}" && make init
+      prepare-command: make init
       test-command: flutter test
 
+  # The native artifact downloads in these build jobs still need GPR_KEY
+  # (secrets.PUBLIC_REPO_GPR_KEY). A reusable workflow cannot receive it:
+  # `secrets` is not allowed in `with`, and GitHub drops a job output that may
+  # contain a secret ("Skip output ... since it may contain secret"), so the
+  # value arrives empty. The shared flutter-actions workflows declare no
+  # secrets and must export GPR_KEY themselves before these jobs can pass.
   build-android:
     needs: [prepare, toolchain-pins]
     if: >-
@@ -75,11 +69,9 @@ jobs:
       container-image: ${{ needs.toolchain-pins.outputs.container-image }}
       vault-url: ${{ vars.VAULT_URL }}
       vault-role: trusttunnel-app
-      build-command: export GPR_KEY="${{ needs.prepare.outputs.gpr-key }}" && make gha-prepare-android && make gha-build-android-apk
+      build-command: make gha-prepare-android && make gha-build-android-apk
       version: ${{ needs.prepare.outputs.version }}
       build-number: ${{ github.run_number }}
-      # This project has no build flavors; the shared workflow requires the input.
-      flavor: ''
       artifact-name: trusttunnel-android-pr
       artifact-path: build/app/outputs/flutter-apk/app-release.apk
 
@@ -93,7 +85,7 @@ jobs:
       flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
       ruby-version: ${{ needs.toolchain-pins.outputs.ruby-version }}
       bundler-version: ${{ needs.toolchain-pins.outputs.bundler-version }}
-      prepare-command: export GPR_KEY="${{ needs.prepare.outputs.gpr-key }}" && make gha-prepare-ios
+      prepare-command: make gha-prepare-ios
       config-command: make gha-config-ios
       build-command: make gha-build-ios
       build-mode: ipa
@@ -114,10 +106,9 @@ jobs:
       flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
       ruby-version: ${{ needs.toolchain-pins.outputs.ruby-version }}
       bundler-version: ${{ needs.toolchain-pins.outputs.bundler-version }}
-      prepare-command: export GPR_KEY="${{ needs.prepare.outputs.gpr-key }}" && make gha-prepare-macos
+      prepare-command: make gha-prepare-macos
       config-command: make gha-config-macos
       build-command: make gha-build-macos
-      macos-signing-type: development
       fastlane-env-path: macos/fastlane/.env
       # Development builds upload the .app directory; zip it so the artifact
       # stays a single downloadable file, as before.
@@ -135,9 +126,10 @@ jobs:
     secrets: inherit
     with:
       flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
-      build-command: export GPR_KEY="${{ needs.prepare.outputs.gpr-key }}" && make gha-prepare-windows && make gha-build-windows
+      # Keep in sync with the same inputs in deploy-apps.yml (build-windows).
+      build-command: make gha-prepare-windows && make gha-build-windows
       collect-metadata-command: powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/build_scripts/Build-MetadataFile.ps1 -Architecture x64
-      prepare-arm64-command: export GPR_KEY="${{ needs.prepare.outputs.gpr-key }}" && powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/build_scripts/Prepare-MixedArm64Bundle.ps1
+      prepare-arm64-command: powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/build_scripts/Prepare-MixedArm64Bundle.ps1
       x64-bundle-path: build/windows/x64/runner/Release
       arm64-bundle-path: build/windows/arm64-mixed/runner/Release
       arm64-files: |

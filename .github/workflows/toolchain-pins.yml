@@ -30,10 +30,12 @@ jobs:
     steps:
       - name: Define toolchain pins
         id: pins
+        env:
+          FLUTTER_VERSION: '3.47.8'
         run: |
           {
-            echo 'flutter-version=3.47.8'
+            echo "flutter-version=$FLUTTER_VERSION"
             echo 'ruby-version=3.3.10'
             echo 'bundler-version=2.7.2'
-            echo 'container-image=registry.int.agrd.dev/library/flutter-mail-android:3.47.8--1'
+            echo "container-image=registry.int.agrd.dev/library/flutter-mail-android:${FLUTTER_VERSION}--1"
           } >> "$GITHUB_OUTPUT"

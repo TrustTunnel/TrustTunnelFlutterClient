@@ -1,10 +1,14 @@
 # Make targets used exclusively by the GitHub Actions workflows.
 #
-# The caller workflows export GPR_KEY (GitHub Packages) before invoking these
-# targets. The shared AdGuardSoftwareLimited/flutter-actions build workflows export
+# The shared AdGuardSoftwareLimited/flutter-actions build workflows export
 # BUILD_NAME, BUILD_NUMBER, BUILD_MODE, SIGNING_TYPE and MACOS_SIGNING_TYPE;
 # these targets read those variables instead of taking arguments, so a workflow
 # only passes one-line commands.
+#
+# The native artifact downloads below also need GPR_KEY (GitHub Packages). The
+# caller cannot pass it into a reusable workflow, and the shared workflows
+# declare no secrets. Until flutter-actions exports GPR_KEY itself, these
+# targets run without it and the downloads fail (see the PR description).
 
 .PHONY: gha-prepare-android gha-build-android-apk gha-build-android-aab \
 	gha-prepare-ios gha-config-ios gha-build-ios \
