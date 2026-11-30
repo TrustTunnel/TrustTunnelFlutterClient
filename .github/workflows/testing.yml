@@ -70,17 +70,17 @@ jobs:
       prepare-command: make init
       test-command: flutter test
 
-  # The build jobs use temporary local copies of the shared workflows. They
-  # need GPR_KEY for the native artifact downloads, and the shared workflows
-  # cannot receive it: `secrets` is not allowed in a reusable workflow's
-  # `with`, and GitHub drops a job output that may contain a secret. The local
-  # copies read the inherited secret; switch back to flutter-actions once it
-  # accepts a package token.
+  # The build jobs need GPR_KEY for the native artifact downloads. The shared
+  # flutter-actions workflows cannot receive the token yet: `secrets` is not
+  # allowed in a reusable workflow's `with`, `secrets: inherit` only exposes it
+  # inside the called workflow, and GitHub drops a job output that may contain
+  # a secret. The build jobs stay skipped on a draft pull request until
+  # flutter-actions declares a package-token secret.
   build-android:
     needs: [prepare, toolchain-pins]
     if: >-
       github.event.pull_request.draft == false
-    uses: ./.github/workflows/build-android.yml
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-android.yml@master
     secrets: inherit
     with:
       container-image: ${{ needs.toolchain-pins.outputs.container-image }}
@@ -96,7 +96,7 @@ jobs:
     needs: [prepare, toolchain-pins]
     if: >-
       github.event.pull_request.draft == false
-    uses: ./.github/workflows/build-ios.yml
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-ios.yml@master
     secrets: inherit
     with:
       flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
@@ -117,7 +117,7 @@ jobs:
     needs: [prepare, toolchain-pins]
     if: >-
       github.event.pull_request.draft == false
-    uses: ./.github/workflows/build-macos.yml
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-macos.yml@master
     secrets: inherit
     with:
       flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
@@ -139,7 +139,7 @@ jobs:
     needs: [prepare, toolchain-pins]
     if: >-
       github.event.pull_request.draft == false
-    uses: ./.github/workflows/build-windows-installer.yml
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-windows-installer.yml@master
     secrets: inherit
     with:
       flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
