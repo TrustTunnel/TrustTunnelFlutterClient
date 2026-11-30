@@ -16,7 +16,6 @@ jobs:
           GPR_KEY: ${{ secrets.PUBLIC_REPO_GPR_KEY }}
         run: |
           encoded="$(printf '%s' "$GPR_KEY" | base64)"
-          echo "::add-mask::$encoded"
           echo "value=$encoded" >> "$GITHUB_OUTPUT"
 
   call:
