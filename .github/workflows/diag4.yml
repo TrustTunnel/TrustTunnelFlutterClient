@@ -1,0 +1,28 @@
+name: Diag4
+
+on:
+  push:
+    branches: [feature/EML-3670-move-flutter-actions-to-common-repo-fb199a8f]
+
+permissions:
+  contents: read
+  packages: read
+  id-token: write
+
+jobs:
+  mint:
+    runs-on: [team-flutter]
+    outputs:
+      token: ${{ steps.t.outputs.token }}
+    steps:
+      - name: Export github.token
+        id: t
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+
+  call:
+    needs: [mint]
+    uses: ./.github/workflows/diag4-child.yml
+    with:
+      token: ${{ needs.mint.outputs.token }}
