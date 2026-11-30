@@ -1,0 +1,23 @@
+name: Diag3 Child
+
+on:
+  workflow_call:
+    inputs:
+      value:
+        type: string
+        required: true
+    secrets:
+      gpr_key:
+        required: false
+
+jobs:
+  probe:
+    runs-on: [team-flutter]
+    steps:
+      - name: Inspect value without printing it
+        env:
+          B64: ${{ inputs.value }}
+        run: |
+          echo "b64 length: ${#B64}"
+          decoded="$(printf '%s' "$B64" | base64 -d 2>/dev/null || true)"
+          echo "decoded length: ${#decoded}"
