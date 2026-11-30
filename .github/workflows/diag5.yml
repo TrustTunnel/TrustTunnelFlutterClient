@@ -9,18 +9,32 @@ permissions:
   id-token: write
 
 jobs:
-  octopass:
-    strategy:
-      matrix:
-        runner:
-          - '[team-flutter]'
-          - '[ephemeral, ephemeral-mac, registry.int.agrd.dev/macos/tahoe-github-xcode27-26.11:@edge, ephemeral-limit-memory-7168, ephemeral-limit-cpu-4, ephemeral-limit-disk-gb-20]'
-    runs-on: ${{ fromJSON(matrix.runner) }}
+  octopass-linux:
+    runs-on: [team-flutter]
     steps:
       - name: Obtain token from Octopass
         id: app-token
         uses: AdGuardSoftwareLimited/actions/actions/octopass-github-token@master
+      - name: Probe GitHub Packages
+        env:
+          TOKEN: ${{ steps.app-token.outputs.token }}
+          URL: https://maven.pkg.github.com/TrustTunnel/TrustTunnelClient/com/adguard/trusttunnel/trusttunnel-client-apple/1.3.0-rc.3/TrustTunnelClient-apple-1.3.0-rc.3.zip
+        run: |
+          echo "token length: ${#TOKEN}"
+          echo "status: $(curl -sL -o /dev/null -w '%{http_code}' -u ":$TOKEN" "$URL")"
 
+  octopass-mac:
+    runs-on:
+      - ephemeral
+      - ephemeral-mac
+      - registry.int.agrd.dev/macos/tahoe-github-xcode27-26.11:@edge
+      - ephemeral-limit-memory-7168
+      - ephemeral-limit-cpu-4
+      - ephemeral-limit-disk-gb-20
+    steps:
+      - name: Obtain token from Octopass
+        id: app-token
+        uses: AdGuardSoftwareLimited/actions/actions/octopass-github-token@master
       - name: Probe GitHub Packages
         env:
           TOKEN: ${{ steps.app-token.outputs.token }}
