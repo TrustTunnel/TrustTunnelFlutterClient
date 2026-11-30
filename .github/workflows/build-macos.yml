@@ -1,0 +1,274 @@
+name: Build macOS
+#
+# Temporary local copy of the shared macos workflow:
+#   https://github.com/AdGuardSoftwareLimited/flutter-actions/blob/bd84ab3/.github/workflows/build-macos.yml
+# The shared workflow cannot receive the GitHub Packages token from the caller
+# (`secrets` is not allowed in a reusable workflow's `with`), so this copy
+# additionally exports the inherited PUBLIC_REPO_GPR_KEY as GPR_KEY for the
+# build job. Switch the callers back to the shared workflow once
+# flutter-actions accepts a package token.
+
+
+on:
+  workflow_call:
+    inputs:
+      flutter-version:
+        type: string
+        required: true
+        description: 'Flutter version to select from FLUTTER_SDKS_ROOT'
+      ruby-version:
+        type: string
+        required: true
+        description: 'Ruby version installed through rbenv before bundle install'
+      bundler-version:
+        type: string
+        required: true
+        description: 'Bundler version installed before bundle install'
+      prepare-command:
+        type: string
+        required: true
+        description: >
+          Shell command that resolves dependencies, runs code generation and
+          installs CocoaPods dependencies,
+          e.g. "flutter pub get && cd macos && bundle exec pod install".
+          Anything the build needs in the environment (for example a GitHub
+          Packages token) is exported here to $GITHUB_ENV.
+      config-command:
+        type: string
+        required: true
+        description: 'Shell command that generates project config files. BUILD_NAME, BUILD_NUMBER and GHA_FLAVOR are available as env vars'
+      build-command:
+        type: string
+        required: true
+        description: 'Shell command that builds and signs the app (e.g. Fastlane)'
+      macos-signing-type:
+        type: string
+        required: false
+        default: 'development'
+        description: 'macOS signing type: development, developer_id or appstore'
+      fastlane-env-path:
+        type: string
+        required: false
+        default: ''
+        description: 'Path to the Fastlane env file whose KEY=value lines are loaded into the job env, including APP_IDENTIFIERS for match-sync. Empty = skip'
+      macos-working-directory:
+        type: string
+        required: false
+        default: 'macos'
+        description: 'Directory that contains the macOS Podfile and Gemfile, relative to the repository root'
+      dmg-app-path:
+        type: string
+        required: false
+        default: ''
+        description: 'Path to the built .app bundle packaged into a DMG. Empty = DMG packaging is skipped'
+      dmg-output-path:
+        type: string
+        required: false
+        default: ''
+        description: 'Path for the DMG created from dmg-app-path. Empty = DMG packaging is skipped'
+      version:
+        type: string
+        required: true
+        description: 'Version string for the build'
+      build-number:
+        type: string
+        required: true
+        description: 'Build number'
+      flavor:
+        type: string
+        required: false
+        default: ''
+        description: 'Optional project flavor, exported as GHA_FLAVOR for the commands'
+      artifact-name:
+        type: string
+        required: true
+        description: 'Name for the uploaded build artifact'
+      artifact-path:
+        type: string
+        required: true
+        description: 'Path to the build output file(s). Overridden by the created DMG when DMG packaging runs'
+      archive-app-bundle:
+        type: boolean
+        required: false
+        default: false
+        description: 'Zip a .app directory with ditto before uploading. Use for development/adhoc builds'
+      sentry-project:
+        type: string
+        required: false
+        default: ''
+        description: 'Sentry project slug. Empty = Sentry upload is skipped'
+      release:
+        type: string
+        required: false
+        default: ''
+        description: 'Release identifier for Sentry (e.g. "5.0")'
+      sentry-symbols-path:
+        type: string
+        required: false
+        default: ''
+        description: 'Path(s) to dSYM files and Dart .symbols uploaded as <artifact-name>-symbols. Required when sentry-project is set'
+
+    secrets:
+      PUBLIC_REPO_GPR_KEY:
+        description: 'GitHub Packages token (read:packages) for the native artifact downloads'
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build:
+    runs-on:
+      - ephemeral
+      - ephemeral-mac
+      - registry.int.agrd.dev/macos/tahoe-github-xcode27-26.11:@edge
+      - ephemeral-limit-memory-7168
+      - ephemeral-limit-cpu-4
+      - ephemeral-limit-disk-gb-20
+      - ephemeral-job-key-${{ github.run_id }}-${{ github.job }}-${{ strategy.job-index || 0 }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      GPR_KEY: ${{ secrets.PUBLIC_REPO_GPR_KEY }}
+      BUILD_NAME: ${{ inputs.version }}
+      BUILD_NUMBER: ${{ inputs.build-number }}
+      GHA_FLAVOR: ${{ inputs.flavor }}
+      MACOS_SIGNING_TYPE: ${{ inputs.macos-signing-type }}
+    steps:
+      - name: Mark Flutter SDK as a safe Git directory
+        run: git config --global --add safe.directory /opt/flutter
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Apply PR overrides
+        uses: AdGuardSoftwareLimited/actions/actions/apply-pr-overrides@master
+
+      - name: Select Flutter
+        uses: AdGuardSoftwareLimited/flutter-actions/actions/select-flutter-sdk@master
+        with:
+          version: ${{ inputs.flutter-version }}
+
+      - name: Load signing env
+        if: inputs.fastlane-env-path != ''
+        env:
+          FASTLANE_ENV_PATH: ${{ inputs.fastlane-env-path }}
+        run: grep -vE '^\s*(#|$)' "$FASTLANE_ENV_PATH" >> "$GITHUB_ENV"
+
+      - name: Prepare Ruby environment
+        uses: AdGuardSoftwareLimited/flutter-actions/actions/prepare-ruby@master
+        with:
+          working-directory: ${{ inputs.macos-working-directory }}
+          ruby-version: ${{ inputs.ruby-version }}
+          bundler-version: ${{ inputs.bundler-version }}
+
+      - name: Prepare project
+        run: ${{ inputs.prepare-command }}
+
+      - name: Sync macOS signing assets
+        id: signing
+        uses: AdGuardSoftwareLimited/apple-devices/.github/actions/match-sync@master
+        with:
+          vault_url: ${{ vars.VAULT_URL }}
+          type: ${{ inputs.macos-signing-type }}
+          app_id: ${{ env.APP_IDENTIFIERS }}
+          keychain_name: ci-signing
+          readonly: 'true'
+          platform: macos
+          additional_cert_types: ${{ inputs.macos-signing-type == 'appstore' && 'mac_installer_distribution' || '' }}
+
+      - name: Generate Flutter macOS config files
+        run: ${{ inputs.config-command }}
+
+      - name: Sanitize vendored framework versions
+        uses: AdGuardSoftwareLimited/flutter-actions/actions/sanitize-vendored-frameworks@master
+        with:
+          pods-dir: ${{ format('{0}/Pods', inputs.macos-working-directory) }}
+
+      - name: Build macOS
+        env:
+          MATCH_KEYCHAIN_NAME: ${{ steps.signing.outputs.keychain_name }}
+          MATCH_KEYCHAIN_PASSWORD: ${{ steps.signing.outputs.keychain_password }}
+        run: ${{ inputs.build-command }}
+
+      - name: Archive .app bundle
+        id: archive-app
+        if: inputs.archive-app-bundle
+        env:
+          ARTIFACT_PATH: ${{ inputs.artifact-path }}
+        run: |
+          set -euo pipefail
+          if [ -d "$ARTIFACT_PATH" ]; then
+            archive_path="${ARTIFACT_PATH%/}.zip"
+            ditto -c -k --keepParent "$ARTIFACT_PATH" "$archive_path"
+            echo "archive-path=$archive_path" >> "$GITHUB_OUTPUT"
+          else
+            echo "archive-path=$ARTIFACT_PATH" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stage application bundle
+        if: inputs.macos-signing-type == 'developer_id' && inputs.dmg-app-path != '' && inputs.dmg-output-path != ''
+        env:
+          APP_PATH: ${{ inputs.dmg-app-path }}
+        run: |
+          set -euo pipefail
+          test -d "$APP_PATH" || { echo "::error::App bundle not found at $APP_PATH"; exit 1; }
+          rm -rf "$RUNNER_TEMP/dmg-staging"
+          mkdir -p "$RUNNER_TEMP/dmg-staging"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/dmg-staging/"
+          ln -s /Applications "$RUNNER_TEMP/dmg-staging/Applications"
+
+      - name: Create DMG
+        id: dmg
+        if: inputs.macos-signing-type == 'developer_id' && inputs.dmg-app-path != '' && inputs.dmg-output-path != ''
+        env:
+          DMG_PATH: ${{ inputs.dmg-output-path }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$DMG_PATH")"
+          volume="$(basename "${DMG_PATH%.dmg}")"
+          hdiutil create -volname "$volume" \
+            -srcfolder "$RUNNER_TEMP/dmg-staging" -ov -format UDZO "$DMG_PATH"
+          absolute_path="$(cd "$(dirname "$DMG_PATH")" && pwd)/$(basename "$DMG_PATH")"
+          echo "dmg-path=$absolute_path" >> "$GITHUB_OUTPUT"
+
+      - name: Clean up DMG staging directory
+        if: always() && inputs.macos-signing-type == 'developer_id' && inputs.dmg-app-path != '' && inputs.dmg-output-path != ''
+        run: rm -rf "$RUNNER_TEMP/dmg-staging"
+
+      - name: Notarize DMG
+        if: steps.dmg.outputs.dmg-path != ''
+        uses: AdGuardSoftwareLimited/actions/actions/notarize-macos-app@master
+        with:
+          bundle_path: ${{ steps.dmg.outputs.dmg-path }}
+          vault_url: ${{ vars.VAULT_URL }}
+
+      - name: Upload macOS symbols
+        if: inputs.sentry-project != '' && inputs.sentry-symbols-path != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}-symbols
+          path: ${{ inputs.sentry-symbols-path }}
+          if-no-files-found: error
+
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ steps.archive-app.outputs.archive-path || steps.dmg.outputs.dmg-path || inputs.artifact-path }}
+          if-no-files-found: error
+
+  sentry-upload:
+    needs: [build]
+    if: inputs.sentry-project != ''
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/sentry-upload.yml@master
+    secrets: inherit
+    with:
+      project: ${{ inputs.sentry-project }}
+      release: ${{ inputs.release }}
+      artifact-pattern: ${{ inputs.artifact-name }}-symbols
+      sentry-url: ${{ vars.SENTRY_PRODUCT_URL }}
+      sentry-org: ${{ vars.SENTRY_PRODUCT_ORG }}

@@ -1,0 +1,214 @@
+name: Build iOS
+#
+# Temporary local copy of the shared ios workflow:
+#   https://github.com/AdGuardSoftwareLimited/flutter-actions/blob/bd84ab3/.github/workflows/build-ios.yml
+# The shared workflow cannot receive the GitHub Packages token from the caller
+# (`secrets` is not allowed in a reusable workflow's `with`), so this copy
+# additionally exports the inherited PUBLIC_REPO_GPR_KEY as GPR_KEY for the
+# build job. Switch the callers back to the shared workflow once
+# flutter-actions accepts a package token.
+
+
+on:
+  workflow_call:
+    inputs:
+      flutter-version:
+        type: string
+        required: true
+        description: 'Flutter version to select from FLUTTER_SDKS_ROOT'
+      ruby-version:
+        type: string
+        required: true
+        description: 'Ruby version installed through rbenv before bundle install'
+      bundler-version:
+        type: string
+        required: true
+        description: 'Bundler version installed before bundle install'
+      prepare-command:
+        type: string
+        required: true
+        description: >
+          Shell command that resolves dependencies, runs code generation and
+          installs CocoaPods dependencies,
+          e.g. "flutter pub get && cd ios && bundle exec pod install".
+          Anything the build needs in the environment (for example a GitHub
+          Packages token) is exported here to $GITHUB_ENV.
+      config-command:
+        type: string
+        required: true
+        description: 'Shell command that generates project config files. BUILD_NAME, BUILD_NUMBER and GHA_FLAVOR are available as env vars'
+      build-command:
+        type: string
+        required: true
+        description: >
+          Shell command that builds the app: an IPA when build-mode is ipa, a
+          simulator app when build-mode is simulator — BUILD_MODE tells which.
+          BUILD_NAME, BUILD_NUMBER and GHA_FLAVOR are available as env vars.
+      build-mode:
+        type: string
+        required: true
+        description: 'Build mode: ipa (device build, with signing) or simulator'
+      signing-type:
+        type: string
+        required: false
+        default: 'development'
+        description: 'iOS signing type: adhoc, appstore or development'
+      fastlane-env-path:
+        type: string
+        required: false
+        default: ''
+        description: 'Path to the Fastlane env file whose KEY=value lines are loaded into the job env, including APP_IDENTIFIERS for match-sync. Empty = skip'
+      ios-working-directory:
+        type: string
+        required: false
+        default: 'ios'
+        description: 'Directory that contains the iOS Podfile and Gemfile, relative to the repository root'
+      version:
+        type: string
+        required: true
+        description: 'Version string for the build'
+      build-number:
+        type: string
+        required: true
+        description: 'Build number'
+      flavor:
+        type: string
+        required: false
+        default: ''
+        description: 'Optional project flavor, exported as GHA_FLAVOR for the commands'
+      artifact-name:
+        type: string
+        required: true
+        description: 'Name for the uploaded build artifact'
+      artifact-path:
+        type: string
+        required: true
+        description: 'Path to the build output file(s)'
+      sentry-project:
+        type: string
+        required: false
+        default: ''
+        description: 'Sentry project slug. Empty = Sentry upload is skipped'
+      release:
+        type: string
+        required: false
+        default: ''
+        description: 'Release identifier for Sentry (e.g. "5.0")'
+      sentry-symbols-path:
+        type: string
+        required: false
+        default: ''
+        description: 'Path(s) to the dSYM files uploaded as <artifact-name>-symbols. Required when sentry-project is set'
+
+    secrets:
+      PUBLIC_REPO_GPR_KEY:
+        description: 'GitHub Packages token (read:packages) for the native artifact downloads'
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build:
+    runs-on:
+      - ephemeral
+      - ephemeral-mac
+      - registry.int.agrd.dev/macos/tahoe-github-xcode27-26.11:@edge
+      - ephemeral-limit-memory-7168
+      - ephemeral-limit-cpu-4
+      - ephemeral-limit-disk-gb-20
+      - ephemeral-job-key-${{ github.run_id }}-${{ github.job }}-${{ strategy.job-index || 0 }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      GPR_KEY: ${{ secrets.PUBLIC_REPO_GPR_KEY }}
+      BUILD_NAME: ${{ inputs.version }}
+      BUILD_NUMBER: ${{ inputs.build-number }}
+      GHA_FLAVOR: ${{ inputs.flavor }}
+      BUILD_MODE: ${{ inputs.build-mode }}
+      SIGNING_TYPE: ${{ inputs.signing-type }}
+    steps:
+      # Flutter runs Git against its own SDK checkout, which the image owns.
+      - name: Mark Flutter SDK as a safe Git directory
+        run: git config --global --add safe.directory /opt/flutter
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Apply PR overrides
+        uses: AdGuardSoftwareLimited/actions/actions/apply-pr-overrides@master
+
+      - name: Select Flutter
+        uses: AdGuardSoftwareLimited/flutter-actions/actions/select-flutter-sdk@master
+        with:
+          version: ${{ inputs.flutter-version }}
+
+      - name: Prepare Ruby environment
+        uses: AdGuardSoftwareLimited/flutter-actions/actions/prepare-ruby@master
+        with:
+          working-directory: ${{ inputs.ios-working-directory }}
+          ruby-version: ${{ inputs.ruby-version }}
+          bundler-version: ${{ inputs.bundler-version }}
+
+      - name: Prepare project
+        run: ${{ inputs.prepare-command }}
+
+      - name: Load fastlane env
+        if: inputs.fastlane-env-path != '' && inputs.build-mode != 'simulator'
+        env:
+          FASTLANE_ENV_PATH: ${{ inputs.fastlane-env-path }}
+        run: grep -vE '^\s*(#|$)' "$FASTLANE_ENV_PATH" >> "$GITHUB_ENV"
+
+      - name: Sync iOS signing assets
+        if: inputs.build-mode != 'simulator'
+        id: signing
+        uses: AdGuardSoftwareLimited/apple-devices/.github/actions/match-sync@master
+        with:
+          vault_url: ${{ vars.VAULT_URL }}
+          type: ${{ inputs.signing-type }}
+          app_id: ${{ env.APP_IDENTIFIERS }}
+          keychain_name: ci-signing
+          readonly: 'true'
+
+      - name: Generate Flutter iOS config files
+        run: ${{ inputs.config-command }}
+
+      - name: Sanitize vendored framework versions
+        uses: AdGuardSoftwareLimited/flutter-actions/actions/sanitize-vendored-frameworks@master
+        with:
+          pods-dir: ${{ format('{0}/Pods', inputs.ios-working-directory) }}
+
+      - name: Build iOS
+        env:
+          MATCH_KEYCHAIN_NAME: ${{ steps.signing.outputs.keychain_name }}
+          MATCH_KEYCHAIN_PASSWORD: ${{ steps.signing.outputs.keychain_password }}
+        run: ${{ inputs.build-command }}
+
+      - name: Upload iOS symbols
+        if: inputs.sentry-project != '' && inputs.sentry-symbols-path != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}-symbols
+          path: ${{ inputs.sentry-symbols-path }}
+          if-no-files-found: error
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.artifact-path }}
+          if-no-files-found: error
+
+  sentry-upload:
+    needs: [build]
+    if: inputs.sentry-project != ''
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/sentry-upload.yml@master
+    secrets: inherit
+    with:
+      project: ${{ inputs.sentry-project }}
+      release: ${{ inputs.release }}
+      artifact-pattern: ${{ inputs.artifact-name }}-symbols
+      sentry-url: ${{ vars.SENTRY_PRODUCT_URL }}
+      sentry-org: ${{ vars.SENTRY_PRODUCT_ORG }}

@@ -5,10 +5,9 @@
 # these targets read those variables instead of taking arguments, so a workflow
 # only passes one-line commands.
 #
-# The native artifact downloads below also need GPR_KEY (GitHub Packages). The
-# caller cannot pass it into a reusable workflow, and the shared workflows
-# declare no secrets. Until flutter-actions exports GPR_KEY itself, these
-# targets run without it and the downloads fail (see the PR description).
+# The native artifact downloads below need GPR_KEY (GitHub Packages). The
+# build workflows export it from the inherited PUBLIC_REPO_GPR_KEY secret;
+# these targets only read the environment.
 
 .PHONY: gha-prepare-android gha-build-android-apk gha-build-android-aab \
 	gha-prepare-ios gha-config-ios gha-build-ios \
