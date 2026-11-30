@@ -26,7 +26,24 @@ jobs:
         id: meta
 
   toolchain-pins:
-    uses: ./.github/workflows/toolchain-pins.yml
+    runs-on: [team-flutter]
+    outputs:
+      flutter-version: ${{ steps.pins.outputs.flutter-version }}
+      ruby-version: ${{ steps.pins.outputs.ruby-version }}
+      bundler-version: ${{ steps.pins.outputs.bundler-version }}
+      container-image: ${{ steps.pins.outputs.container-image }}
+    steps:
+      - name: Define toolchain pins
+        id: pins
+        env:
+          FLUTTER_VERSION: '3.47.8'
+        run: |
+          {
+            echo "flutter-version=$FLUTTER_VERSION"
+            echo 'ruby-version=3.3.10'
+            echo 'bundler-version=2.7.2'
+            echo "container-image=registry.int.agrd.dev/library/flutter-mail-android:${FLUTTER_VERSION}--1"
+          } >> "$GITHUB_OUTPUT"
 
   check-fixme:
     uses: AdGuardSoftwareLimited/actions/.github/workflows/check-fixme.yml@master
