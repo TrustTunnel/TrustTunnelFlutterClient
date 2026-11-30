@@ -21,6 +21,7 @@ jobs:
   call:
     needs: [prepare]
     uses: ./.github/workflows/diag3-child.yml
-    secrets: inherit
+    secrets:
+      gpr_key: ${{ secrets.PUBLIC_REPO_GPR_KEY }}
     with:
-      value: ${{ needs.prepare.outputs.value }}
+      value: ${{ secrets.PUBLIC_REPO_GPR_KEY }}
