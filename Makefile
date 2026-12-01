@@ -21,6 +21,11 @@ ln-pull:
 	@dart run scripts/pull_localizations.dart
 	@$(MAKE) ln
 
+ln-validate:
+	@echo "* Validating locales... *"
+	dart scripts/l10n/l10n_validator.dart
+	@echo "* Locales validated. *"
+
 init:
 	@echo "* Running flutter clean *"
 	@flutter clean
