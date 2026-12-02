@@ -136,7 +136,7 @@
   "quic": "QUIC",
   "http2": "HTTP/2",
   "bypass": "Bypass",
-  "vpn": "Vpn",
+  "vpn": "VPN",
   "profileNameLabel": "Profile name",
   "customSniLabel": "Custom SNI",
   "customSniHint": "example.com",
