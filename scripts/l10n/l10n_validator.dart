@@ -1,8 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:collection/collection.dart';
-
 // ignore_for_file:avoid_print
 
 void main() {
@@ -76,9 +74,9 @@ Set<String> extractIds(String content) {
     multiLine: true,
   );
 
-  result.addAll(regexLn.allMatches(content).map((m) => m[1]).whereNotNull());
-  result.addAll(regexContextLn.allMatches(content).map((m) => m[1]).whereNotNull());
-  result.addAll(regexContextOf.allMatches(content).map((m) => m[1]).whereNotNull());
+  result.addAll(regexLn.allMatches(content).map((m) => m[1]).nonNulls);
+  result.addAll(regexContextLn.allMatches(content).map((m) => m[1]).nonNulls);
+  result.addAll(regexContextOf.allMatches(content).map((m) => m[1]).nonNulls);
 
   return result;
 }
