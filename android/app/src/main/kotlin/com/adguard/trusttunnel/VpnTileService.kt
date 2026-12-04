@@ -37,9 +37,11 @@ class VpnTileService : TileService() {
     private fun isActive(): Boolean {
         // On cold start Flutter has not reported its state yet. Android exposes
         // our own running services even on versions that restrict this API.
-        return connectionActive ?: getSystemService(ActivityManager::class.java)
-            .getRunningServices(Int.MAX_VALUE)
-            .any { it.service.className == "com.adguard.trusttunnel.VpnService" }
+        connectionActive?.let { return it }
+        val manager = getSystemService(ActivityManager::class.java) ?: return false
+        return manager.getRunningServices(Int.MAX_VALUE).any {
+            it.service.className == "com.adguard.trusttunnel.VpnService"
+        }
     }
 
     private fun refresh() {
