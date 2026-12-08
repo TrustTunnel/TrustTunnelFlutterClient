@@ -269,3 +269,47 @@ abstract class IDeepLink {
   /// [endpointToml] must use the same layout that [decode] produces.
   String encode({required String endpointToml});
 }
+
+/// {@template i_subscription}
+/// Host-side subscription API.
+///
+/// `ISubscription` refreshes the endpoint parameters from the subscription URL
+/// stored in the `[endpoint.subscription]` table of the endpoint configuration.
+///
+/// The platform implementation delegates to the TrustTunnel client adapter,
+/// which fetches the subscription document and merges it back into the endpoint.
+/// The adapter performs the HTTP request and validates the document, so the
+/// returned TOML is always ready to be used as the new endpoint configuration.
+///
+/// The fetch is a long-running network operation. APIs that perform such
+/// operations must not block the platform (UI) thread, so the method is
+/// annotated with `@async`: the platform implementation returns immediately and
+/// completes the call from its own background executor. This also removes the
+/// reliance on [TaskQueue], which is not available on every platform (for
+/// example, macOS and Windows).
+/// {@endtemplate}
+@HostApi()
+abstract class ISubscription {
+  /// {@template i_subscription_fetch_and_apply}
+  /// Fetches the subscription document and applies it to the endpoint.
+  ///
+  /// [endpointToml] must be an `[endpoint]` TOML section that contains an
+  /// `[endpoint.subscription]` table with the subscription URL. It uses the
+  /// same layout produced by [IDeepLink.decode] and consumed by
+  /// [IDeepLink.encode].
+  ///
+  /// Returns the updated `[endpoint]` TOML section with the fetched
+  /// subscription parameters applied.
+  ///
+  /// Throws an error if the subscription cannot be fetched or parsed (missing
+  /// subscription URL, invalid URL, network failure, unsupported document
+  /// version, and so on).
+  ///
+  /// The platform implementation runs the blocking network request on a
+  /// background executor, so the platform UI thread is never blocked and
+  /// concurrent calls are supported. This is required for bulk operations such
+  /// as refreshing all subscriptions at once.
+  /// {@endtemplate}
+  @async
+  String fetchAndApply({required String endpointToml});
+}
