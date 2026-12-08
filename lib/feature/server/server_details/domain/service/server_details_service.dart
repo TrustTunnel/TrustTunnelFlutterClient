@@ -54,40 +54,42 @@ class ServerDetailsServiceImpl implements ServerDetailsService {
       ),
     );
 
-    _addIfNotNull(
-      fields,
-      _validateServerAddress(
-        data.ipAddress,
-      ),
-    );
+    if (data.subscriptionUrl == null) {
+      _addIfNotNull(
+        fields,
+        _validateServerAddress(
+          data.ipAddress,
+        ),
+      );
 
-    _addIfNotNull(
-      fields,
-      _validateDomain(
-        data.domain,
-      ),
-    );
+      _addIfNotNull(
+        fields,
+        _validateDomain(
+          data.domain,
+        ),
+      );
 
-    _addIfNotNull(
-      fields,
-      _validateSni(
-        data.customSni,
-      ),
-    );
+      _addIfNotNull(
+        fields,
+        _validateSni(
+          data.customSni,
+        ),
+      );
 
-    _addIfNotNull(
-      fields,
-      _validateUsername(
-        data.username,
-      ),
-    );
+      _addIfNotNull(
+        fields,
+        _validateUsername(
+          data.username,
+        ),
+      );
 
-    _addIfNotNull(
-      fields,
-      _validatePassword(
-        data.password,
-      ),
-    );
+      _addIfNotNull(
+        fields,
+        _validatePassword(
+          data.password,
+        ),
+      );
+    }
 
     _addIfNotNull(
       fields,
@@ -95,6 +97,10 @@ class ServerDetailsServiceImpl implements ServerDetailsService {
         data.dnsServers,
       ),
     );
+
+    if (data.subscriptionUrl != null) {
+      return fields;
+    }
 
     _addIfNotNull(
       fields,

@@ -52,7 +52,6 @@ class _DeepLinkScopeState extends State<DeepLinkScope> {
       repository: context.repositoryFactory.deepLinkRepository,
     );
     _deepLinkSource.addListener(_onDeepLinkReceived);
-    _deepLinkSource.getInitialLink().then((_) => _onDeepLinkReceived());
     _controller.addListener(_updateServerData);
   }
 
@@ -78,11 +77,15 @@ class _DeepLinkScopeState extends State<DeepLinkScope> {
   void _onDeepLinkReceived() {
     final link = _deepLinkSource.link;
     if (link != null) {
-      if (defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows) {
-        unawaited(context.dependencyFactory.appWindowController.showMainWindow());
-      }
-      _controller.onDeepLinkReceived(link);
+      _openDeepLink(link);
     }
+  }
+
+  void _openDeepLink(Uri link) {
+    if (defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows) {
+      unawaited(context.dependencyFactory.appWindowController.showMainWindow());
+    }
+    _controller.onDeepLinkReceived(link);
   }
 
   @override

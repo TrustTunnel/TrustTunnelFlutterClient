@@ -16,6 +16,7 @@ import 'package:trusttunnel/data/model/tls_fingerprint.dart';
 import 'package:trusttunnel/data/model/vpn_protocol.dart';
 import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_details_scope.dart';
 import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_details_scope_aspect.dart';
+import 'package:trusttunnel/feature/server/subscription/widgets/subscription_details_section.dart';
 import 'package:trusttunnel/widgets/buttons/custom_icon_button.dart';
 import 'package:trusttunnel/widgets/inputs/custom_text_field.dart';
 import 'package:trusttunnel/widgets/menu/custom_dropdown_menu.dart';
@@ -32,12 +33,16 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
   late List<PresentationField> _fieldErrors;
   late List<RoutingProfile> _routingProfiles;
   late RoutingProfile _pickedRoutingProfile;
+  late final String? _serverId;
   late final ValueNotifier<bool> _isPasswordVisibleNotifier;
+
+  bool get _isManagedBySubscription => _formData.subscriptionUrl != null;
 
   @override
   void initState() {
     super.initState();
     final controller = ServerDetailsScope.controllerOf(context, listen: false);
+    _serverId = controller.id;
     _formData = controller.data;
     _fieldErrors = controller.fieldErrors;
     _routingProfiles = controller.routingProfiles;
@@ -67,25 +72,35 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16.0),
     children: [
+      CustomTextField(
+        value: _formData.name,
+        label: context.ln.serverName,
+        hint: context.ln.serverName,
+        onChanged: (serverName) => _onDataChanged(
+          context,
+          serverName: serverName,
+        ),
+        error: ValidationUtils.getErrorString(
+          context,
+          _fieldErrors,
+          PresentationFieldName.serverName,
+        ),
+      ),
+      if (_isManagedBySubscription && _serverId != null) ...[
+        const SizedBox(height: 16),
+        SubscriptionDetailsSection(
+          serverId: _serverId,
+          url: _formData.subscriptionUrl!,
+          lastFetchedAt: _formData.subscriptionLastFetchedAt,
+        ),
+      ],
+      const SizedBox(height: 32),
       Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 32,
         children: [
           CustomTextField(
-            value: _formData.name,
-            label: context.ln.serverName,
-            hint: context.ln.serverName,
-            onChanged: (serverName) => _onDataChanged(
-              context,
-              serverName: serverName,
-            ),
-            error: ValidationUtils.getErrorString(
-              context,
-              _fieldErrors,
-              PresentationFieldName.serverName,
-            ),
-          ),
-          CustomTextField(
+            enabled: !_isManagedBySubscription,
             value: _formData.ipAddress,
             label: context.ln.enterIpAddressLabel,
             hint: context.ln.enterIpAddressHint,
@@ -101,6 +116,7 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
             ),
           ),
           CustomTextField(
+            enabled: !_isManagedBySubscription,
             value: _formData.domain,
             label: context.ln.enterDomainLabel,
             hint: context.ln.enterDomainHint,
@@ -115,6 +131,7 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
             ),
           ),
           CustomTextField(
+            enabled: !_isManagedBySubscription,
             value: _formData.username,
             label: context.ln.username,
             hint: context.ln.enterUsername,
@@ -128,30 +145,39 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
               PresentationFieldName.userName,
             ),
           ),
-          ListenableBuilder(
-            listenable: _isPasswordVisibleNotifier,
-            builder: (context, _) => CustomTextField.customSuffixIcon(
+          if (_isManagedBySubscription)
+            CustomTextField(
               value: _formData.password,
               label: context.ln.password,
-              hint: context.ln.enterPassword,
-              obscureText: !_isPasswordVisibleNotifier.value,
-              onChanged: (password) => _onDataChanged(
-                context,
-                password: password,
-              ),
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _isPasswordVisibleNotifier.value ? AssetIcons.eye : AssetIcons.eyeClosed,
+              enabled: false,
+              obscureText: true,
+              showClearButton: false,
+            )
+          else
+            ListenableBuilder(
+              listenable: _isPasswordVisibleNotifier,
+              builder: (context, _) => CustomTextField.customSuffixIcon(
+                value: _formData.password,
+                label: context.ln.password,
+                hint: context.ln.enterPassword,
+                obscureText: !_isPasswordVisibleNotifier.value,
+                onChanged: (password) => _onDataChanged(
+                  context,
+                  password: password,
                 ),
-                onPressed: () => _isPasswordVisibleNotifier.value = !_isPasswordVisibleNotifier.value,
-              ),
-              error: ValidationUtils.getErrorString(
-                context,
-                _fieldErrors,
-                PresentationFieldName.password,
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _isPasswordVisibleNotifier.value ? AssetIcons.eye : AssetIcons.eyeClosed,
+                  ),
+                  onPressed: () => _isPasswordVisibleNotifier.value = !_isPasswordVisibleNotifier.value,
+                ),
+                error: ValidationUtils.getErrorString(
+                  context,
+                  _fieldErrors,
+                  PresentationFieldName.password,
+                ),
               ),
             ),
-          ),
           CustomDropdownMenu<RoutingProfile>.expanded(
             value: _pickedRoutingProfile,
             values: _routingProfiles,
@@ -206,6 +232,7 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
             padding: const EdgeInsets.only(top: 16),
             child: CustomDropdownMenu<VpnProtocol>.expanded(
               value: _formData.vpnProtocol,
+              enabled: !_isManagedBySubscription,
               values: VpnProtocol.values,
               toText: (value) => value.localized(context),
               labelText: context.ln.protocol,
@@ -217,6 +244,7 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
           ),
           CustomDropdownMenu<TlsFingerprint>.expanded(
             value: _formData.tlsFingerprint,
+            enabled: !_isManagedBySubscription,
             values: TlsFingerprint.values,
             toText: (value) => value.localized(context),
             labelText: context.ln.tlsFingerprint,
@@ -226,6 +254,7 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
             ),
           ),
           CustomTextField(
+            enabled: !_isManagedBySubscription,
             value: _formData.customSni,
             label: context.ln.customSniLabel,
             hint: context.ln.customSniHint,
@@ -241,6 +270,7 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
           ),
           CustomDropdownMenu<TlsAuthenticationType>.expanded(
             value: _formData.tlsAuthenticationType,
+            enabled: !_isManagedBySubscription,
             values: TlsAuthenticationType.values,
             toText: (value) => value.localized(context),
             labelText: context.ln.tlsAuthenticationType,
@@ -265,10 +295,13 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
       ),
       CustomTextField.customSuffixIcon(
         value: _formData.certificate?.name,
+        enabled: !_isManagedBySubscription,
         label: context.ln.pemLabel,
         hint: context.ln.importHint,
         readOnly: true,
-        suffixIcon: _formData.certificate != null
+        suffixIcon: _isManagedBySubscription
+            ? const Icon(AssetIcons.attach)
+            : _formData.certificate != null
             ? CustomIconButton(
                 icon: AssetIcons.close,
                 onPressed: () => _onClearPemCertificatePressed(
@@ -294,12 +327,15 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
         value: _formData.ipv6,
         title: Text(
           context.ln.ipv6Label,
+          style: _isManagedBySubscription ? TextStyle(color: context.colors.neutralBlack) : null,
         ),
+        fillColor: _isManagedBySubscription
+            ? WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.selected) ? context.colors.blend3 : null,
+              )
+            : null,
         contentPadding: const EdgeInsets.all(4),
-        onChanged: (value) => _onDataChanged(
-          context,
-          enableIpv6: value,
-        ),
+        onChanged: _isManagedBySubscription ? null : (value) => _onDataChanged(context, enableIpv6: value),
       ),
     ],
   );
@@ -378,6 +414,7 @@ class _TlsAuthenticationField extends StatelessWidget {
     TlsAuthenticationType.clientRandom => CustomTextField(
       key: const ValueKey(TlsAuthenticationType.clientRandom),
       value: data.tlsPrefix,
+      enabled: data.subscriptionUrl == null,
       hint: context.ln.clientRandomHint,
       label: context.ln.clientRandomLabel,
       helper: context.ln.clientRandomHelper,
@@ -387,6 +424,7 @@ class _TlsAuthenticationField extends StatelessWidget {
     TlsAuthenticationType.clientRandomAuthKey => CustomTextField(
       key: const ValueKey(TlsAuthenticationType.clientRandomAuthKey),
       value: data.clientRandomAuthKey,
+      enabled: data.subscriptionUrl == null,
       hint: context.ln.clientRandomAuthKeyHint,
       label: context.ln.clientRandomAuthKeyLabel,
       helper: context.ln.clientRandomAuthKeyHelper,

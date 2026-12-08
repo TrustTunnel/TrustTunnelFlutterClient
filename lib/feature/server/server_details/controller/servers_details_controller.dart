@@ -99,6 +99,48 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
     );
   }
 
+  /// Merges refreshed endpoint data into the form and its saved baseline.
+  ///
+  /// Keeps the draft name, DNS settings, and routing profile.
+  void subscriptionChanged(ServerData stored) => handle(() {
+    final initialData = state.initialData;
+    final previousRefreshTime = initialData.subscriptionLastFetchedAt;
+    final storedRefreshTime = stored.subscriptionLastFetchedAt;
+    final sameSubscription =
+        initialData.subscriptionUrl != null && initialData.subscriptionUrl == stored.subscriptionUrl;
+    if (!sameSubscription || storedRefreshTime == null) {
+      return;
+    }
+
+    if (previousRefreshTime != null && storedRefreshTime.isBefore(previousRefreshTime)) {
+      return;
+    }
+
+    final updatedBaseline = stored.copyWith(
+      name: initialData.name,
+      dnsServers: initialData.dnsServers,
+      routingProfileId: initialData.routingProfileId,
+      selected: initialData.selected,
+    );
+    if (updatedBaseline == initialData) {
+      return;
+    }
+
+    setState(
+      ServerDetailsState.idle(
+        data: stored.copyWith(
+          name: state.data.name,
+          dnsServers: state.data.dnsServers,
+          routingProfileId: state.data.routingProfileId,
+          selected: initialData.selected,
+        ),
+        initialData: updatedBaseline,
+        routingProfiles: state.routingProfiles,
+        fieldErrors: state.fieldErrors,
+      ),
+    );
+  });
+
   void pickPemCertificate() => handle(
     () async {
       setState(
@@ -165,22 +207,32 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
     ValueData<String>? customSni,
   }) => handle(
     () {
-      final data = state.data.copyWith(
-        name: serverName ?? state.data.name,
-        ipAddress: (ipAddress ?? state.data.ipAddress).trim(),
-        domain: (domain ?? state.data.domain).trim(),
-        username: (username ?? state.data.username).trim(),
-        password: (password ?? state.data.password).trim(),
-        vpnProtocol: protocol ?? state.data.vpnProtocol,
-        tlsFingerprint: tlsFingerprint ?? state.data.tlsFingerprint,
-        routingProfileId: routingProfileId ?? state.data.routingProfileId,
-        dnsServers: dnsServers,
-        ipv6: enableIpv6 ?? state.data.ipv6,
-        tlsPrefix: clientRandom,
-        tlsAuthenticationType: tlsAuthenticationType,
-        clientRandomAuthKey: clientRandomAuthKey,
-        customSni: customSni == null ? null : ValueData(customSni.value?.trim()),
-      );
+      final currentData = state.data;
+      final ServerData data;
+      if (currentData.subscriptionUrl == null) {
+        data = currentData.copyWith(
+          name: serverName,
+          ipAddress: (ipAddress ?? currentData.ipAddress).trim(),
+          domain: (domain ?? currentData.domain).trim(),
+          username: (username ?? currentData.username).trim(),
+          password: (password ?? currentData.password).trim(),
+          vpnProtocol: protocol,
+          tlsFingerprint: tlsFingerprint,
+          routingProfileId: routingProfileId,
+          dnsServers: dnsServers,
+          ipv6: enableIpv6,
+          tlsPrefix: clientRandom,
+          tlsAuthenticationType: tlsAuthenticationType,
+          clientRandomAuthKey: clientRandomAuthKey,
+          customSni: customSni == null ? null : ValueData(customSni.value?.trim()),
+        );
+      } else {
+        data = currentData.copyWith(
+          name: serverName,
+          dnsServers: dnsServers,
+          routingProfileId: routingProfileId,
+        );
+      }
       final tlsChanged = clientRandom != null || clientRandomAuthKey != null || tlsAuthenticationType != null;
 
       setState(
@@ -198,18 +250,20 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
 
   void submit(void Function(String name) onSaved) => handle(
     () async {
+      final currentData = state.data;
+      final normalizeEndpoint = currentData.subscriptionUrl == null;
+      final normalizedData = currentData.copyWith(
+        name: currentData.name.trim(),
+        ipAddress: normalizeEndpoint ? currentData.ipAddress.trim() : null,
+        domain: normalizeEndpoint ? currentData.domain.trim() : null,
+        username: normalizeEndpoint ? currentData.username.trim() : null,
+        password: normalizeEndpoint ? currentData.password.trim() : null,
+        dnsServers: _normalizeDnsServers(currentData.dnsServers),
+        customSni: normalizeEndpoint ? ValueData(currentData.customSni?.trim()) : null,
+      );
       setState(
         ServerDetailsState.loading(
-          data: state.data.copyWith(
-            name: state.data.name.trim(),
-            ipAddress: state.data.ipAddress.trim(),
-            domain: state.data.domain.trim(),
-            username: state.data.username.trim(),
-            password: state.data.password.trim(),
-            dnsServers: _normalizeDnsServers(state.data.dnsServers),
-            ipv6: state.data.ipv6,
-            customSni: ValueData(state.data.customSni?.trim()),
-          ),
+          data: normalizedData,
           initialData: state.initialData,
           fieldErrors: state.fieldErrors,
           routingProfiles: state.routingProfiles,

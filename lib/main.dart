@@ -14,6 +14,7 @@ import 'package:trusttunnel/feature/app/controller/windows_app_window_controller
 import 'package:trusttunnel/feature/deep_link/deep_link_scope.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope.dart';
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.dart';
+import 'package:trusttunnel/feature/server/subscription/widgets/scope/subscription_refresh_scope.dart';
 import 'package:trusttunnel/feature/settings/app_logging/widgets/scope/app_logging_scope.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/scope/app_version_and_updating_scope.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/scope/excluded_routes_scope.dart';
@@ -53,10 +54,12 @@ Future<void> main() async {
                       vpnRepository: initializationHelper.repositoryFactory.vpnRepository,
                       initialState: initializationHelper.initialVpnState,
                       savedVpnProfileServerId: initializationHelper.savedVpnProfileServerId,
-                      child: const AppVersionAndUpdatingScope(
-                        child: AutoConnectOnLaunchSettingsScope(
-                          child: DeepLinkScope(
-                            child: App(),
+                      child: const SubscriptionRefreshScope(
+                        child: AppVersionAndUpdatingScope(
+                          child: AutoConnectOnLaunchSettingsScope(
+                            child: DeepLinkScope(
+                              child: App(),
+                            ),
                           ),
                         ),
                       ),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
+import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/data/model/server.dart';
 import 'package:trusttunnel/data/model/vpn_state.dart';
 import 'package:trusttunnel/feature/server/servers/widget/servers_card_connection_button.dart';
 import 'package:trusttunnel/feature/server/servers/widget/servers_card_menu_button.dart';
+import 'package:trusttunnel/feature/server/subscription/widgets/scope/subscription_refresh_scope.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope_controller.dart';
 import 'package:trusttunnel/widgets/common/custom_list_tile_separated.dart';
@@ -29,26 +31,47 @@ class ServersCard extends StatefulWidget {
 }
 
 class _ServersCardState extends State<ServersCard> {
-  late VpnScopeController _vpnController;
+  late VpnScopeController _vpnScopeController;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    _vpnController = VpnScope.vpnControllerOf(context);
+    _vpnScopeController = VpnScope.vpnControllerOf(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final vpnConnectionState = _vpnController.state;
-    final vpnManagerState = _vpnController.activeServerId == widget.server.id
+    final vpnConnectionState = _vpnScopeController.state;
+    final vpnManagerState = _vpnScopeController.activeServerId == widget.server.id
         ? vpnConnectionState
         : VpnState.disconnected;
 
+    final serverData = widget.server.serverData;
+    final hasSubscription = serverData.subscriptionUrl != null;
+    final automaticRefreshEnabled =
+        hasSubscription && SubscriptionRefreshScope.controllerOf(context).interval.duration != null;
+
     return CustomListTileSeparated(
-      title: widget.server.serverData.name,
+      title: serverData.name,
       titleStyle: context.textTheme.titleSmall,
-      subtitle: widget.server.serverData.ipAddress,
+      titleTrailing: hasSubscription
+          ? Icon(
+              Icons.link,
+              size: 20,
+              color: context.colors.neutralDarkHover,
+            )
+          : null,
+      subtitle: serverData.ipAddress,
+      subtitleTrailing: automaticRefreshEnabled
+          ? Padding(
+              padding: EdgeInsets.only(top: context.isMobileBreakpoint ? 0 : 5),
+              child: Text(
+                context.ln.subscriptionAutoRefreshCard,
+                style: context.textTheme.bodyMedium?.copyWith(color: context.colors.neutralLight),
+              ),
+            )
+          : null,
       onTileTap: widget.onEdit,
       actionBeforeDivider: ServersCardMenuButton(
         onShare: widget.onShare,
@@ -58,11 +81,11 @@ class _ServersCardState extends State<ServersCard> {
       trailing: ServersCardConnectionButton(
         vpnManagerState: vpnManagerState,
         onPressed: () {
-          final isCurrentlyConnecting = _vpnController.state != VpnState.disconnected;
-          if (_vpnController.activeServerId == widget.server.id && isCurrentlyConnecting) {
-            _vpnController.disconnect();
+          final isCurrentlyConnecting = _vpnScopeController.state != VpnState.disconnected;
+          if (_vpnScopeController.activeServerId == widget.server.id && isCurrentlyConnecting) {
+            _vpnScopeController.disconnect();
           } else {
-            _vpnController.selectAndConnectToServer(widget.server.id);
+            _vpnScopeController.selectAndConnectToServer(widget.server.id);
           }
         },
       ),

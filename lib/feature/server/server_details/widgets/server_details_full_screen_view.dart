@@ -26,7 +26,7 @@ class ServerDetailsFullScreenView extends StatefulWidget {
 }
 
 class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenView> {
-  late bool _hasChanges;
+  late bool _canSubmit;
   late final bool _editing;
   late ServerData _data;
   late bool loading;
@@ -35,7 +35,7 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
   void initState() {
     super.initState();
     final initialDataScope = ServerDetailsScope.controllerOf(context, listen: false);
-    _hasChanges = initialDataScope.hasChanges;
+    _canSubmit = initialDataScope.canSubmit;
     _editing = initialDataScope.editing;
     _data = initialDataScope.data;
     loading = initialDataScope.loading;
@@ -50,7 +50,7 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
       aspect: ServerDetailsScopeAspect.data,
     );
 
-    _hasChanges = dataUpdate.hasChanges;
+    _canSubmit = dataUpdate.canSubmit;
     _data = dataUpdate.data;
 
     final loadingUpdate = ServerDetailsScope.controllerOf(
@@ -62,42 +62,45 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: CustomAppBar(
-      actions: [
-        if (_editing)
+  Widget build(BuildContext context) => ScaffoldMessenger(
+    // This messenger shows feedback inside the form. Route callbacks use the parent messenger.
+    child: Scaffold(
+      appBar: CustomAppBar(
+        actions: [
+          if (_editing)
+            Padding(
+              padding: const EdgeInsets.all(4.0),
+              child: CustomIconButton.square(
+                icon: AssetIcons.delete,
+                color: context.colors.error,
+                size: 24,
+                onPressed: () => _onDelete(context),
+              ),
+            ),
+        ],
+        leadingIconType: AppBarLeadingIconType.back,
+        centerTitle: true,
+        onBackPressed: () => Navigator.of(context).maybePop(),
+        title: _editing ? context.ln.editServer : context.ln.addServer,
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: loading ? const SizedBox.shrink() : widget.body,
+          ),
+          const Divider(),
           Padding(
-            padding: const EdgeInsets.all(4.0),
-            child: CustomIconButton.square(
-              icon: AssetIcons.delete,
-              color: context.colors.error,
-              size: 24,
-              onPressed: () => _onDelete(context),
+            padding: const EdgeInsets.all(16),
+            child: FilledButton(
+              onPressed: _canSubmit ? () => _submit(context) : null,
+              child: Text(
+                _editing ? context.ln.save : context.ln.add,
+              ),
             ),
           ),
-      ],
-      leadingIconType: AppBarLeadingIconType.back,
-      centerTitle: true,
-      onBackPressed: () => Navigator.of(context).maybePop(),
-      title: _editing ? context.ln.editServer : context.ln.addServer,
-    ),
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: loading ? const SizedBox.shrink() : widget.body,
-        ),
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: _hasChanges ? () => _submit(context) : null,
-            child: Text(
-              _editing ? context.ln.save : context.ln.add,
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 
@@ -143,14 +146,13 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
   }
 
   void _onSubmitted(String name) {
-    final String snackbarText;
-
-    ServersScope.controllerOf(context, listen: false).fetchServers();
-
     if (!mounted) {
       return;
     }
 
+    ServersScope.controllerOf(context, listen: false).fetchServers();
+
+    final String snackbarText;
     if (_editing) {
       snackbarText = context.ln.changesSavedSnackbar;
     } else {

@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:trusttunnel/common/controller/widget/state_consumer.dart';
@@ -13,6 +14,8 @@ import 'package:trusttunnel/feature/server/server_details/controller/servers_det
 import 'package:trusttunnel/feature/server/server_details/domain/service/server_details_service.dart';
 import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_details_scope_aspect.dart';
 import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_details_scope_controller.dart';
+import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.dart';
+import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope_controller.dart';
 
 /// {@template products_scope_template}
 /// Provides Products controller to the widget tree
@@ -42,14 +45,15 @@ class ServerDetailsScope extends StatefulWidget {
 }
 
 class _ServerDetailsScopeState extends State<ServerDetailsScope> {
-  late final ServerDetailsController _controller;
+  late final ServerDetailsController _serverDetailsController;
+  ServersScopeController? _serversScopeController;
 
   @override
   void initState() {
     super.initState();
     final repositoryFactory = context.repositoryFactory;
 
-    _controller = ServerDetailsController(
+    _serverDetailsController = ServerDetailsController(
       routingRepository: repositoryFactory.routingRepository,
       repository: repositoryFactory.serverRepository,
       detailsService: ServerDetailsServiceImpl(),
@@ -65,25 +69,49 @@ class _ServerDetailsScopeState extends State<ServerDetailsScope> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.serverId == null) {
+      return;
+    }
+
+    final serversScopeController = ServersScope.controllerOf(context, listen: false);
+    if (_serversScopeController != serversScopeController) {
+      _serversScopeController?.removeListener(_onServersChanged);
+      _serversScopeController = serversScopeController;
+      serversScopeController.addListener(_onServersChanged);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => StateConsumer<ServerDetailsController, ServerDetailsState>(
-    controller: _controller,
+    controller: _serverDetailsController,
     builder: (context, state, _) => _InheritedServerDetailsScope(
       state: state,
-      changeData: _controller.dataChanged,
-      delete: _controller.delete,
-      fetchServer: () => _controller.fetch(numberedName: context.ln.serverNumberedName),
-      submit: _controller.submit,
+      changeData: _serverDetailsController.dataChanged,
+      delete: _serverDetailsController.delete,
+      fetchServer: () => _serverDetailsController.fetch(numberedName: context.ln.serverNumberedName),
+      submit: _serverDetailsController.submit,
       editing: widget.serverId != null,
+      preloaded: widget.initialData != null,
       id: widget.serverId,
-      pickPemCertificate: _controller.pickPemCertificate,
-      clearPemCertificate: _controller.clearPemCertificate,
+      pickPemCertificate: _serverDetailsController.pickPemCertificate,
+      clearPemCertificate: _serverDetailsController.clearPemCertificate,
       child: widget.child,
     ),
   );
 
+  void _onServersChanged() {
+    final server = _serversScopeController?.servers.firstWhereOrNull((server) => server.id == widget.serverId);
+    if (server != null && server.serverData.subscriptionUrl != null) {
+      _serverDetailsController.subscriptionChanged(server.serverData);
+    }
+  }
+
   @override
   void dispose() {
-    _controller.dispose();
+    _serversScopeController?.removeListener(_onServersChanged);
+    _serverDetailsController.dispose();
     super.dispose();
   }
 }
@@ -115,6 +143,7 @@ class _InheritedServerDetailsScope extends InheritedModel<ServerDetailsScopeAspe
   final void Function(ValueChanged<String> onSaved) submit;
 
   final ServerDetailsState _state;
+  final bool preloaded;
 
   const _InheritedServerDetailsScope({
     required this._state,
@@ -123,6 +152,7 @@ class _InheritedServerDetailsScope extends InheritedModel<ServerDetailsScopeAspe
     required this.delete,
     required this.submit,
     required this.editing,
+    required this.preloaded,
     required this.id,
     required this.pickPemCertificate,
     required this.clearPemCertificate,
@@ -199,4 +229,7 @@ class _InheritedServerDetailsScope extends InheritedModel<ServerDetailsScopeAspe
 
   @override
   bool get hasChanges => _state.data != _state.initialData;
+
+  @override
+  bool get canSubmit => !loading && (hasChanges || preloaded);
 }
