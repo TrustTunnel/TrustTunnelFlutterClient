@@ -6,15 +6,15 @@
 #include <shellapi.h>
 #include <ShlObj.h>
 
-#include <cstdarg>
-#include <cstdio>
 #include <filesystem>
 #include <memory>
+#include <utility>
 
 #include "logging.h"
 #include "trusttunnel/trusttunnel.h"
 #include "trusttunnel/trusttunnel_deeplink.h"
 #include "trusttunnel/trusttunnel_service.h"
+#include "trusttunnel/trusttunnel_subscription.h"
 
 namespace vpn_plugin {
 
@@ -169,6 +169,53 @@ ErrorOr<std::string> DeepLinkImpl::Encode(const std::string& endpoint_toml) {
 }
 
 // ---------------------------------------------------------------------------
+// SubscriptionImpl
+// ---------------------------------------------------------------------------
+
+namespace {
+
+constexpr unsigned int kMaxConcurrentFetches = 4;
+constexpr const char* kFetchFailedCode = "subscription-fetch-failed";
+constexpr const char* kFetchFailedMessage =
+        "Failed to fetch and apply the subscription.";
+
+struct SubscriptionTask {
+    std::string endpoint_toml;
+    std::function<void(ErrorOr<std::string> reply)> result;
+};
+
+void RunSubscriptionTask(SubscriptionTask* task) {
+    char* raw = trusttunnel_fetch_and_apply_subscription(
+            task->endpoint_toml.c_str());
+    if (raw == nullptr) {
+        task->result(ErrorOr<std::string>(
+                FlutterError(kFetchFailedCode, kFetchFailedMessage)));
+        return;
+    }
+    std::string value{raw};
+    trusttunnel_free_subscription_string(raw);
+    task->result(ErrorOr<std::string>(std::move(value)));
+}
+
+} // namespace
+
+SubscriptionImpl::SubscriptionImpl() : m_worker(kMaxConcurrentFetches) {}
+
+void SubscriptionImpl::FetchAndApply(
+        const std::string& endpoint_toml,
+        std::function<void(ErrorOr<std::string> reply)> result) {
+    auto task = std::make_shared<SubscriptionTask>();
+    task->endpoint_toml = endpoint_toml;
+    task->result = std::move(result);
+
+    bool posted = m_worker.Post([task]() { RunSubscriptionTask(task.get()); });
+    if (!posted) {
+        task->result(ErrorOr<std::string>(
+                FlutterError(kFetchFailedCode, kFetchFailedMessage)));
+    }
+}
+
+// ---------------------------------------------------------------------------
 // VpnPlugin
 // ---------------------------------------------------------------------------
 
@@ -182,6 +229,10 @@ void VpnPlugin::RegisterWithRegistrar(
     // Register IDeepLink with Pigeon generated handler. The implementation is
     // owned by the plugin so that it outlives the messenger registration.
     IDeepLink::SetUp(registrar->messenger(), &plugin->m_deep_link_impl);
+
+    // Register ISubscription with Pigeon generated handler. The implementation
+    // is owned by the plugin so that it outlives the messenger registration.
+    ISubscription::SetUp(registrar->messenger(), &plugin->m_subscription_impl);
 
     registrar->AddPlugin(std::move(plugin));
 }

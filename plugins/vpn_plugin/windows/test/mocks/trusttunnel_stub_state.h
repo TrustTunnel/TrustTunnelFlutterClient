@@ -62,6 +62,13 @@ struct TrusttunnelStubState {
     std::string last_encode_toml;
     std::string encode_result;
 
+    // trusttunnel_fetch_and_apply_subscription
+    // An empty subscription_result makes the call fail (NULL), like the native
+    // API.
+    int subscription_call_count = 0;
+    std::string last_subscription_endpoint_toml;
+    std::string subscription_result;
+
     // Reset all state to defaults.
     void Reset();
 

@@ -15,6 +15,7 @@
 #include "trusttunnel/trusttunnel.h"
 #include "trusttunnel/trusttunnel_deeplink.h"
 #include "trusttunnel/trusttunnel_service.h"
+#include "trusttunnel/trusttunnel_subscription.h"
 #include "trusttunnel_stub_state.h"
 
 #include <cstdlib>
@@ -63,6 +64,10 @@ void TrusttunnelStubState::Reset() {
     encode_call_count = 0;
     last_encode_toml.clear();
     encode_result.clear();
+
+    subscription_call_count = 0;
+    last_subscription_endpoint_toml.clear();
+    subscription_result.clear();
 }
 
 TrusttunnelStubState& TrusttunnelStubState::Instance() {
@@ -193,5 +198,17 @@ char* trusttunnel_encode_deeplink(const char* endpoint_toml) {
 }
 
 void trusttunnel_free_deeplink_string(char* str) { std::free(str); }
+
+// Stubs for the subscription API used by SubscriptionImpl. Tests control the
+// result through TrusttunnelStubState::subscription_result; an empty result
+// makes the call fail, matching the native API's NULL-on-error contract.
+char* trusttunnel_fetch_and_apply_subscription(const char* endpoint_toml) {
+    auto& s = g_stub;
+    s.subscription_call_count++;
+    s.last_subscription_endpoint_toml = endpoint_toml ? endpoint_toml : "";
+    return DupStubResult(s.subscription_result);
+}
+
+void trusttunnel_free_subscription_string(char* str) { std::free(str); }
 
 } // extern "C"
