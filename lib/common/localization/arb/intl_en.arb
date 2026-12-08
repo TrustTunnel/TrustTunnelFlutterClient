@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Create your first server",
-  "serversEmptyDescription": "Create a server for secure and anonymous data transfer",
+  "serversEmptyTitle": "Add your first server",
+  "serversEmptyDescription": "Connect to your server with TrustTunnel. Add\nit from a link, or enter the details manually",
   "create": "Create",
   "save": "Save",
   "unknownError": "Unknown Error",
@@ -285,5 +285,86 @@
   },
   "updateAvailable": "Update available",
   "tryAgain": "Try again",
-  "general": "General"
+  "general": "General",
+  "serverAddFromLink": "From link",
+  "serverAddManually": "Manually",
+  "serverLinkLabel": "Server link",
+  "serverLinkFormats": "tt:// or https://",
+  "serverLinkInvalid": "Use a tt:// or https:// link",
+  "serverLinkContinue": "Continue",
+  "serverLinkAddFailed": "Couldn’t add a server. Make sure the link is correct and try again",
+  "serverLinkHelpTitle": "What’s a server link?",
+  "serverLinkHelpText": "A tt:// link contains encoded server details. The details don’t update automatically, but you can edit them manually\n\nAn https:// link loads the server details from the link’s host. TrustTunnel can refresh them automatically to keep the details up to date",
+  "serverLinkHelpDismiss": "Got it",
+  "serverLinkCredentialsPrompt": "Enter the username and password you got with the link",
+  "serverLinkUsername": "Link username",
+  "serverLinkPassword": "Link password",
+  "serverLinkHidePassword": "Hide password",
+  "serverLinkShowPassword": "Show password",
+  "subscriptionServerAdded": "Server <b>{serverName}</b> added",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Server details refresh automatically",
+  "subscriptionRefresh": "Refresh server details",
+  "subscriptionRefreshing": "Refreshing…",
+  "subscriptionRefreshFailed": "Failed to refresh. Try again later",
+  "subscriptionNeverRefreshed": "Never refreshed",
+  "subscriptionRefreshedNow": "Last refreshed just now",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Last refreshed 1 minute ago} other{Last refreshed {count} minutes ago}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Last refreshed 1 hour ago} other{Last refreshed {count} hours ago}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Last refreshed 1 day ago} other{Last refreshed {count} days ago}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Last refreshed 1 month ago} other{Last refreshed {count} months ago}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Last refreshed 1 year ago} other{Last refreshed {count} years ago}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Server details updated",
+  "subscriptionExpandLink": "Expand",
+  "subscriptionCollapseLink": "Collapse",
+  "subscriptionCopyLink": "Copy",
+  "subscriptionManagedDetails": "The link provides some of the details. They update automatically and can’t be edited here",
+  "subscriptionAutomaticRefresh": "Auto-refresh server details",
+  "subscriptionIntervalHourly": "Every hour",
+  "subscriptionIntervalSixHours": "Every 6 hours",
+  "subscriptionIntervalDaily": "Every 24 hours",
+  "subscriptionIntervalNever": "Never",
+  "subscriptionIntervalDefault": "Default",
+  "subscriptionIntervalManualOnly": "Automatic refresh is off. You can refresh server details manually"
 }
