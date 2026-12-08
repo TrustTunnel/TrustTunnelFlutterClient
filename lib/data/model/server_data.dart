@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/common/models/value_data.dart';
 import 'package:trusttunnel/data/model/certificate.dart';
+import 'package:trusttunnel/data/model/subscription_url.dart';
 import 'package:trusttunnel/data/model/tls_authentication_type.dart';
 import 'package:trusttunnel/data/model/tls_fingerprint.dart';
 import 'package:trusttunnel/data/model/vpn_protocol.dart';
@@ -61,6 +62,18 @@ class ServerData {
 
   final String? customSni;
 
+  /// The request URL for a subscribed server.
+  final SubscriptionUrl? subscriptionUrl;
+
+  /// The time of the last successful refresh in UTC.
+  final DateTime? subscriptionLastFetchedAt;
+
+  /// Whether the endpoint skips TLS certificate verification.
+  final bool skipVerification;
+
+  /// Whether the endpoint uses anti-DPI measures.
+  final bool antiDpi;
+
   /// {@macro server}
   const ServerData({
     required this.name,
@@ -77,6 +90,10 @@ class ServerData {
     this.tlsAuthenticationType = TlsAuthenticationType.clientRandom,
     this.clientRandomAuthKey,
     this.customSni,
+    this.subscriptionUrl,
+    this.subscriptionLastFetchedAt,
+    this.skipVerification = false,
+    this.antiDpi = false,
     this.selected = false,
     this.tlsFingerprint = TlsFingerprint.chrome,
   });
@@ -96,13 +113,17 @@ class ServerData {
     this.tlsAuthenticationType = TlsAuthenticationType.clientRandom,
     this.clientRandomAuthKey,
     this.customSni,
+    this.subscriptionUrl,
+    this.subscriptionLastFetchedAt,
+    this.skipVerification = false,
+    this.antiDpi = false,
     this.selected = false,
     this.tlsFingerprint = TlsFingerprint.chrome,
   });
 
   @override
-  int get hashCode => Object.hash(
-    name,
+  int get hashCode => Object.hashAll([
+    name.trim(),
     ipAddress,
     domain,
     username,
@@ -118,7 +139,11 @@ class ServerData {
     tlsAuthenticationType,
     clientRandomAuthKey,
     customSni,
-  );
+    subscriptionUrl,
+    subscriptionLastFetchedAt,
+    skipVerification,
+    antiDpi,
+  ]);
 
   @override
   String toString() =>
@@ -136,12 +161,14 @@ class ServerData {
       'ipv6: $ipv6,'
       'tlsPrefix: $tlsPrefix,'
       'tlsAuthenticationType: $tlsAuthenticationType,'
-      'certificate: $certificate,'
+      'certificate: ${certificate != null},'
       ')';
 
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) return true;
+    if (identical(this, other)) {
+      return true;
+    }
 
     return other is ServerData &&
         other.name.trim() == name.trim() &&
@@ -159,7 +186,11 @@ class ServerData {
         other.tlsAuthenticationType == tlsAuthenticationType &&
         other.clientRandomAuthKey == clientRandomAuthKey &&
         other.certificate == certificate &&
-        other.customSni == customSni;
+        other.customSni == customSni &&
+        other.subscriptionUrl == subscriptionUrl &&
+        other.subscriptionLastFetchedAt == subscriptionLastFetchedAt &&
+        other.skipVerification == skipVerification &&
+        other.antiDpi == antiDpi;
   }
 
   /// Creates a copy of this server with the given fields replaced.
@@ -182,6 +213,10 @@ class ServerData {
     TlsAuthenticationType? tlsAuthenticationType,
     ValueData<String>? clientRandomAuthKey,
     ValueData<String>? customSni,
+    ValueData<SubscriptionUrl>? subscriptionUrl,
+    ValueData<DateTime>? subscriptionLastFetchedAt,
+    bool? skipVerification,
+    bool? antiDpi,
   }) => ServerData(
     name: name ?? this.name,
     ipAddress: ipAddress ?? this.ipAddress,
@@ -199,5 +234,11 @@ class ServerData {
     tlsAuthenticationType: tlsAuthenticationType ?? this.tlsAuthenticationType,
     clientRandomAuthKey: clientRandomAuthKey != null ? clientRandomAuthKey.value : this.clientRandomAuthKey,
     customSni: customSni != null ? customSni.value : this.customSni,
+    subscriptionUrl: subscriptionUrl != null ? subscriptionUrl.value : this.subscriptionUrl,
+    subscriptionLastFetchedAt: subscriptionLastFetchedAt != null
+        ? subscriptionLastFetchedAt.value
+        : this.subscriptionLastFetchedAt,
+    skipVerification: skipVerification ?? this.skipVerification,
+    antiDpi: antiDpi ?? this.antiDpi,
   );
 }
