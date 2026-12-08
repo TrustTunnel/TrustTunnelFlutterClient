@@ -5,8 +5,10 @@ import 'package:trusttunnel/data/datasources/server_datasource.dart';
 import 'package:trusttunnel/data/model/certificate.dart';
 import 'package:trusttunnel/data/model/server.dart';
 import 'package:trusttunnel/data/model/server_data.dart';
+import 'package:trusttunnel/data/model/subscription_exception.dart';
 
 abstract class ServerRepository {
+  /// Creates a server and returns it with its new ID and [ServerData.selected] set to false.
   Future<Server> addNewServer({required ServerData request});
 
   Future<List<Server>> getAllServers();
@@ -16,6 +18,15 @@ abstract class ServerRepository {
   Future<void> setSelectedServerId({required String? id});
 
   Future<void> setNewServer({required String id, required ServerData request});
+
+  /// Stores the refresh time and, when [endpointChanged] is true, the new endpoint.
+  ///
+  /// Returns false if the server was removed or its subscription URL changed.
+  Future<bool> updateSubscription({
+    required String id,
+    required ServerData request,
+    required bool endpointChanged,
+  });
 
   Future<Certificate?> pickCertificate();
 
@@ -33,11 +44,16 @@ class ServerRepositoryImpl implements ServerRepository {
 
   @override
   Future<Server> addNewServer({required ServerData request}) async {
-    final server = await _serverDataSource.addNewServer(
-      request: request,
-    );
+    try {
+      return await _serverDataSource.addNewServer(request: request);
+    } on Exception catch (_, stackTrace) {
+      if (request.subscriptionUrl == null) {
+        rethrow;
+      }
 
-    return server;
+      // A failed insert can include its bound parameters in the database error.
+      Error.throwWithStackTrace(const SubscriptionException(), stackTrace);
+    }
   }
 
   @override
@@ -59,6 +75,17 @@ class ServerRepositoryImpl implements ServerRepository {
 
   @override
   Future<Server?> getServerById({required String id}) => _serverDataSource.getServerById(id: id);
+
+  @override
+  Future<bool> updateSubscription({
+    required String id,
+    required ServerData request,
+    required bool endpointChanged,
+  }) => _serverDataSource.updateSubscription(
+    id: id,
+    request: request,
+    endpointChanged: endpointChanged,
+  );
 
   @override
   Future<Certificate?> pickCertificate() => _certificateDataSource.pickCertificate();

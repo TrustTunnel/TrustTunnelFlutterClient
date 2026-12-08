@@ -13,23 +13,25 @@ import 'package:trusttunnel/data/model/server_data.dart';
 /// {@endtemplate}
 abstract class ServerDataSource {
   /// {@template server_data_source_add_new_server}
-  /// Creates a server record and persists its DNS server list.
+  /// Stores a server and its DNS server list.
+  ///
+  /// Returns the server with its new ID and [ServerData.selected] set to false.
   /// {@endtemplate}
   Future<Server> addNewServer({required ServerData request});
 
   /// {@template server_data_source_get_server_by_id}
-  /// Loads a server by id.
-  ///
-  /// Implementations may throw if the server does not exist.
+  /// Loads a server by ID. Returns null if it was removed or does not exist.
   /// {@endtemplate}
-  Future<Server> getServerById({required String id});
+  Future<Server?> getServerById({required String id});
 
-  Future<ServerData> getServerByBase64({
-    required String base64,
-    required String routingProfileId,
+  /// Stores the refresh time and any changed endpoint fields in one transaction.
+  ///
+  /// Returns false if the server is gone or its subscription URL has changed.
+  Future<bool> updateSubscription({
+    required String id,
+    required ServerData request,
+    required bool endpointChanged,
   });
-
-  Future<String> createLink({required ServerData server});
 
   /// {@template server_data_source_get_all_servers}
   /// Loads all servers in ascending identifier order.
@@ -51,10 +53,9 @@ abstract class ServerDataSource {
   Future<void> removeServer({required String serverId});
 
   /// {@template server_data_source_set_new_server}
-  /// Replaces the stored values of an existing server with the provided request.
+  /// Saves edits to an existing server.
   ///
-  /// Implementations are expected to update both the main server record and its
-  /// DNS server list.
+  /// For subscription servers, saves only the name, DNS, and routing profile.
   /// {@endtemplate}
   Future<void> setNewServer({required String id, required ServerData request});
 }
