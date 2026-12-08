@@ -1,24 +1,35 @@
 #pragma once
 
-#include <atomic>
-#include <condition_variable>
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+
+#include <windows.h>
+
 #include <functional>
-#include <mutex>
-#include <queue>
-#include <thread>
+#include <memory>
 
 namespace vpn_plugin {
 
 /**
- * Minimal single-threaded task queue for offloading blocking
- * VPN operations (service install/start/stop) off the UI thread.
+ * Task executor backed by a private Windows thread pool.
  *
- * Replaces the ag::VpnEventLoop dependency so we don't pull in
- * transitive third-party headers from TrustTunnelClientWindows.
+ * Tasks are held in a FIFO queue and run by up to |max_concurrency| workers:
+ * a single worker executes them one at a time in submission order, a larger
+ * pool may run several concurrently.
+ *
+ * ShutdownAndWait() drops queued tasks, waits for running ones and then runs a
+ * finalizer, so tasks may capture the owner. ShutdownNow() releases the pool
+ * without waiting: tasks posted to such a worker must be self-contained. The
+ * destructor uses ShutdownNow().
  */
 class BackgroundWorker {
 public:
-    BackgroundWorker();
+    /**
+     * @param max_concurrency Maximum number of tasks that may run at once.
+     *        Values below 1 are treated as 1.
+     */
+    explicit BackgroundWorker(unsigned int max_concurrency = 1);
     ~BackgroundWorker();
 
     BackgroundWorker(const BackgroundWorker&) = delete;
@@ -26,28 +37,47 @@ public:
 
     /**
      * Enqueue a task for asynchronous execution.
-     * @param task The task to execute on the worker thread.
-     * @return true if the task was enqueued, false if the worker is stopped.
+     * @return true if the task was enqueued, false if the worker is stopped or
+     *         the work item could not be created.
      */
     bool Post(std::function<void()> task);
 
     /**
-     * Enqueue a task and block the calling thread until it completes.
-     * @param task The task to execute on the worker thread.
+     * Stop accepting tasks, drop queued ones, wait for running tasks and then
+     * run |finalizer|. Nothing runs when |finalizer| executes, so both may
+     * capture the owner.
+     *
+     * Safe to call repeatedly and after ShutdownNow(); must not be called from
+     * a task running on this worker.
      */
-    void Sync(std::function<void()> task);
+    void ShutdownAndWait(std::function<void()> finalizer = {});
+
+    /**
+     * Stop accepting tasks, drop queued ones and release the pool without
+     * waiting for running callbacks. Tasks that may outlive the worker must not
+     * capture the owner.
+     */
+    void ShutdownNow();
 
 private:
-    /**
-     * Main loop executed on the worker thread.
-     */
-    void Run();
+    struct State;
+    struct WorkContext;
 
-    std::thread m_thread;
-    std::queue<std::function<void()>> m_queue;
-    std::mutex m_mutex;
-    std::condition_variable m_cv;
-    std::atomic<bool> m_stop{false};
+    static void CALLBACK OnWork(
+            PTP_CALLBACK_INSTANCE instance,
+            void* context,
+            PTP_WORK work);
+
+    /**
+     * Release the callback environment and the pool.
+     * Caller must hold m_state->mutex.
+     */
+    void ReleasePoolLocked();
+
+    std::shared_ptr<State> m_state;
+    PTP_POOL m_pool = nullptr;
+    TP_CALLBACK_ENVIRON m_callback_env = {};
+    bool m_callback_env_initialized = false;
 };
 
 } // namespace vpn_plugin

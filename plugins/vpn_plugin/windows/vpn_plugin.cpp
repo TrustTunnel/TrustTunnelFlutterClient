@@ -232,10 +232,9 @@ VpnPlugin::VpnPlugin(flutter::PluginRegistrarWindows* registrar)
 }
 
 VpnPlugin::~VpnPlugin() {
-    // Tear down the pipe IO synchronously before the worker stops.
-    m_worker.Sync([]() {
-        trusttunnel_service_detach();
-    });
+    // Drop service operations that have not started, wait for the operation
+    // that is already running, then tear down the pipe IO synchronously.
+    m_worker.ShutdownAndWait([]() { trusttunnel_service_detach(); });
 }
 
 int32_t VpnPlugin::RunElevatedHelper(const std::wstring& params) {
