@@ -21,6 +21,7 @@ set(PLUGIN_NAME "vpn_plugin_plugin")
 list(APPEND PLUGIN_SOURCES
   "background_worker.cpp"
   "background_worker.h"
+  "logging.h"
   "runner/platform_api.g.cpp"
   "runner/platform_api.g.h"
   "vpn_plugin.cpp"

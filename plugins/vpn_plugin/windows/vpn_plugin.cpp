@@ -11,33 +11,12 @@
 #include <filesystem>
 #include <memory>
 
+#include "logging.h"
 #include "trusttunnel/trusttunnel.h"
 #include "trusttunnel/trusttunnel_deeplink.h"
 #include "trusttunnel/trusttunnel_service.h"
 
 namespace vpn_plugin {
-
-/**
- * Minimal Windows-native logging (replaces common/logger.h dependency).
- * OutputDebugStringA sends to the debugger; these messages appear in tools
- * like DebugView or ETW traces.
- *
- * Log messages must never contain sensitive data: paths (which can embed a
- * user name), IP addresses, credentials, or configuration payloads. Log the
- * numeric error code instead of the data it refers to.
- * @param fmt Printf-style format string.
- */
-static void LogError(const char* fmt, ...) {
-    char buf[512];
-    va_list args;
-    va_start(args, fmt);
-    int n = vsnprintf(buf, sizeof(buf), fmt, args);
-    va_end(args);
-    if (n > 0) {
-        OutputDebugStringA(buf);
-        OutputDebugStringA("\n");
-    }
-}
 
 // ---------------------------------------------------------------------------
 // Path helpers
