@@ -1,4 +1,5 @@
 import Flutter
+import Foundation
 import TrustTunnelClient
 import VpnClientFramework
 
@@ -18,6 +19,9 @@ public class VpnPlugin: NSObject, FlutterPlugin {
 
         let deepLinkImpl = IDeepLinkImpl()
         IDeepLinkSetup.setUp(binaryMessenger: messenger, api: deepLinkImpl)
+
+        let subscriptionImpl = ISubscriptionImpl()
+        ISubscriptionSetup.setUp(binaryMessenger: messenger, api: subscriptionImpl)
 
         let events = FlutterEventChannel(
             name: "vpn_plugin_event_channel", binaryMessenger: messenger)
@@ -142,5 +146,39 @@ final class IDeepLinkImpl : NSObject, IDeepLink {
 
     func encode(endpointToml: String) throws -> String {
         return try TrustTunnelDeepLink.encodeDeeplink(_: endpointToml)
+    }
+}
+
+final class ISubscriptionImpl : NSObject, ISubscription {
+    private static let maxConcurrentFetches = 4
+    private static let fetchFailedCode = "subscription-fetch-failed"
+    private static let fetchFailedMessage = "Failed to fetch and apply the subscription."
+
+    private let queue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.name = "com.adguard.trusttunnel.vpn_plugin.subscription"
+        queue.qualityOfService = .utility
+        queue.maxConcurrentOperationCount = ISubscriptionImpl.maxConcurrentFetches
+        return queue
+    }()
+
+    func fetchAndApply(
+        endpointToml: String,
+        completion: @escaping (Result<String, Error>) -> Void
+    ) {
+        queue.addOperation {
+            let result: Result<String, Error>
+            if let updatedEndpoint = TrustTunnelSubscription.fetchAndApplySubscription(endpointToml) {
+                result = .success(updatedEndpoint)
+            } else {
+                result = .failure(PigeonError(
+                    code: ISubscriptionImpl.fetchFailedCode,
+                    message: ISubscriptionImpl.fetchFailedMessage,
+                    details: nil))
+            }
+            DispatchQueue.main.async {
+                completion(result)
+            }
+        }
     }
 }
