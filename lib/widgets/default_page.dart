@@ -4,11 +4,12 @@ import 'package:trusttunnel/common/extensions/context_extensions.dart';
 
 class DefaultPage extends StatelessWidget {
   final String title;
-  final String? descriptionText;
-  final String? buttonText;
-  final VoidCallback? onButtonPressed;
   final String imagePath;
   final Size imageSize;
+  final String? descriptionText;
+  final String? buttonText;
+  final double? buttonWidth;
+  final VoidCallback? onButtonPressed;
 
   final Size? _desktopImageSize;
   final String? _desktopImagePath;
@@ -20,6 +21,7 @@ class DefaultPage extends StatelessWidget {
     this.imageSize = const Size.square(270),
     this.descriptionText,
     this.buttonText,
+    this.buttonWidth,
     this.onButtonPressed,
   }) : _desktopImageSize = null,
        _desktopImagePath = null;
@@ -32,6 +34,7 @@ class DefaultPage extends StatelessWidget {
     Size this._desktopImageSize = const Size.square(300),
     this.descriptionText,
     this.buttonText,
+    this.buttonWidth,
     this.onButtonPressed,
     String? desktopImagePath,
   }) : _desktopImagePath = desktopImagePath ?? imagePath;
@@ -53,6 +56,11 @@ class DefaultPage extends StatelessWidget {
     } else {
       imageSize = _desktopImageSize ?? this.imageSize;
     }
+
+    final buttonText = this.buttonText;
+    final Widget? button = buttonText == null
+        ? null
+        : FilledButton(onPressed: onButtonPressed, child: Text(buttonText));
 
     return Center(
       child: SingleChildScrollView(
@@ -90,13 +98,14 @@ class DefaultPage extends StatelessWidget {
                       style: context.textTheme.bodyMedium,
                     ),
                   ),
-                if (buttonText != null)
+                if (button != null)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: FilledButton(
-                      onPressed: onButtonPressed,
-                      child: Text(buttonText!),
-                    ),
+                    child: buttonWidth == null
+                        ? button
+                        : Center(
+                            child: SizedBox(width: buttonWidth, child: button),
+                          ),
                   ),
               ],
             ),

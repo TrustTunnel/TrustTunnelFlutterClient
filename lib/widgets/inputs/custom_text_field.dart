@@ -28,6 +28,12 @@ class CustomTextField extends StatefulWidget {
   final SpellCheckService? spellCheckService;
   final Widget? counter;
 
+  /// Overrides the style of the entered text, including when the field is disabled.
+  final TextStyle? textStyle;
+
+  /// Shows an error icon with a vertical separator when [error] is set.
+  final bool showSeparatedErrorIcon;
+
   /// Whether the hidden hint still takes up space. Defaults to true.
   final bool maintainHintSize;
 
@@ -52,6 +58,8 @@ class CustomTextField extends StatefulWidget {
     this.validator,
     this.spellCheckService,
     this.counter,
+    this.textStyle,
+    this.showSeparatedErrorIcon = false,
     this.obscureText = false,
     this.maintainHintSize = true,
   }) : suffixIcon = null,
@@ -82,6 +90,8 @@ class CustomTextField extends StatefulWidget {
     this.validator,
     this.spellCheckService,
     this.counter,
+    this.textStyle,
+    this.showSeparatedErrorIcon = false,
     this.obscureText = false,
   }) : showClearButton = false,
        assert(suffixIcon != null),
@@ -137,7 +147,23 @@ class _CustomTextFieldState extends State<CustomTextField> {
         : null;
 
     Widget? suffixIcon;
-    if (widget.suffixIcon != null || widget.error != null) {
+    if (widget.error != null && widget.showSeparatedErrorIcon) {
+      suffixIcon = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ?widget.suffixIcon,
+          SizedBox(
+            width: 1,
+            height: 16,
+            child: ColoredBox(color: context.colors.error),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: CustomIcon.medium(icon: AssetIcons.error, color: context.colors.error),
+          ),
+        ],
+      );
+    } else if (widget.suffixIcon != null || widget.error != null) {
       suffixIcon = Padding(
         padding: const EdgeInsets.all(4),
         child:
@@ -162,6 +188,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
         listenable: _focusNode,
         builder: (context, child) => TextFormField(
           controller: _controller,
+          style: widget.textStyle,
           enabled: widget.enabled,
           readOnly: widget.readOnly,
           scrollController: _scrollController,
