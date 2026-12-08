@@ -1,5 +1,6 @@
 import 'protocols_table.drift';
 import 'routing_profiles_table.drift';
+import '../subscription_url_converter.dart';
 
 CREATE TABLE IF NOT EXISTS servers(
   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -17,6 +18,10 @@ CREATE TABLE IF NOT EXISTS servers(
   tls_authentication_type INTEGER NOT NULL DEFAULT 1,
   client_random_auth_key TEXT,
   custom_sni TEXT,
+  subscription_url TEXT MAPPED BY `const SubscriptionUrlConverter()`,
+  subscription_last_fetched_at DATETIME,
+  skip_verification BOOLEAN NOT NULL DEFAULT false,
+  anti_dpi BOOLEAN NOT NULL DEFAULT false,
   FOREIGN KEY (vpn_protocol_id) REFERENCES protocols(id),
   FOREIGN KEY (routing_profile_id) REFERENCES routing_profiles(id)
 );

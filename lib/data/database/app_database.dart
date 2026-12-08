@@ -6,6 +6,9 @@ import 'package:trusttunnel/data/database/migrations/migrations_v3.dart';
 import 'package:trusttunnel/data/database/migrations/migrations_v4.dart';
 import 'package:trusttunnel/data/database/migrations/migrations_v5.dart';
 import 'package:trusttunnel/data/database/migrations/migrations_v6.dart';
+import 'package:trusttunnel/data/database/migrations/migrations_v7.dart';
+import 'package:trusttunnel/data/database/subscription_url_converter.dart';
+import 'package:trusttunnel/data/model/subscription_url.dart';
 import 'package:trusttunnel/feature/routing/routing_details/model/routing_profile_name.dart';
 
 import 'connection.dart' as impl;
@@ -31,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.inMemory(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -140,6 +143,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6) {
         await _runMigrationStep('v6', () => const MigrationsV6().migrate(this, m));
+      }
+      if (from < 7) {
+        await _runMigrationStep('v7', () => transaction(() => const MigrationsV7().migrate(this, m)));
       }
     },
   );
