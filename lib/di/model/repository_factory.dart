@@ -8,6 +8,7 @@ import 'package:trusttunnel/data/repository/open_main_window_on_login_repository
 import 'package:trusttunnel/data/repository/routing_repository.dart';
 import 'package:trusttunnel/data/repository/server_repository.dart';
 import 'package:trusttunnel/data/repository/settings_repository.dart';
+import 'package:trusttunnel/data/repository/subscription_repository.dart';
 import 'package:trusttunnel/data/repository/vpn_repository.dart';
 import 'package:trusttunnel/di/model/dependency_factory.dart';
 
@@ -19,6 +20,8 @@ abstract class RepositoryFactory {
   SettingsRepository get settingsRepository;
 
   RoutingRepository get routingRepository;
+
+  SubscriptionRepository get subscriptionRepository;
 
   VpnRepository get vpnRepository;
 
@@ -49,6 +52,8 @@ class RepositoryFactoryImpl implements RepositoryFactory {
   SettingsRepository? _settingsRepository;
 
   RoutingRepository? _routingRepository;
+
+  SubscriptionRepository? _subscriptionRepository;
 
   VpnRepository? _vpnRepository;
 
@@ -88,6 +93,12 @@ class RepositoryFactoryImpl implements RepositoryFactory {
   );
 
   @override
+  SubscriptionRepository get subscriptionRepository => _subscriptionRepository ??= SubscriptionRepository(
+    dataSource: _dependencyFactory.subscriptionDataSource,
+    refreshSettingsDataSource: _dependencyFactory.subscriptionRefreshSettingsDataSource,
+  );
+
+  @override
   VpnRepository get vpnRepository => _vpnRepository ??= VpnRepositoryImpl(
     vpnDataSource: _dependencyFactory.vpnDataSource,
     vpnProfileServerDataSource: _dependencyFactory.vpnProfileServerDataSource,
@@ -95,7 +106,7 @@ class RepositoryFactoryImpl implements RepositoryFactory {
 
   @override
   DeepLinkRepository get deepLinkRepository => _deepLinkRepository ??= DeepLinkRepositoryImpl(
-    serverDataSource: _dependencyFactory.serverDataSource,
+    deepLinkDataSource: _dependencyFactory.deepLinkDataSource,
   );
 
   @override
