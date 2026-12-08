@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:trusttunnel/common/models/value_data.dart';
 import 'package:trusttunnel/data/model/routing_profile.dart';
 import 'package:trusttunnel/data/model/server.dart';
 import 'package:trusttunnel/data/model/vpn_configuration_log_level.dart';
@@ -17,8 +18,10 @@ final class VpnConfiguration {
     required this.logLevel,
   }) : server = server.copyWith(
          serverData: server.serverData.copyWith(
-           // Selection is metadata and must not participate in configuration equality.
+           // Selection and subscription metadata do not affect the VPN connection.
            selected: false,
+           subscriptionUrl: const ValueData(null),
+           subscriptionLastFetchedAt: const ValueData(null),
            dnsServers: List.unmodifiable(server.serverData.dnsServers),
          ),
        ),
