@@ -11,6 +11,7 @@ import 'package:vpn_plugin/models/tls_profile.dart';
 import 'package:vpn_plugin/models/upstream_protocol.dart';
 
 abstract class DeepLinkRepository {
+  /// Creates a server link with TLS certificate verification enabled and Anti-DPI disabled.
   Future<String> createLink({required ServerData server});
 
   /// Decodes a TrustTunnel link, retaining a subscription URL if the plugin returns it.
@@ -28,7 +29,7 @@ class DeepLinkRepositoryImpl implements DeepLinkRepository {
 
   @override
   Future<String> createLink({required ServerData server}) => _deepLinkDataSource.createLink(
-    endpoint: const ServerEndpointEncoder().convert(server),
+    endpoint: const ServerEndpointEncoder().convert(_normalizeOrdinaryLinkData(server)),
   );
 
   @override
@@ -51,9 +52,7 @@ class DeepLinkRepositoryImpl implements DeepLinkRepository {
           throw const FormatException('Missing server address');
         }
 
-        // Keep TLS certificate verification enabled for ordinary server links.
-        // TODO: Check if this is correct (Ignore anti-DPI to preserve the previous behavior for these links).
-        return decoder.convert(endpoint).copyWith(skipVerification: false, antiDpi: false);
+        return _normalizeOrdinaryLinkData(decoder.convert(endpoint));
       }
 
       final name = endpointSection.getString(ConfigurationCodecKeys.name)?.trim() ?? '';
@@ -72,6 +71,9 @@ class DeepLinkRepositoryImpl implements DeepLinkRepository {
       Error.throwWithStackTrace(const FormatException('Could not decode server link'), stackTrace);
     }
   }
+
+  // Keep TLS certificate verification enabled and preserve the previous Anti-DPI behavior for ordinary links.
+  ServerData _normalizeOrdinaryLinkData(ServerData server) => server.copyWith(skipVerification: false, antiDpi: false);
 
   bool _hasStaticEndpointSettings(Endpoint endpoint, IniSection section) =>
       // The native decoder writes default fields even for a subscription-only link.
