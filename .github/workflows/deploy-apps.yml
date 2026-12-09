@@ -373,14 +373,14 @@ jobs:
       id-token: write
 
   # Every platform that can appear as a public release asset gets its own job
-  # behind the <channel>-gh-release environment. A reviewer approves exactly the
+  # behind the <channel>-github environment. A reviewer approves exactly the
   # platforms that go into the draft release: the approval gates the staging job
   # and the file list in it decides what that platform contributes.
   gh-release-android:
     needs: [meta, build-android-apk]
     if: inputs.deploy-android && needs.meta.outputs.release-channel != 'nightly'
     runs-on: [team-flutter]
-    environment: ${{ needs.meta.outputs.release-channel }}-gh-release
+    environment: ${{ needs.meta.outputs.release-channel }}-github
     permissions:
       contents: read
       actions: read
@@ -413,7 +413,7 @@ jobs:
     needs: [meta, build-windows]
     if: inputs.deploy-windows && needs.meta.outputs.release-channel != 'nightly'
     runs-on: [team-flutter]
-    environment: ${{ needs.meta.outputs.release-channel }}-gh-release
+    environment: ${{ needs.meta.outputs.release-channel }}-github
     permissions:
       contents: read
       actions: read
