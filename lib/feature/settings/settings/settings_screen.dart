@@ -36,12 +36,14 @@ class SettingsScreen extends StatelessWidget {
             _SettingsScreenSection(
               sectionTitle: context.ln.general,
               children: [
-                if (defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows)
+                if (defaultTargetPlatform == TargetPlatform.macOS ||
+                    defaultTargetPlatform == TargetPlatform.windows) ...[
                   CustomArrowListTile(
                     title: context.ln.launchAndConnection,
                     onTap: () => _pushLaunchAndConnectionScreen(context),
                   ),
-                const Divider(),
+                  const Divider(),
+                ],
                 const SubscriptionRefreshSettingsTile(),
                 CustomArrowListTile(
                   title: context.ln.excludedRoutes,
