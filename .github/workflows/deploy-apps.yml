@@ -355,34 +355,13 @@ jobs:
     needs: [meta, build-android-apk]
     if: inputs.deploy-android && needs.meta.outputs.release-channel != 'nightly'
     runs-on: [team-flutter]
-    environment: ${{ needs.meta.outputs.release-channel }}-github-android
+    environment:
     permissions:
       contents: read
-      actions: read
     steps:
-      - name: Download build artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: trusttunnel-android-testing
-          path: artifacts
-
-      - name: Stage release assets
+      - name: Release asset approval
         shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p release-assets
-          # The APK artifact carries the internal *-testing name; release assets
-          # use the public name only.
-          cp artifacts/app-release.apk release-assets/TrustTunnel.apk
-          ls -l release-assets
-
-      - name: Upload staged assets
-        uses: actions/upload-artifact@v7
-        with:
-          name: gh-asset-android
-          path: release-assets/
-          if-no-files-found: error
-          retention-days: 1
+        run: echo "::notice::TrustTunnel-android.apk will be published in the GitHub release"
 
   gh-release-windows:
     needs: [meta, build-windows]
@@ -391,29 +370,10 @@ jobs:
     environment: ${{ needs.meta.outputs.release-channel }}-github-windows
     permissions:
       contents: read
-      actions: read
     steps:
-      - name: Download build artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: trusttunnel-windows-installer
-          path: artifacts
-
-      - name: Stage release assets
+      - name: Release asset approval
         shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p release-assets
-          cp artifacts/TrustTunnelSetup.exe release-assets/TrustTunnel-windows.exe
-          ls -l release-assets
-
-      - name: Upload staged assets
-        uses: actions/upload-artifact@v7
-        with:
-          name: gh-asset-windows
-          path: release-assets/
-          if-no-files-found: error
-          retention-days: 1
+        run: echo "::notice::TrustTunnel-windows.exe will be published in the GitHub release"
 
   collect-gh-assets:
     needs: [gh-release-android, gh-release-windows]
@@ -426,12 +386,54 @@ jobs:
       contents: read
       actions: read
     steps:
-      - name: Download approved release assets
+      - name: Download Android APK
+        if: needs.gh-release-android.result == 'success'
         uses: actions/download-artifact@v8
         with:
-          pattern: gh-asset-*
-          merge-multiple: true
-          path: release-assets
+          name: trusttunnel-android-testing
+          path: artifacts/android
+
+      - name: Download Windows installer
+        if: needs.gh-release-windows.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: trusttunnel-windows-installer
+          path: artifacts/windows
+
+      - name: Stage release assets
+        shell: bash
+        env:
+          ANDROID: ${{ needs.gh-release-android.result == 'success' }}
+          WINDOWS: ${{ needs.gh-release-windows.result == 'success' }}
+        run: |
+          set -euo pipefail
+
+          if [ "$ANDROID" != 'true' ] && [ "$WINDOWS" != 'true' ]; then
+            echo "::error::No platform was approved for the release"
+            exit 1
+          fi
+
+          mkdir -p release-assets
+
+          if [ "$ANDROID" = 'true' ]; then
+            test -f artifacts/android/app-release.apk || {
+              echo "::error::trusttunnel-android-testing does not contain app-release.apk"
+              exit 1
+            }
+            # The APK artifact carries the internal *-testing name; release
+            # assets use the public name only.
+            cp artifacts/android/app-release.apk release-assets/TrustTunnel-android.apk
+          fi
+
+          if [ "$WINDOWS" = 'true' ]; then
+            test -f artifacts/windows/TrustTunnelSetup.exe || {
+              echo "::error::trusttunnel-windows-installer does not contain TrustTunnelSetup.exe"
+              exit 1
+            }
+            cp artifacts/windows/TrustTunnelSetup.exe release-assets/TrustTunnel-windows.exe
+          fi
+
+          ls -l release-assets
 
       - name: Upload combined release artifact
         uses: actions/upload-artifact@v7
