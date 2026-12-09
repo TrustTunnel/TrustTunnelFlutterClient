@@ -4,6 +4,17 @@ on:
   push:
     branches:
       - master
+  workflow_call:
+    inputs:
+      refspecs:
+        description: >
+          Space-separated refspecs to push (passed to the shared mirror.yml).
+          Empty mirrors all branches, notes, and tags. A release passes only the
+          released tag refspec so the tag exists on the public mirror before
+          create-gh-release.yml runs.
+        required: false
+        type: string
+        default: ''
 
 permissions:
   actions: write
@@ -16,3 +27,4 @@ jobs:
     with:
       team: flutter
       target_repo: git@github.com:TrustTunnel/TrustTunnelFlutterClient.git
+      refspecs: ${{ inputs.refspecs }}
