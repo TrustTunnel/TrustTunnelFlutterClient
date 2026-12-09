@@ -55,7 +55,6 @@ class _CustomCircleLoaderState extends State<CustomCircleLoader> with SingleTick
         size: Size.square(widget.size),
         painter: _CirclePainter(
           animation: _animation,
-          size: widget.size,
           color: widget.color,
         ),
         willChange: _animation.isAnimating,
@@ -72,6 +71,7 @@ class _CustomCircleLoaderState extends State<CustomCircleLoader> with SingleTick
 
 class _CirclePainter extends CustomPainter {
   static const _turn = 2 * math.pi;
+  static const _designSize = 24.0;
 
   static const _parentScale = 0.08341;
   static const _shapeScale = 1.08669 * _parentScale;
@@ -94,12 +94,10 @@ class _CirclePainter extends CustomPainter {
     radius: 98.5 * _shapeScale,
   );
   final Animation<double> _animation;
-  final double _size;
 
   final Paint _stroke;
   _CirclePainter({
     required Animation<double> animation,
-    required this._size,
     required Color color,
   }) : _animation = animation,
        _stroke = (Paint()
@@ -129,12 +127,12 @@ class _CirclePainter extends CustomPainter {
       return;
     }
 
-    final needsTransform = size != Size.square(_size);
+    final needsTransform = size != const Size.square(_designSize);
     if (needsTransform) {
       final side = size.shortestSide;
       canvas.save();
       canvas.translate((size.width - side) / 2, (size.height - side) / 2);
-      canvas.scale(side / _size);
+      canvas.scale(side / _designSize);
     }
 
     final phase = _animation.value;
