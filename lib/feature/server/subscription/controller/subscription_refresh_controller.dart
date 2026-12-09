@@ -31,12 +31,14 @@ final class SubscriptionRefreshController extends BaseStateController<Subscripti
 
   Timer? _refreshTimer;
 
-  /// Starts the automatic schedule and refreshes saved subscriptions if enabled.
+  /// Starts automatic refreshes when enabled.
+  ///
+  /// The initial refresh skips subscriptions fetched within the configured interval.
   void start() => handle(() {
     _scheduleAutomaticRefresh();
     final interval = state.interval.duration;
     if (interval != null) {
-      unawaited(_refreshSubscriptions(interval));
+      unawaited(_refreshSubscriptions(interval, skipRecentlyFetched: true));
     }
   });
 
@@ -113,7 +115,10 @@ final class SubscriptionRefreshController extends BaseStateController<Subscripti
         : Timer.periodic(interval, (_) => unawaited(_refreshSubscriptions(interval)));
   }
 
-  Future<void> _refreshSubscriptions(Duration interval) async {
+  Future<void> _refreshSubscriptions(
+    Duration interval, {
+    bool skipRecentlyFetched = false,
+  }) async {
     try {
       final servers = await _serverRepository.getAllServers();
       await handle(() {
@@ -121,10 +126,19 @@ final class SubscriptionRefreshController extends BaseStateController<Subscripti
           return;
         }
 
+        final now = DateTime.now();
         for (final server in servers) {
-          if (server.serverData.subscriptionUrl != null) {
-            _startRefresh(server.id);
+          final data = server.serverData;
+          if (data.subscriptionUrl == null) {
+            continue;
           }
+
+          final lastFetchedAt = data.subscriptionLastFetchedAt;
+          if (skipRecentlyFetched && lastFetchedAt != null && now.difference(lastFetchedAt) < interval) {
+            continue;
+          }
+
+          _startRefresh(server.id);
         }
       });
     } on Exception {
