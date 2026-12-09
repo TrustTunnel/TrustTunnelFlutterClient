@@ -162,6 +162,21 @@ jobs:
       private: 'false'
       artifact-name: changelog
 
+  # Public Markdown release notes for the GitHub Release on the mirror. Kept
+  # apart from the store changelogs above: `private: false` drops internal
+  # notes and the body links point at the public repository.
+  changelog-release:
+    needs: [meta]
+    uses: AdGuardSoftwareLimited/actions/.github/workflows/collect-changelog.yml@master
+    with:
+      team: flutter
+      from-ref: ${{ needs.meta.outputs.previous-tag }}
+      repo: trusttunnel-flutter-client
+      github-repo: TrustTunnel/TrustTunnelFlutterClient
+      format: md
+      private: 'false'
+      artifact-name: release-changelog
+
   # The build jobs need GPR_KEY for the native artifact downloads. The shared
   # flutter-actions workflows cannot receive the token yet: `secrets` is not
   # allowed in a reusable workflow's `with`, `secrets: inherit` only exposes it
@@ -343,6 +358,131 @@ jobs:
       artifact-name: trusttunnel-windows-installer
       version: ${{ needs.meta.outputs.version }}
       build-number: ${{ needs.build-number.outputs.build-number }}
+
+  # create-gh-release.yml attaches the release to an existing tag and, when the
+  # tag is missing in the target, creates it from the target's default branch.
+  # Mirror the released tag first so the release points at the released commit.
+  mirror-tag:
+    needs: [meta]
+    uses: ./.github/workflows/mirror.yml
+    with:
+      refspecs: '+refs/tags/${{ inputs.tag }}:refs/tags/${{ inputs.tag }}'
+    permissions:
+      actions: write
+      contents: read
+      id-token: write
+
+  # Every platform that can appear as a public release asset gets its own job
+  # behind the <channel>-gh-release environment. A reviewer approves exactly the
+  # platforms that go into the draft release: the approval gates the staging job
+  # and the file list in it decides what that platform contributes.
+  gh-release-android:
+    needs: [meta, build-android-apk]
+    if: inputs.deploy-android && needs.meta.outputs.release-channel != 'nightly'
+    runs-on: [team-flutter]
+    environment: ${{ needs.meta.outputs.release-channel }}-gh-release
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: trusttunnel-android-testing
+          path: artifacts
+
+      - name: Stage release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          # The APK artifact carries the internal *-testing name; release assets
+          # use the public name only.
+          cp artifacts/app-release.apk release-assets/TrustTunnel.apk
+          ls -l release-assets
+
+      - name: Upload staged assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: gh-asset-android
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 1
+
+  gh-release-windows:
+    needs: [meta, build-windows]
+    if: inputs.deploy-windows && needs.meta.outputs.release-channel != 'nightly'
+    runs-on: [team-flutter]
+    environment: ${{ needs.meta.outputs.release-channel }}-gh-release
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: trusttunnel-windows-installer
+          path: artifacts
+
+      - name: Stage release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp artifacts/TrustTunnelSetup.exe release-assets/TrustTunnel-windows.exe
+          ls -l release-assets
+
+      - name: Upload staged assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: gh-asset-windows
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 1
+
+  # create-gh-release.yml takes a single artifact, so fold every approved
+  # platform's assets into `release-assets`. This runs when at least one platform
+  # was approved; rejected or skipped platforms contribute nothing.
+  collect-gh-assets:
+    needs: [gh-release-android, gh-release-windows]
+    if: >-
+      always() &&
+      !cancelled() &&
+      contains(needs.*.result, 'success')
+    runs-on: [team-flutter]
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download approved release assets
+        uses: actions/download-artifact@v8
+        with:
+          pattern: gh-asset-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Upload combined release artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-release:
+    needs: [meta, changelog-release, collect-gh-assets, mirror-tag]
+    uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
+    with:
+      team: flutter
+      target_repo: TrustTunnel/TrustTunnelFlutterClient
+      tag_name: ${{ inputs.tag }}
+      body: ${{ needs.changelog-release.outputs.changelog-text }}
+      artifact_name: release-assets
+      draft: true
+      prerelease: ${{ needs.meta.outputs.release-channel != 'release' }}
+    permissions:
+      contents: write
+      id-token: write
 
   notify-slack:
     needs: [meta, params, build-android-google-play, build-android-apk, build-ios-appstore, build-ios-adhoc, build-ios-simulator, build-macos-appstore, build-macos-adhoc, build-windows]
