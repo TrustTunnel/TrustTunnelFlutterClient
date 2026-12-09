@@ -359,18 +359,8 @@ jobs:
       version: ${{ needs.meta.outputs.version }}
       build-number: ${{ needs.build-number.outputs.build-number }}
 
-  # create-gh-release.yml attaches the release to an existing tag and, when the
-  # tag is missing in the target, creates it from the target's default branch.
-  # Mirror the released tag first so the release points at the released commit.
-  mirror-tag:
-    needs: [meta]
-    uses: ./.github/workflows/mirror.yml
-    with:
-      refspecs: '+refs/tags/${{ inputs.tag }}:refs/tags/${{ inputs.tag }}'
-    permissions:
-      actions: write
-      contents: read
-      id-token: write
+  # Test-only (option A): the tag is not mirrored, so the public mirror stays
+  # untouched; the draft release below targets this repository.
 
   # Every platform that can appear as a public release asset gets its own job
   # behind the <channel>-github environment. A reviewer approves exactly the
@@ -470,11 +460,12 @@ jobs:
           retention-days: 1
 
   publish-release:
-    needs: [meta, changelog-release, collect-gh-assets, mirror-tag]
+    needs: [meta, changelog-release, collect-gh-assets]
     uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
     with:
       team: flutter
-      target_repo: TrustTunnel/TrustTunnelFlutterClient
+      # Test-only (option A): the draft release stays in the private repository.
+      target_repo: ${{ github.repository }}
       tag_name: ${{ inputs.tag }}
       body: ${{ needs.changelog-release.outputs.changelog-text }}
       artifact_name: release-assets
