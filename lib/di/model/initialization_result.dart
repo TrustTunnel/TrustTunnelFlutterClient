@@ -1,4 +1,5 @@
 import 'package:meta/meta.dart';
+import 'package:trusttunnel/common/models/app_update_support.dart';
 import 'package:trusttunnel/data/model/vpn_state.dart';
 import 'package:trusttunnel/di/model/dependency_factory.dart';
 import 'package:trusttunnel/di/model/repository_factory.dart';
@@ -32,10 +33,11 @@ class InitializationResult {
   /// Lets a session started outside the app restore its server on the first frame.
   final String? savedVpnProfileServerId;
 
-  /// Whether the application was installed from the Google Play Store.
+  /// Whether the application can update itself on this device.
   ///
-  /// Play manages updates for such installations, so in-app updates are hidden.
-  final bool installedFromGooglePlay;
+  /// Google Play owns updates for Play-distributed builds, so such
+  /// installations never update in-app.
+  final AppUpdateSupport appUpdateSupport;
 
   /// Creates a new initialization result.
   const InitializationResult({
@@ -43,7 +45,7 @@ class InitializationResult {
     required this.repositoryFactory,
     required this.initialVpnState,
     this.savedVpnProfileServerId,
-    this.installedFromGooglePlay = false,
+    required this.appUpdateSupport,
   });
 
   @override
@@ -52,7 +54,7 @@ class InitializationResult {
     repositoryFactory,
     initialVpnState,
     savedVpnProfileServerId,
-    installedFromGooglePlay,
+    appUpdateSupport,
   );
 
   @override
@@ -62,7 +64,7 @@ class InitializationResult {
       'repositoryFactory: $repositoryFactory, '
       'initialVpnState: $initialVpnState, '
       'savedVpnProfileServerId: $savedVpnProfileServerId, '
-      'installedFromGooglePlay: $installedFromGooglePlay'
+      'appUpdateSupport: $appUpdateSupport'
       ')';
 
   @override
@@ -74,7 +76,7 @@ class InitializationResult {
         other.repositoryFactory == repositoryFactory &&
         other.initialVpnState == initialVpnState &&
         other.savedVpnProfileServerId == savedVpnProfileServerId &&
-        other.installedFromGooglePlay == installedFromGooglePlay;
+        other.appUpdateSupport == appUpdateSupport;
   }
 
   /// Creates a copy of this result with the given fields replaced.
@@ -85,12 +87,12 @@ class InitializationResult {
     RepositoryFactory? repositoryFactory,
     VpnState? initialVpnState,
     String? savedVpnProfileServerId,
-    bool? installedFromGooglePlay,
+    AppUpdateSupport? appUpdateSupport,
   }) => InitializationResult(
     dependenciesFactory: dependenciesFactory ?? this.dependenciesFactory,
     repositoryFactory: repositoryFactory ?? this.repositoryFactory,
     initialVpnState: initialVpnState ?? this.initialVpnState,
     savedVpnProfileServerId: savedVpnProfileServerId ?? this.savedVpnProfileServerId,
-    installedFromGooglePlay: installedFromGooglePlay ?? this.installedFromGooglePlay,
+    appUpdateSupport: appUpdateSupport ?? this.appUpdateSupport,
   );
 }

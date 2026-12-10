@@ -22,8 +22,6 @@ enum AppUpdatePlatform {
   };
 
   static AppUpdatePlatform? get current => fromTargetPlatform(defaultTargetPlatform);
-
-  static bool get isSupported => current != null;
 }
 
 abstract final class AppUpdateConstants {

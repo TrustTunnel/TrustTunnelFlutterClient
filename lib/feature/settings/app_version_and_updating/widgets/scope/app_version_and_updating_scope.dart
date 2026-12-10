@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:trusttunnel/common/constants/app_update_constants.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
+import 'package:trusttunnel/common/models/app_update_support.dart';
 import 'package:trusttunnel/common/models/app_version.dart';
 import 'package:trusttunnel/feature/app/controller/windows_app_window_controller.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/controller/app_update_check_controller.dart';
@@ -17,11 +18,11 @@ import 'package:trusttunnel/feature/vpn/widgets/vpn_scope.dart';
 
 class AppVersionAndUpdatingScope extends StatefulWidget {
   final Widget child;
-  final bool installedFromGooglePlay;
+  final AppUpdateSupport appUpdateSupport;
 
   const AppVersionAndUpdatingScope({
     required this.child,
-    required this.installedFromGooglePlay,
+    required this.appUpdateSupport,
     super.key,
   });
 
@@ -96,7 +97,7 @@ class _AppVersionAndUpdatingScopeState extends State<AppVersionAndUpdatingScope>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    _updatesSupported = AppUpdatePlatform.isSupported && !widget.installedFromGooglePlay;
+    _updatesSupported = widget.appUpdateSupport.isSupported;
     final appUpdatingRepository = context.repositoryFactory.appUpdatingRepository;
 
     _updatingController = AppUpdatingController(

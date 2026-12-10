@@ -31,7 +31,7 @@ final class AppUpdatingController extends BaseStateController<AppUpdatingState> 
     this.stopVpnForInstallation,
     this.cancelVpnInstallationExit,
   }) : assert(
-         !updatesSupported || AppUpdatePlatform.isSupported,
+         !updatesSupported || AppUpdatePlatform.current != null,
          'App updates are supported only on ${AppUpdatePlatform.values.map((e) => e.name).join(', ')}',
        ),
        super(

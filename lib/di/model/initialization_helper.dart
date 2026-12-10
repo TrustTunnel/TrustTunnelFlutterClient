@@ -17,6 +17,7 @@ import 'package:trusttunnel/common/logging/enum/logging_security_type.dart';
 import 'package:trusttunnel/common/logging/observers/logging_controller_observer.dart';
 import 'package:trusttunnel/common/logging/sanitizer/log_sanitizer.dart';
 import 'package:trusttunnel/common/logging/utils/containment_file_util.dart';
+import 'package:trusttunnel/common/models/app_update_support.dart';
 import 'package:trusttunnel/common/platform/windows/protocol_command_builder.dart';
 import 'package:trusttunnel/common/platform/windows/win32_protocol_registration_store.dart';
 import 'package:trusttunnel/common/platform/windows/windows_protocol_handler.dart';
@@ -110,7 +111,11 @@ class InitializationHelperIo extends InitializationHelper {
     final savedVpnProfileServerId = initialVpnState == VpnState.connected
         ? await repositoryFactory.vpnRepository.getSavedVpnProfileServerId()
         : null;
-    final bool installedFromGooglePlay = await _resolveInstalledFromGooglePlay(dependenciesFactory);
+    final bool installedFromGooglePlay = await _isInstalledFromGooglePlay(dependenciesFactory);
+    final AppUpdateSupport appUpdateSupport = AppUpdateSupport(
+      platform: AppUpdatePlatform.current,
+      installedFromGooglePlay: installedFromGooglePlay,
+    );
 
     if (defaultTargetPlatform == TargetPlatform.windows) {
       final appWindowController = dependenciesFactory.appWindowController as WindowsAppWindowController;
@@ -131,11 +136,16 @@ class InitializationHelperIo extends InitializationHelper {
       repositoryFactory: repositoryFactory,
       initialVpnState: initialVpnState,
       savedVpnProfileServerId: savedVpnProfileServerId,
-      installedFromGooglePlay: installedFromGooglePlay,
+      appUpdateSupport: appUpdateSupport,
     );
   }
 
-  Future<bool> _resolveInstalledFromGooglePlay(DependencyFactory dependenciesFactory) async {
+  /// Resolves whether Google Play owns updates for this installation.
+  ///
+  /// In-app updates are implemented only for Windows and Android, and only
+  /// Android can be distributed through Google Play, so other platforms skip
+  /// the asynchronous install-source check.
+  Future<bool> _isInstalledFromGooglePlay(DependencyFactory dependenciesFactory) async {
     if (defaultTargetPlatform != TargetPlatform.android) {
       return false;
     }

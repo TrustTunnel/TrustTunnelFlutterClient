@@ -54,7 +54,7 @@ Future<void> main() async {
                       initialState: initializationHelper.initialVpnState,
                       savedVpnProfileServerId: initializationHelper.savedVpnProfileServerId,
                       child: AppVersionAndUpdatingScope(
-                        installedFromGooglePlay: initializationHelper.installedFromGooglePlay,
+                        appUpdateSupport: initializationHelper.appUpdateSupport,
                         child: const AutoConnectOnLaunchSettingsScope(
                           child: DeepLinkScope(
                             child: App(),
