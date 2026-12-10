@@ -15,6 +15,7 @@
 <p align="center">
   <b>Download:</b>
   <a href="https://agrd.io/android_trusttunnel">Android</a>
+  · <a href="https://github.com/TrustTunnel/TrustTunnelFlutterClient/releases/latest">Android (standalone)</a>
   · <a href="https://agrd.io/ios_trusttunnel">iOS</a>
   · <a href="https://agrd.io/macos_trusttunnel">macOS</a>
   · <a href="https://agrd.io/trusttunnel_windows">Windows</a>
@@ -83,7 +84,8 @@ A TrustTunnel setup includes two components: a server and a client application.
    into a `tt://?…` link: the server address, your credentials, and the connection settings.
    See the [server documentation](https://github.com/TrustTunnel/TrustTunnel#export-client-configuration)
    for how to generate it.
-3. **Install the client app.** Download a ready-made build for [Android](https://agrd.io/android_trusttunnel),
+3. **Install the client app.** Download a ready-made build for [Android](https://agrd.io/android_trusttunnel)
+   (Google Play) or the [standalone APK](https://github.com/TrustTunnel/TrustTunnelFlutterClient/releases/latest),
    [iOS](https://agrd.io/ios_trusttunnel), [macOS](https://agrd.io/macos_trusttunnel),
    or [Windows](https://agrd.io/trusttunnel_windows), or [build it from source](#building-from-source).
 4. **Add the server to the app.** Paste the link at [trusttunnel.org/qr.html](https://trusttunnel.org/qr.html),

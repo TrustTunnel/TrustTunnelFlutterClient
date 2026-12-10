@@ -355,7 +355,7 @@ jobs:
     needs: [meta, build-android-apk]
     if: inputs.deploy-android && needs.meta.outputs.release-channel != 'nightly'
     runs-on: [team-flutter]
-    environment:
+    environment: ${{ needs.meta.outputs.release-channel }}-github-android
     permissions:
       contents: read
     steps:
