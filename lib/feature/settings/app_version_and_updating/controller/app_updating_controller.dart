@@ -325,16 +325,19 @@ final class AppUpdatingController extends BaseStateController<AppUpdatingState> 
     required AppVersion installedVersion,
     required AppUpdateInstallationAttempt installationAttempt,
   }) {
+    final String? restoreServerId = installationAttempt.restoreServerId;
+
     if (installedVersion.compareTo(installationAttempt.update.version) == 0) {
       return savedUpdateState.copyWith(
-        restoreServerId: installationAttempt.restoreServerId,
+        restoreServerId: restoreServerId,
         updatedVersion: ValueData(installedVersion.toString()),
       );
     }
 
     if (installedVersion.compareTo(installationAttempt.sourceVersion) == 0) {
       // The user dismissed the system installer without installing the update.
-      return savedUpdateState;
+      // The VPN was stopped for the installation, so it must be restored.
+      return savedUpdateState.copyWith(restoreServerId: restoreServerId);
     }
 
     logger.logWarning(
@@ -343,7 +346,9 @@ final class AppUpdatingController extends BaseStateController<AppUpdatingState> 
       additionalTags: const ['app', 'update'],
     );
 
-    return savedUpdateState;
+    // The VPN was stopped for the installation, so it must be restored
+    // regardless of the version that ended up installed.
+    return savedUpdateState.copyWith(restoreServerId: restoreServerId);
   }
 
   Future<void> _removeInstallationAttempt() async {
