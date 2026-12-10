@@ -204,7 +204,7 @@ export GPR_KEY=<your_personal_access_token>
 As an alternative to exporting the variable in your shell, you can pass the token inline when running Flutter:
 
 ```shell
-GPR_KEY=<your_personal_access_token> flutter run
+GPR_KEY=<your_personal_access_token> flutter run --flavor standalone
 ```
 
 Without this variable, builds will fail when resolving GitHub Packages dependencies.
@@ -287,12 +287,23 @@ It supports x64 Windows 10 (22H2 or newer) and ARM64 Windows 11 devices.
 
 #### 8. Build or run the application
 
-After initialization, the application can be built or launched using standard Flutter tooling:
+After initialization, the application can be built or launched using standard Flutter tooling.
+
+The Android app has two product flavors:
+
+- `standalone` — builds distributed from GitHub Releases. These include in-app updates and ask for the
+  "install unknown apps" permission on the first update.
+- `googlePlay` — builds distributed by Google Play. Play owns updates, so this variant does not request
+  the restricted `REQUEST_INSTALL_PACKAGES` permission or declare the update `FileProvider`.
+
+Pass the flavor explicitly for Android builds and runs:
 ```shell
-flutter build
+flutter run --flavor standalone
+flutter build apk --release --flavor standalone
+flutter build appbundle --release --flavor googlePlay
 ```
 
-or:
+For the other platforms, use the standard Flutter tooling:
 ```shell
 flutter run
 ```

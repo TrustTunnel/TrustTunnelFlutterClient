@@ -92,7 +92,7 @@ aux-setup-android-signing:
 
 release-android:
 	@echo "* Building Android release (AAB) *"
-	@flutter build appbundle --release
+	@flutter build appbundle --release --flavor googlePlay
 	@echo "* Android release build done *"
 
 # Builds the Windows installer end-to-end: Flutter x64 bundle, mixed ARM64
@@ -148,7 +148,7 @@ ci-build-android-apk: .dart_tool/build/entrypoint/build.dart
 		echo "ERROR: BUILD_NUMBER env var is not set"; exit 1; \
 	fi
 	@echo "* Building Android APK (release) *"
-	@flutter build apk --release \
+	@flutter build apk --release --flavor standalone \
 		--build-name=$$PROJECT_VERSION \
 		--build-number=$$BUILD_NUMBER
 	@echo "* Android APK build done *"
@@ -161,7 +161,7 @@ ci-build-android-aab: .dart_tool/build/entrypoint/build.dart
 		echo "ERROR: BUILD_NUMBER env var is not set"; exit 1; \
 	fi
 	@echo "* Building Android AAB (release) *"
-	@flutter build appbundle --release \
+	@flutter build appbundle --release --flavor googlePlay \
 		--build-name=$$PROJECT_VERSION \
 		--build-number=$$BUILD_NUMBER
 	@echo "* Android AAB build done *"

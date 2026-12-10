@@ -73,7 +73,7 @@ jobs:
       version: ${{ needs.prepare.outputs.version }}
       build-number: ${{ github.run_number }}
       artifact-name: trusttunnel-android-pr
-      artifact-path: build/app/outputs/flutter-apk/app-release.apk
+      artifact-path: build/app/outputs/flutter-apk/app-standalone-release.apk
 
   build-ios:
     needs: [prepare, toolchain-pins]
