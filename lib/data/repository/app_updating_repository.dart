@@ -71,7 +71,9 @@ final class AppUpdatingRepositoryImpl implements AppUpdatingRepository {
   @override
   @override
   Future<AppVersion> fetchInstalledVersion() => _installedVersionFuture ??= PackageInfo.fromPlatform().then(
-    (info) => AppVersion.parse('0.0.1'),
+    (info) => AppVersion.parse(
+      info.version.split('+').first,
+    ),
   );
 
   @override
