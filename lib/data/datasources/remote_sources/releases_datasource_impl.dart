@@ -11,11 +11,11 @@ import 'package:trusttunnel/data/model/app_release_page_data.dart';
 import 'package:trusttunnel/data/model/available_app_update_data.dart';
 
 final class ReleasesDataSourceImpl implements ReleasesDataSource {
+  final AppUpdatePlatform? platform;
   final NetworkClient _releasesClient;
   final NetworkClient _downloadsClient;
   final Uri _releasesUri;
   final String _repositoryName;
-  final AppUpdatePlatform? platform;
 
   ReleasesDataSourceImpl({
     required this._releasesClient,

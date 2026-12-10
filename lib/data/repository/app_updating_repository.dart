@@ -23,9 +23,9 @@ import 'package:trusttunnel/feature/settings/app_version_and_updating/models/dow
 import 'package:trusttunnel/feature/settings/app_version_and_updating/models/installer_bundle_preparation_status.dart';
 
 abstract class AppUpdatingRepository {
-  Future<AppUpdateInstallationMode> readInstallationMode();
+  Future<AppVersion> fetchInstalledVersion();
 
-  Future<AppVersion> get installedVersion;
+  Future<AppUpdateInstallationMode> readInstallationMode();
 
   Future<AvailableAppUpdate?> findAvailableUpdate(AppVersion installedVersion);
 
@@ -69,14 +69,13 @@ final class AppUpdatingRepositoryImpl implements AppUpdatingRepository {
   Future<AppVersion>? _installedVersionFuture;
 
   @override
-  Future<AppUpdateInstallationMode> readInstallationMode() => _installationDataSourceProvider().readInstallationMode();
+  @override
+  Future<AppVersion> fetchInstalledVersion() => _installedVersionFuture ??= PackageInfo.fromPlatform().then(
+    (info) => AppVersion.parse('0.0.1'),
+  );
 
   @override
-  Future<AppVersion> get installedVersion => _installedVersionFuture ??= PackageInfo.fromPlatform().then(
-    (info) => AppVersion.parse(
-      info.version.split('+').first,
-    ),
-  );
+  Future<AppUpdateInstallationMode> readInstallationMode() => _installationDataSourceProvider().readInstallationMode();
 
   @override
   Future<AvailableAppUpdate?> findAvailableUpdate(AppVersion installedVersion) async {
