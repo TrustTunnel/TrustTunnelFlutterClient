@@ -14,13 +14,14 @@ import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/sc
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/scope/app_version_and_updating_scope_controller.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_exit_mode.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope.dart';
-import 'package:trusttunnel/feature/vpn/widgets/vpn_scope_controller.dart';
 
 class AppVersionAndUpdatingScope extends StatefulWidget {
   final Widget child;
+  final bool installedFromGooglePlay;
 
   const AppVersionAndUpdatingScope({
     required this.child,
+    required this.installedFromGooglePlay,
     super.key,
   });
 
@@ -39,10 +40,12 @@ class AppVersionAndUpdatingScope extends StatefulWidget {
 }
 
 class _AppVersionAndUpdatingScopeState extends State<AppVersionAndUpdatingScope>
+    with WidgetsBindingObserver
     implements AppVersionAndUpdatingScopeController {
   late final AppUpdateCheckController _checkController;
   late final AppUpdatingController _updatingController;
   late final Listenable _controllersChanges;
+  late final bool _updatesSupported;
   WindowsAppWindowController? _appWindowController;
 
   @override
@@ -91,11 +94,16 @@ class _AppVersionAndUpdatingScopeState extends State<AppVersionAndUpdatingScope>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
+    _updatesSupported = AppUpdatePlatform.isSupported && !widget.installedFromGooglePlay;
     final appUpdatingRepository = context.repositoryFactory.appUpdatingRepository;
 
     _updatingController = AppUpdatingController(
       appUpdatingRepository: appUpdatingRepository,
-      updatesSupported: defaultTargetPlatform == TargetPlatform.windows,
+      updatesSupported: _updatesSupported,
+      stopVpnForInstallation: _stopVpnForInstallation,
+      cancelVpnInstallationExit: _cancelVpnInstallationExit,
     );
     _checkController = AppUpdateCheckController(
       appUpdatingRepository: appUpdatingRepository,
@@ -121,7 +129,7 @@ class _AppVersionAndUpdatingScopeState extends State<AppVersionAndUpdatingScope>
       _updatingController,
     ]);
 
-    if (updatesSupported) {
+    if (_updatesSupported && defaultTargetPlatform == TargetPlatform.windows) {
       prepareUpdateLogicInWindowController();
     }
 
@@ -150,6 +158,13 @@ class _AppVersionAndUpdatingScopeState extends State<AppVersionAndUpdatingScope>
     ),
     child: widget.child,
   );
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _updatingController.onInstallerActivityReturned();
+    }
+  }
 
   @override
   void addListener(VoidCallback listener) => _controllersChanges.addListener(listener);
@@ -192,21 +207,17 @@ class _AppVersionAndUpdatingScopeState extends State<AppVersionAndUpdatingScope>
   void removeUpdateNotification() => _updatingController.removeUpdateNotification();
 
   void prepareUpdateLogicInWindowController() {
+    assert(
+      defaultTargetPlatform == TargetPlatform.windows,
+      'Update exit handling is supported only on Windows',
+    );
     final WindowsAppWindowController appWindowController =
         context.dependencyFactory.appWindowController as WindowsAppWindowController;
     _appWindowController = appWindowController;
 
     appWindowController.onPrepareUpdateExit = () async {
-      final VpnScopeController vpn = VpnScope.vpnControllerOf(context, listen: false);
-
       try {
-        final Completer<String?> vpnExitPreparationCompleter = Completer<String?>();
-        vpn.stopForExit(
-          mode: VpnExitMode.installation,
-          onPrepared: vpnExitPreparationCompleter.complete,
-          onError: vpnExitPreparationCompleter.completeError,
-        );
-        final String? serverId = await vpnExitPreparationCompleter.future;
+        final String? serverId = await _stopVpnForInstallation();
 
         final Completer<void> updateExitPreparationCompleter = Completer<void>();
         _updatingController.prepareForUpdateExit(
@@ -216,18 +227,32 @@ class _AppVersionAndUpdatingScopeState extends State<AppVersionAndUpdatingScope>
         );
         await updateExitPreparationCompleter.future;
       } catch (_) {
-        vpn.cancelExit(mode: VpnExitMode.installation);
+        _cancelVpnInstallationExit();
 
         rethrow;
       }
     };
     _appWindowController?.onCancelUpdateExit = () async {
-      VpnScope.vpnControllerOf(context, listen: false).cancelExit(mode: VpnExitMode.installation);
+      _cancelVpnInstallationExit();
       final Completer<void> updateExitCancellationCompleter = Completer<void>();
       _updatingController.cancelUpdateExit(onCompleted: updateExitCancellationCompleter.complete);
       await updateExitCancellationCompleter.future;
     };
   }
+
+  Future<String?> _stopVpnForInstallation() {
+    final Completer<String?> vpnExitPreparationCompleter = Completer<String?>();
+    VpnScope.vpnControllerOf(context, listen: false).stopForExit(
+      mode: VpnExitMode.installation,
+      onPrepared: vpnExitPreparationCompleter.complete,
+      onError: vpnExitPreparationCompleter.completeError,
+    );
+
+    return vpnExitPreparationCompleter.future;
+  }
+
+  void _cancelVpnInstallationExit() =>
+      VpnScope.vpnControllerOf(context, listen: false).cancelExit(mode: VpnExitMode.installation);
 
   void _startAppUpdate({bool forceDownload = false}) {
     final AvailableAppUpdate? update = availableUpdate;
@@ -242,6 +267,7 @@ class _AppVersionAndUpdatingScopeState extends State<AppVersionAndUpdatingScope>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _appWindowController?.onPrepareUpdateExit = null;
     _appWindowController?.onCancelUpdateExit = null;
     _checkController.dispose();

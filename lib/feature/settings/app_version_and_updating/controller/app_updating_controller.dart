@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:adguard_logger/adguard_logger.dart';
 import 'package:flutter/foundation.dart';
+import 'package:trusttunnel/common/constants/app_update_constants.dart';
 import 'package:trusttunnel/common/controller/concurrency/sequential_controller_handler.dart';
 import 'package:trusttunnel/common/controller/controller/state_controller.dart';
 import 'package:trusttunnel/common/models/app_version.dart';
 import 'package:trusttunnel/common/models/value_data.dart';
 import 'package:trusttunnel/common/utils/cancellable_stream_reader.dart';
 import 'package:trusttunnel/data/model/app_update_failure.dart';
+import 'package:trusttunnel/data/model/app_update_installation_mode.dart';
 import 'package:trusttunnel/data/repository/app_updating_repository.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/controller/app_updating_state.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/exception/app_update_exception.dart';
@@ -19,14 +21,18 @@ import 'package:trusttunnel/feature/settings/app_version_and_updating/models/dow
 import 'package:trusttunnel/feature/settings/app_version_and_updating/models/installer_bundle_preparation_status.dart';
 
 final class AppUpdatingController extends BaseStateController<AppUpdatingState> with SequentialControllerHandler {
+  final Future<String?> Function()? stopVpnForInstallation;
+  final VoidCallback? cancelVpnInstallationExit;
   final AppUpdatingRepository _appUpdatingRepository;
 
   AppUpdatingController({
     required this._appUpdatingRepository,
     required bool updatesSupported,
+    this.stopVpnForInstallation,
+    this.cancelVpnInstallationExit,
   }) : assert(
-         !updatesSupported || defaultTargetPlatform == TargetPlatform.windows,
-         'App updates are currently supported only on Windows',
+         !updatesSupported || AppUpdatePlatform.isSupported,
+         'App updates are supported only on ${AppUpdatePlatform.values.map((e) => e.name).join(', ')}',
        ),
        super(
          initialState: AppUpdatingState.initial(
@@ -100,26 +106,37 @@ final class AppUpdatingController extends BaseStateController<AppUpdatingState> 
     void Function(Object error, StackTrace stackTrace)? onError,
   }) => handle(
     () async {
-      final String? operationId = state.installationOperationId;
-      final AvailableAppUpdate? update = state.update;
-      final bool shouldSaveAttempt =
-          operationId != null && update != null && state.loadingStage == AppUpdatingLoadingStage.installing;
-
-      if (shouldSaveAttempt) {
-        await _appUpdatingRepository.saveInstallationAttempt(
-          AppUpdateInstallationAttempt(
-            operationId: operationId,
-            sourceVersion: state.version!,
-            update: update,
-            restoreServerId: serverId,
-          ),
-        );
-      }
-
+      await _saveInstallationAttempt(serverId);
       onPrepared?.call();
     },
     errorHandler: onError,
   );
+
+  /// Cancels a prepared installation when the system installer activity
+  /// returns without replacing the application.
+  ///
+  /// A successful Android installation terminates the process, so returning
+  /// to this controller means the user dismissed the installer for now. The
+  /// saved attempt stays until the next start, where the installed version
+  /// confirms whether the installation was applied.
+  void onInstallerActivityReturned() => handle(() async {
+    if (!state.updatesSupported || state.loadingStage != AppUpdatingLoadingStage.installing) {
+      return;
+    }
+
+    final AppUpdateInstallationMode installationMode = await _appUpdatingRepository.readInstallationMode();
+
+    if (installationMode != AppUpdateInstallationMode.versionReconciliation) {
+      return;
+    }
+
+    cancelVpnInstallationExit?.call();
+    setState(
+      AppUpdatingState.idle(
+        previousState: state.copyWith(operationRevision: state.operationRevision + 1),
+      ),
+    );
+  });
 
   void cancelUpdateExit({VoidCallback? onCompleted}) => unawaited(
     handle(
@@ -149,6 +166,26 @@ final class AppUpdatingController extends BaseStateController<AppUpdatingState> 
     }
 
     super.dispose();
+  }
+
+  Future<void> _saveInstallationAttempt(String? serverId) async {
+    final String? operationId = state.installationOperationId;
+    final AvailableAppUpdate? update = state.update;
+    final bool shouldSaveAttempt =
+        operationId != null && update != null && state.loadingStage == AppUpdatingLoadingStage.installing;
+
+    if (!shouldSaveAttempt) {
+      return;
+    }
+
+    await _appUpdatingRepository.saveInstallationAttempt(
+      AppUpdateInstallationAttempt(
+        operationId: operationId,
+        sourceVersion: state.version!,
+        update: update,
+        restoreServerId: serverId,
+      ),
+    );
   }
 
   void _onSavedUpdateDataLoadFailed(Object error, StackTrace stackTrace) => _returnToIdle();
@@ -200,6 +237,19 @@ final class AppUpdatingController extends BaseStateController<AppUpdatingState> 
 
       if (installationAttempt == null) {
         return savedUpdateState;
+      }
+
+      final AppUpdateInstallationMode installationMode = await _appUpdatingRepository.readInstallationMode();
+
+      if (installationMode == AppUpdateInstallationMode.versionReconciliation) {
+        final AppUpdatingState reconciledState = _reconcileSystemInstallerResult(
+          savedUpdateState: savedUpdateState,
+          installedVersion: installedVersion,
+          installationAttempt: installationAttempt,
+        );
+        await _appUpdatingRepository.removeInstallationAttempt();
+
+        return reconciledState;
       }
 
       AppUpdatingState processedState = savedUpdateState;
@@ -267,6 +317,40 @@ final class AppUpdatingController extends BaseStateController<AppUpdatingState> 
       }
 
       return savedUpdateState;
+    }
+  }
+
+  AppUpdatingState _reconcileSystemInstallerResult({
+    required AppUpdatingState savedUpdateState,
+    required AppVersion installedVersion,
+    required AppUpdateInstallationAttempt installationAttempt,
+  }) {
+    if (installedVersion.compareTo(installationAttempt.update.version) == 0) {
+      return savedUpdateState.copyWith(
+        restoreServerId: installationAttempt.restoreServerId,
+        updatedVersion: ValueData(installedVersion.toString()),
+      );
+    }
+
+    if (installedVersion.compareTo(installationAttempt.sourceVersion) == 0) {
+      // The user dismissed the system installer without installing the update.
+      return savedUpdateState;
+    }
+
+    logger.logWarning(
+      'Installed version $installedVersion does not match the update attempt '
+      'from ${installationAttempt.sourceVersion} to ${installationAttempt.update.version}',
+      additionalTags: const ['app', 'update'],
+    );
+
+    return savedUpdateState;
+  }
+
+  Future<void> _removeInstallationAttempt() async {
+    try {
+      await _appUpdatingRepository.removeInstallationAttempt();
+    } catch (error, stackTrace) {
+      onError(error, stackTrace);
     }
   }
 
@@ -403,12 +487,24 @@ final class AppUpdatingController extends BaseStateController<AppUpdatingState> 
     required DownloadedInstallerBundle installerBundle,
     required int operationRevision,
     required String operationId,
-  }) => handle(() {
+  }) => handle(() async {
     if (operationRevision != state.operationRevision) {
       return;
     }
 
     setState(state.copyWith(installationOperationId: ValueData(operationId)));
+
+    final AppUpdateInstallationMode installationMode = await _appUpdatingRepository.readInstallationMode();
+
+    if (installationMode == AppUpdateInstallationMode.versionReconciliation) {
+      await _prepareAndLaunchInstaller(
+        installerBundle: installerBundle,
+        operationRevision: operationRevision,
+        operationId: operationId,
+      );
+
+      return;
+    }
 
     // Setup requests exit through this controller. Do not keep its queue waiting for setup.
     unawaited(
@@ -422,6 +518,50 @@ final class AppUpdatingController extends BaseStateController<AppUpdatingState> 
       ),
     );
   });
+
+  /// Prepares the application for a system package installation and only then
+  /// starts the system installer.
+  ///
+  /// A successful installation terminates the process, so the VPN server and
+  /// the expected version must be persisted before [launchInstaller] returns.
+  Future<void> _prepareAndLaunchInstaller({
+    required DownloadedInstallerBundle installerBundle,
+    required int operationRevision,
+    required String operationId,
+  }) async {
+    try {
+      final String? restoreServerId = await stopVpnForInstallation?.call();
+      await _saveInstallationAttempt(restoreServerId);
+    } catch (error, stackTrace) {
+      cancelVpnInstallationExit?.call();
+      await _removeInstallationAttempt();
+      _setUpdateError(
+        operationRevision: operationRevision,
+        updateError: const AppUpdateInstallationException(),
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return;
+    }
+
+    if (operationRevision != state.operationRevision) {
+      return;
+    }
+
+    try {
+      await _appUpdatingRepository.launchInstaller(installerBundle, operationId);
+    } catch (error, stackTrace) {
+      cancelVpnInstallationExit?.call();
+      await _removeInstallationAttempt();
+      _setUpdateError(
+        operationRevision: operationRevision,
+        updateError: const AppUpdateInstallationException(),
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
 
   Future<void> _onInstallerLaunchFailed({
     required int operationRevision,

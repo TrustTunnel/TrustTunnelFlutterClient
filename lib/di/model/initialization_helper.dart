@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trusttunnel/common/constants/app_constants.dart';
+import 'package:trusttunnel/common/constants/app_update_constants.dart';
 import 'package:trusttunnel/common/controller/controller/controller.dart';
 import 'package:trusttunnel/common/logging/app_logger.dart';
 import 'package:trusttunnel/common/logging/enum/logging_level.dart';
@@ -109,6 +110,7 @@ class InitializationHelperIo extends InitializationHelper {
     final savedVpnProfileServerId = initialVpnState == VpnState.connected
         ? await repositoryFactory.vpnRepository.getSavedVpnProfileServerId()
         : null;
+    final bool installedFromGooglePlay = await _resolveInstalledFromGooglePlay(dependenciesFactory);
 
     if (defaultTargetPlatform == TargetPlatform.windows) {
       final appWindowController = dependenciesFactory.appWindowController as WindowsAppWindowController;
@@ -129,7 +131,29 @@ class InitializationHelperIo extends InitializationHelper {
       repositoryFactory: repositoryFactory,
       initialVpnState: initialVpnState,
       savedVpnProfileServerId: savedVpnProfileServerId,
+      installedFromGooglePlay: installedFromGooglePlay,
     );
+  }
+
+  Future<bool> _resolveInstalledFromGooglePlay(DependencyFactory dependenciesFactory) async {
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      return false;
+    }
+
+    try {
+      final String? installSource = await dependenciesFactory.appUpdateInstallationDataSource.readInstallSource();
+
+      return installSource == AppUpdateConstants.googlePlayPackageName;
+    } catch (error, stackTrace) {
+      logger.logWarning(
+        'Unable to determine the application install source',
+        error: error,
+        stackTrace: stackTrace,
+        additionalTags: ['app', 'initialization', 'update'],
+      );
+
+      return false;
+    }
   }
 
   Future<void> _configureLogging(

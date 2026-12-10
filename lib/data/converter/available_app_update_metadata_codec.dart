@@ -6,7 +6,11 @@ import 'package:trusttunnel/data/model/available_app_update_data.dart';
 
 /// Validates metadata received from GitHub or read from the installer cache.
 final class AppUpdateMetadataValidator extends Converter<AvailableAppUpdateData, AvailableAppUpdateData> {
-  const AppUpdateMetadataValidator();
+  final AppUpdatePlatform _platform;
+
+  const AppUpdateMetadataValidator({
+    required this._platform,
+  });
 
   @override
   AvailableAppUpdateData convert(AvailableAppUpdateData input) {
@@ -15,7 +19,7 @@ final class AppUpdateMetadataValidator extends Converter<AvailableAppUpdateData,
         input.assetId <= 0 ||
         input.size <= 0 ||
         input.tag != 'v${input.version}' ||
-        input.name != AppUpdateConstants.installerBundleName ||
+        input.name != _platform.assetFileName ||
         !RegExp(r'^[a-f0-9]{64}$').hasMatch(input.sha256);
 
     if (invalidMetadata) {
@@ -27,13 +31,17 @@ final class AppUpdateMetadataValidator extends Converter<AvailableAppUpdateData,
 }
 
 final class AvailableAppUpdateMetadataCodec extends Codec<AvailableAppUpdateData, Map<String, dynamic>> {
-  const AvailableAppUpdateMetadataCodec();
+  final AppUpdatePlatform platform;
+
+  const AvailableAppUpdateMetadataCodec({
+    required this.platform,
+  });
 
   @override
   Converter<AvailableAppUpdateData, Map<String, dynamic>> get encoder => const _MetadataEncoder();
 
   @override
-  Converter<Map<String, dynamic>, AvailableAppUpdateData> get decoder => const _MetadataDecoder();
+  Converter<Map<String, dynamic>, AvailableAppUpdateData> get decoder => _MetadataDecoder(platform);
 }
 
 final class _MetadataEncoder extends Converter<AvailableAppUpdateData, Map<String, dynamic>> {
@@ -53,10 +61,12 @@ final class _MetadataEncoder extends Converter<AvailableAppUpdateData, Map<Strin
 }
 
 final class _MetadataDecoder extends Converter<Map<String, dynamic>, AvailableAppUpdateData> {
-  const _MetadataDecoder();
+  final AppUpdatePlatform _platform;
+
+  const _MetadataDecoder(this._platform);
 
   @override
-  AvailableAppUpdateData convert(Map<String, dynamic> input) => const AppUpdateMetadataValidator().convert(
+  AvailableAppUpdateData convert(Map<String, dynamic> input) => AppUpdateMetadataValidator(platform: _platform).convert(
     AvailableAppUpdateData(
       source: input['source'] as String,
       releaseId: input['releaseId'] as int,

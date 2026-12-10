@@ -32,12 +32,18 @@ class InitializationResult {
   /// Lets a session started outside the app restore its server on the first frame.
   final String? savedVpnProfileServerId;
 
+  /// Whether the application was installed from the Google Play Store.
+  ///
+  /// Play manages updates for such installations, so in-app updates are hidden.
+  final bool installedFromGooglePlay;
+
   /// Creates a new initialization result.
   const InitializationResult({
     required this.dependenciesFactory,
     required this.repositoryFactory,
     required this.initialVpnState,
     this.savedVpnProfileServerId,
+    this.installedFromGooglePlay = false,
   });
 
   @override
@@ -46,6 +52,7 @@ class InitializationResult {
     repositoryFactory,
     initialVpnState,
     savedVpnProfileServerId,
+    installedFromGooglePlay,
   );
 
   @override
@@ -54,7 +61,8 @@ class InitializationResult {
       'dependenciesFactory: $dependenciesFactory, '
       'repositoryFactory: $repositoryFactory, '
       'initialVpnState: $initialVpnState, '
-      'savedVpnProfileServerId: $savedVpnProfileServerId'
+      'savedVpnProfileServerId: $savedVpnProfileServerId, '
+      'installedFromGooglePlay: $installedFromGooglePlay'
       ')';
 
   @override
@@ -65,7 +73,8 @@ class InitializationResult {
         other.dependenciesFactory == dependenciesFactory &&
         other.repositoryFactory == repositoryFactory &&
         other.initialVpnState == initialVpnState &&
-        other.savedVpnProfileServerId == savedVpnProfileServerId;
+        other.savedVpnProfileServerId == savedVpnProfileServerId &&
+        other.installedFromGooglePlay == installedFromGooglePlay;
   }
 
   /// Creates a copy of this result with the given fields replaced.
@@ -76,10 +85,12 @@ class InitializationResult {
     RepositoryFactory? repositoryFactory,
     VpnState? initialVpnState,
     String? savedVpnProfileServerId,
+    bool? installedFromGooglePlay,
   }) => InitializationResult(
     dependenciesFactory: dependenciesFactory ?? this.dependenciesFactory,
     repositoryFactory: repositoryFactory ?? this.repositoryFactory,
     initialVpnState: initialVpnState ?? this.initialVpnState,
     savedVpnProfileServerId: savedVpnProfileServerId ?? this.savedVpnProfileServerId,
+    installedFromGooglePlay: installedFromGooglePlay ?? this.installedFromGooglePlay,
   );
 }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:trusttunnel/common/constants/app_update_constants.dart';
 import 'package:trusttunnel/common/models/app_version.dart';
 import 'package:trusttunnel/common/network/network_client.dart';
 import 'package:trusttunnel/common/utils/network_utils.dart';
@@ -14,12 +15,14 @@ final class ReleasesDataSourceImpl implements ReleasesDataSource {
   final NetworkClient _downloadsClient;
   final Uri _releasesUri;
   final String _repositoryName;
+  final AppUpdatePlatform? platform;
 
   ReleasesDataSourceImpl({
     required this._releasesClient,
     required this._downloadsClient,
     required String baseUrl,
     required this._repositoryName,
+    required this.platform,
   }) : _releasesUri = Uri.parse(baseUrl);
 
   @override
@@ -90,12 +93,14 @@ final class ReleasesDataSourceImpl implements ReleasesDataSource {
     }
 
     final Uint8List body = await NetworkUtils.readResponseBytes(response, _releasesClient.configuration.timeout);
+    final AppUpdatePlatform updatePlatform = platform ?? (throw UnsupportedError('App updates are not supported'));
 
     return compute(
       AppReleasePageDecoder(
         installedVersion: installedVersion,
         repositoryName: _repositoryName,
         singleRelease: singleRelease,
+        platform: updatePlatform,
       ).convert,
       body,
       debugLabel: 'decode-app-releases',
