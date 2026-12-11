@@ -23,7 +23,10 @@ final class AppUpdateSupport {
   bool get isSupported => platform != null && !installedFromGooglePlay;
 
   @override
-  int get hashCode => Object.hash(platform, installedFromGooglePlay);
+  int get hashCode => Object.hashAll([
+    platform,
+    installedFromGooglePlay,
+  ]);
 
   @override
   String toString() => 'AppUpdateSupport(platform: $platform, installedFromGooglePlay: $installedFromGooglePlay)';
