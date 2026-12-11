@@ -61,7 +61,6 @@ class _TrayMenuScopeState extends State<TrayMenuScope> {
       appLoggingScopeController: logging,
     );
 
-
     _controller = TrayMenuController(
       sources: sources,
       connect: vpn.selectAndConnectToServer,
