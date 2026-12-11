@@ -91,7 +91,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
   @override
   Widget build(BuildContext context) => LogsManagerScope(
     child: TrayMenuScope(
-      onRouteRequested: _openRouteFromTray,
+      onRouteRequested: _setRoute,
       child: ColoredBox(
         color: context.colors.background,
         child: SafeArea(
@@ -112,7 +112,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
                           valueListenable: _selectedTabNotifier,
                           builder: (context, index, _) => CustomNavigationRail(
                             selectedIndex: index,
-                            onUpdatePressed: () => _openRouteFromTray(AppRoutes.appVersion),
+                            onUpdatePressed: () => _setRoute(AppRoutes.appVersion),
                             onDestinationSelected: _onDestinationSelected,
                             destinations: NavigationUtils.getNavigationRailDestinations(context),
                           ),
@@ -216,9 +216,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
     );
   }
 
-  Future<void> _openRouteFromTray(AppRoute route) async {
-    await context.dependencyFactory.appWindowController.showMainWindow();
-
+  Future<void> _setRoute(AppRoute route) async {
     switch (route) {
       case AppRoutes.servers:
         await _setTabRoute(
@@ -273,8 +271,6 @@ class _NavigationScreenState extends State<NavigationScreen> {
           widget: const QueryLogScreen(),
           route: AppRoutes.queryLog,
         );
-      default:
-        return;
     }
   }
 
