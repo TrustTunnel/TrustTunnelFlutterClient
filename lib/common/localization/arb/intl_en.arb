@@ -285,5 +285,7 @@
   },
   "updateAvailable": "Update available",
   "tryAgain": "Try again",
-  "general": "General"
+  "general": "General",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Blocks Internet access if the server connection drops"
 }
