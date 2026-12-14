@@ -101,6 +101,7 @@ class VpnDataSourceImpl implements VpnDataSource {
     required RoutingProfile routingProfile,
     required List<String> excludedRoutes,
     required VpnConfigurationLogLevel logLevel,
+    required bool killSwitchEnabled,
     bool fallIntoRecovery = false,
   }) async {
     final endPoint = _createEndpoint(server, routingProfile.data);
@@ -117,6 +118,7 @@ class VpnDataSourceImpl implements VpnDataSource {
           excludedRoutes: excludedRoutes,
         ),
         socks: const Socks(),
+        killSwitchEnabled: killSwitchEnabled,
       ),
     );
 
@@ -162,6 +164,7 @@ class VpnDataSourceImpl implements VpnDataSource {
     required RoutingProfile routingProfile,
     required List<String> excludedRoutes,
     required VpnConfigurationLogLevel logLevel,
+    required bool killSwitchEnabled,
   }) async {
     final endPoint = _createEndpoint(server, routingProfile.data);
 
@@ -176,6 +179,7 @@ class VpnDataSourceImpl implements VpnDataSource {
           excludedRoutes: excludedRoutes,
         ),
         socks: const Socks(),
+        killSwitchEnabled: killSwitchEnabled,
       ),
     );
 

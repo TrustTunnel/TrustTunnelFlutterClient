@@ -17,11 +17,13 @@ import 'package:trusttunnel/data/datasources/app_update_installation_datasource.
 import 'package:trusttunnel/data/datasources/app_updates_local_datasource.dart';
 import 'package:trusttunnel/data/datasources/auto_connect_on_launch_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/certificate_datasource.dart';
+import 'package:trusttunnel/data/datasources/kill_switch_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/launch_at_login_datasource.dart';
 import 'package:trusttunnel/data/datasources/local_sources/app_state_logging_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/app_updates_local_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/auto_connect_on_launch_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/certificate_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/local_sources/kill_switch_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/logging_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/logs_local_source_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/routing_datasource_impl.dart';
@@ -97,6 +99,8 @@ abstract class DependencyFactory {
 
   AutoConnectOnLaunchSettingsDataSource get autoConnectOnLaunchSettingsDataSource;
 
+  KillSwitchSettingsDataSource get killSwitchSettingsDataSource;
+
   /// Returns the cached native window controller on macOS and Windows.
   /// Throws on platforms without native window control.
   AppWindowController get appWindowController;
@@ -161,6 +165,8 @@ class DependencyFactoryImpl implements DependencyFactory {
   OpenMainWindowOnLoginDataSource? _openMainWindowOnLoginDataSource;
 
   AutoConnectOnLaunchSettingsDataSource? _autoConnectOnLaunchSettingsDataSource;
+
+  KillSwitchSettingsDataSource? _killSwitchSettingsDataSource;
 
   AppWindowController? _appWindowController;
 
@@ -280,6 +286,12 @@ class DependencyFactoryImpl implements DependencyFactory {
   @override
   OpenMainWindowOnLoginDataSource get openMainWindowOnLoginDataSource =>
       _openMainWindowOnLoginDataSource ??= OpenMainWindowOnLoginDataSourceImpl();
+
+  @override
+  KillSwitchSettingsDataSource get killSwitchSettingsDataSource =>
+      _killSwitchSettingsDataSource ??= KillSwitchSettingsDataSourceImpl(
+        preferences: sharedPreferences,
+      );
 
   @override
   AutoConnectOnLaunchSettingsDataSource get autoConnectOnLaunchSettingsDataSource =>
