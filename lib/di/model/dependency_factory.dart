@@ -4,6 +4,7 @@ import 'package:adguard_logger/adguard_logger.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:locale_names/locale_names.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trusttunnel/common/constants/app_constants.dart';
 import 'package:trusttunnel/common/constants/app_update_constants.dart';
@@ -261,7 +262,8 @@ class DependencyFactoryImpl implements DependencyFactory {
   );
 
   @override
-  LocaleNameDataSource get localeNameDataSource => _localeNameDataSource ??= LocaleNameDataSourceImpl();
+  LocaleNameDataSource get localeNameDataSource =>
+      _localeNameDataSource ??= LocaleNameDataSourceImpl(localeNames: const LocaleNames());
 
   @override
   LocaleSettingsDataSource get localeSettingsDataSource => _localeSettingsDataSource ??= LocaleSettingsDataSourceImpl(

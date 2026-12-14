@@ -4,7 +4,7 @@ import 'package:trusttunnel/data/datasources/locale_name_datasource.dart';
 class LocaleNameDataSourceImpl implements LocaleNameDataSource {
   final LocaleNames _localeNames;
 
-  LocaleNameDataSourceImpl({this._localeNames = const LocaleNames()});
+  LocaleNameDataSourceImpl({required this._localeNames});
 
   @override
   Future<Map<String, String>> getLanguageNames(Iterable<String> languageCodes) =>
