@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
-/// Immutable snapshot of the locale reported by the device.
+/// State of the locale reported by the device.
 @immutable
-final class SystemLocaleState {
+sealed class SystemLocaleState {
   /// Locale reported by the device.
   final Locale deviceLocale;
 
@@ -16,11 +16,50 @@ final class SystemLocaleState {
     required this.nativeName,
   });
 
+  /// Idle system locale state.
+  const factory SystemLocaleState.idle({
+    required Locale deviceLocale,
+    required String? nativeName,
+  }) = _SystemLocaleIdleState;
+
+  /// Loading system locale state.
+  const factory SystemLocaleState.loading({
+    required Locale deviceLocale,
+    required String? nativeName,
+  }) = _SystemLocaleLoadingState;
+
+  /// Whether the controller is currently loading the locale name.
+  bool get loading => this is _SystemLocaleLoadingState;
+
   @override
-  int get hashCode => Object.hash(deviceLocale, nativeName);
+  int get hashCode => Object.hash(deviceLocale, nativeName, loading);
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is SystemLocaleState && deviceLocale == other.deviceLocale && nativeName == other.nativeName;
+      other is SystemLocaleState &&
+          runtimeType == other.runtimeType &&
+          deviceLocale == other.deviceLocale &&
+          nativeName == other.nativeName &&
+          loading == other.loading;
+
+  @override
+  String toString() =>
+      'SystemLocaleState(type: $runtimeType, deviceLocale: $deviceLocale, nativeName: $nativeName, loading: $loading)';
+}
+
+/// Idle system locale state.
+final class _SystemLocaleIdleState extends SystemLocaleState {
+  const _SystemLocaleIdleState({
+    required super.deviceLocale,
+    required super.nativeName,
+  });
+}
+
+/// Loading system locale state.
+final class _SystemLocaleLoadingState extends SystemLocaleState {
+  const _SystemLocaleLoadingState({
+    required super.deviceLocale,
+    required super.nativeName,
+  });
 }

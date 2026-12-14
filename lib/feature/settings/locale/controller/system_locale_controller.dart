@@ -14,7 +14,7 @@ final class SystemLocaleController extends BaseStateController<SystemLocaleState
     required Locale initialDeviceLocale,
     required this._repository,
   }) : super(
-         initialState: SystemLocaleState(
+         initialState: SystemLocaleState.idle(
            deviceLocale: initialDeviceLocale,
            nativeName: LocaleType.fromLocale(initialDeviceLocale)?.nativeName,
          ),
@@ -23,10 +23,17 @@ final class SystemLocaleController extends BaseStateController<SystemLocaleState
   /// Replaces the device locale and loads its native name.
   void updateDeviceLocale(Locale deviceLocale) => handle(
     () async {
+      setState(
+        SystemLocaleState.loading(
+          deviceLocale: state.deviceLocale,
+          nativeName: state.nativeName,
+        ),
+      );
+
       final nativeName = await _nativeNameOf(deviceLocale);
 
       setState(
-        SystemLocaleState(
+        SystemLocaleState.idle(
           deviceLocale: deviceLocale,
           nativeName: nativeName,
         ),

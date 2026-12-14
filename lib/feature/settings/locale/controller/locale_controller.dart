@@ -25,7 +25,7 @@ final class LocaleController extends BaseStateController<LocaleState> with Seque
     required this._repository,
     required LocaleType initialSelectedLocaleType,
   }) : super(
-         initialState: LocaleState(
+         initialState: LocaleState.idle(
            locales: _supportedLocaleTypes,
            pickedLocaleType: initialSelectedLocaleType,
          ),
@@ -34,9 +34,17 @@ final class LocaleController extends BaseStateController<LocaleState> with Seque
   /// Persists [localeType] and updates the selected option.
   void setLocale(LocaleType localeType) => handle(
     () async {
-      await _repository.setSelectedLocaleType(localeType);
       setState(
-        LocaleState(
+        LocaleState.loading(
+          locales: state.locales,
+          pickedLocaleType: state.pickedLocaleType,
+        ),
+      );
+
+      await _repository.setSelectedLocaleType(localeType);
+
+      setState(
+        LocaleState.idle(
           locales: state.locales,
           pickedLocaleType: localeType,
         ),
