@@ -31,11 +31,11 @@ sealed class LocaleState {
   bool get loading => this is _LocaleLoadingState;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     Object.hashAll(locales),
     pickedLocaleType,
     loading,
-  );
+  ]);
 
   @override
   bool operator ==(Object other) =>

@@ -32,7 +32,7 @@ sealed class SystemLocaleState {
   bool get loading => this is _SystemLocaleLoadingState;
 
   @override
-  int get hashCode => Object.hash(deviceLocale, nativeName, loading);
+  int get hashCode => Object.hashAll([deviceLocale, nativeName, loading]);
 
   @override
   bool operator ==(Object other) =>

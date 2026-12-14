@@ -47,13 +47,13 @@ class InitializationResult {
   });
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     dependenciesFactory,
     repositoryFactory,
     initialVpnState,
     savedVpnProfileServerId,
     initialSelectedLocaleType,
-  );
+  ]);
 
   @override
   String toString() =>
