@@ -9,12 +9,14 @@ final class VpnConfiguration {
   final RoutingProfile routingProfile;
   final List<String> excludedRoutes;
   final VpnConfigurationLogLevel logLevel;
+  final bool killSwitchEnabled;
 
   VpnConfiguration({
     required Server server,
     required RoutingProfile routingProfile,
     required List<String> excludedRoutes,
     required this.logLevel,
+    required this.killSwitchEnabled,
   }) : server = server.copyWith(
          serverData: server.serverData.copyWith(
            // Selection is metadata and must not participate in configuration equality.
@@ -36,6 +38,7 @@ final class VpnConfiguration {
     routingProfile,
     Object.hashAll(excludedRoutes),
     logLevel,
+    killSwitchEnabled,
   ]);
 
   @override
@@ -45,5 +48,6 @@ final class VpnConfiguration {
           server == other.server &&
           routingProfile == other.routingProfile &&
           listEquals(excludedRoutes, other.excludedRoutes) &&
-          logLevel == other.logLevel;
+          logLevel == other.logLevel &&
+          killSwitchEnabled == other.killSwitchEnabled;
 }

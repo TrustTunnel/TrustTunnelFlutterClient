@@ -8,6 +8,8 @@ import 'package:trusttunnel/common/utils/url_utils.dart';
 import 'package:trusttunnel/feature/settings/app_logging/widgets/app_logging_screen.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/app_version_screen.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/excluded_routes_screen.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/widgets/kill_switch_tile.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/widgets/scope/kill_switch_scope.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/launch_and_connection_screen.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/scope/launch_and_connection_scope.dart';
 import 'package:trusttunnel/feature/settings/query_log/widgets/query_log_screen.dart';
@@ -18,6 +20,9 @@ import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  bool get _showLaunchAndConnection =>
+      defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows;
 
   @override
   Widget build(BuildContext context) => ScaffoldWrapper(
@@ -35,11 +40,13 @@ class SettingsScreen extends StatelessWidget {
             _SettingsScreenSection(
               sectionTitle: context.ln.general,
               children: [
-                if (defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows)
+                if (_showLaunchAndConnection)
                   CustomArrowListTile(
                     title: context.ln.launchAndConnection,
                     onTap: () => _pushLaunchAndConnectionScreen(context),
                   ),
+                if (KillSwitchScope.isSupported) const KillSwitchTile(),
+                if (_showLaunchAndConnection || KillSwitchScope.isSupported) const Divider(),
                 CustomArrowListTile(
                   title: context.ln.excludedRoutes,
                   onTap: () => _pushExcludedRoutesScreen(context),
