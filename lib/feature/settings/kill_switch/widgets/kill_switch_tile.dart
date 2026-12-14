@@ -12,21 +12,23 @@ class KillSwitchTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = KillSwitchScope.controllerOf(context);
 
-    return CustomSwitchTile.withDescription(
-      title: context.ln.killSwitch,
-      subtitle: context.ln.killSwitchDescription,
-      subtitleColor: context.colors.neutralDarkHover,
-      value: controller.enabled,
-      onChanged: controller.loading
-          ? null
-          : (enabled) => controller.setEnabled(
-              enabled,
-              onError: () {
-                if (context.mounted && ModalRoute.of(context)?.isCurrent == true) {
-                  context.showInfoSnackBar(message: context.ln.somethingWentWrongSnackbar);
-                }
-              },
-            ),
+    return MergeSemantics(
+      child: CustomSwitchTile.withDescription(
+        title: context.ln.killSwitch,
+        subtitle: context.ln.killSwitchDescription,
+        subtitleColor: context.colors.neutralDarkHover,
+        value: controller.enabled,
+        onChanged: controller.loading
+            ? null
+            : (enabled) => controller.setEnabled(
+                enabled,
+                onError: () {
+                  if (context.mounted && ModalRoute.of(context)?.isCurrent == true) {
+                    context.showInfoSnackBar(message: context.ln.somethingWentWrongSnackbar);
+                  }
+                },
+              ),
+      ),
     );
   }
 }
