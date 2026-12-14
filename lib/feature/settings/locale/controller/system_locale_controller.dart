@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:characters/characters.dart';
 import 'package:trusttunnel/common/controller/concurrency/sequential_controller_handler.dart';
 import 'package:trusttunnel/common/controller/controller/state_controller.dart';
 import 'package:trusttunnel/data/model/locale_type.dart';
@@ -55,15 +56,26 @@ final class SystemLocaleController extends BaseStateController<SystemLocaleState
       return supportedLocaleType.nativeName;
     }
 
-    return _normalize(await _repository.getLanguageName(deviceLocale.languageCode));
+    final languageCode = deviceLocale.languageCode;
+
+    return _normalize(
+      await _repository.getLanguageName(languageCode),
+      languageCode: languageCode,
+    );
   }
 
-  String? _normalize(String? name) {
+  String? _normalize(String? name, {required String languageCode}) {
     final trimmedName = name?.trim();
     if (trimmedName == null || trimmedName.isEmpty) {
       return null;
     }
 
-    return trimmedName.substring(0, 1).toUpperCase() + trimmedName.substring(1);
+    if (trimmedName.toLowerCase() == languageCode.toLowerCase()) {
+      return null;
+    }
+
+    final firstCharacter = trimmedName.characters.first;
+
+    return firstCharacter.toUpperCase() + trimmedName.substring(firstCharacter.length);
   }
 }

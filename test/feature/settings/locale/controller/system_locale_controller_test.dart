@@ -46,6 +46,28 @@ void main() {
     expect(repository.requests, ['uk']);
   });
 
+  test('capitalizes the first grapheme of a name from outside the BMP', () async {
+    final repository = _FakeLocaleNameRepository({'uk': '𐐨abc'});
+    final controller = _createController(const Locale('uk', 'UA'), repository);
+    addTearDown(controller.dispose);
+
+    controller.updateDeviceLocale(controller.state.deviceLocale);
+    await _waitUntilIdle(controller);
+
+    expect(controller.state.nativeName, '𐐀abc');
+  });
+
+  test('ignores a name that is just the language code', () async {
+    final repository = _FakeLocaleNameRepository({'uk': 'UK'});
+    final controller = _createController(const Locale('uk', 'UA'), repository);
+    addTearDown(controller.dispose);
+
+    controller.updateDeviceLocale(controller.state.deviceLocale);
+    await _waitUntilIdle(controller);
+
+    expect(controller.state.nativeName, isNull);
+  });
+
   test('keeps the name unknown when the platform has none', () async {
     final controller = _createController(const Locale('uk', 'UA'), _FakeLocaleNameRepository());
     addTearDown(controller.dispose);
