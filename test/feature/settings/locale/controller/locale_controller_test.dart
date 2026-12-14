@@ -50,6 +50,21 @@ void main() {
     expect(repository.selectedLocaleType, LocaleType.ja);
     expect(controller.state.pickedLocaleType, LocaleType.ja);
   });
+
+  test('keeps the previous locale and stops loading when persisting fails', () async {
+    final repository = _FakeLocaleRepository()..shouldFail = true;
+    final controller = LocaleController(
+      repository: repository,
+      initialSelectedLocaleType: LocaleType.fr,
+    );
+    addTearDown(controller.dispose);
+
+    controller.setLocale(LocaleType.ja);
+    await _waitUntilIdle(controller);
+
+    expect(controller.state.loading, isFalse);
+    expect(controller.state.pickedLocaleType, LocaleType.fr);
+  });
 }
 
 Future<void> _waitUntilIdle(LocaleController controller) async {
@@ -63,9 +78,17 @@ Future<void> _waitUntilIdle(LocaleController controller) async {
 final class _FakeLocaleRepository implements LocaleRepository {
   LocaleType selectedLocaleType = LocaleType.system;
 
+  bool shouldFail = false;
+
   @override
   Future<LocaleType> getSelectedLocaleType() async => selectedLocaleType;
 
   @override
-  Future<void> setSelectedLocaleType(LocaleType localeType) async => selectedLocaleType = localeType;
+  Future<void> setSelectedLocaleType(LocaleType localeType) async {
+    if (shouldFail) {
+      throw Exception('Failed to persist the locale.');
+    }
+
+    selectedLocaleType = localeType;
+  }
 }

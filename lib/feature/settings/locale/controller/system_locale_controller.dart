@@ -39,6 +39,14 @@ final class SystemLocaleController extends BaseStateController<SystemLocaleState
         ),
       );
     },
+    completionHandler: _onCompleted,
+  );
+
+  void _onCompleted() => setState(
+    SystemLocaleState.idle(
+      deviceLocale: state.deviceLocale,
+      nativeName: state.nativeName,
+    ),
   );
 
   Future<String?> _nativeNameOf(Locale deviceLocale) async {

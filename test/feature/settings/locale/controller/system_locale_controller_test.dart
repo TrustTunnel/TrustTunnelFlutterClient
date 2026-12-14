@@ -65,6 +65,7 @@ void main() {
     await _waitUntilIdle(controller);
 
     expect(controller.state.nativeName, isNull);
+    expect(controller.state.loading, isFalse);
 
     repository.shouldFail = false;
     controller.updateDeviceLocale(controller.state.deviceLocale);

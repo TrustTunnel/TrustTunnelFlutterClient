@@ -50,5 +50,13 @@ final class LocaleController extends BaseStateController<LocaleState> with Seque
         ),
       );
     },
+    completionHandler: _onCompleted,
+  );
+
+  void _onCompleted() => setState(
+    LocaleState.idle(
+      locales: state.locales,
+      pickedLocaleType: state.pickedLocaleType,
+    ),
   );
 }
