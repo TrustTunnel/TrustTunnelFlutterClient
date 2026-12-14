@@ -283,7 +283,7 @@ class _VpnScopeState extends State<VpnScope> with VpnScopeExitHandlingMixin<VpnS
       routingScopeController: RoutingScope.controllerOf(context, listen: false),
       appLoggingScopeController: AppLoggingScope.controllerOf(context, listen: false),
       excludedRoutesScopeController: ExcludedRoutesScope.controllerOf(context, listen: false),
-      killSwitchScopeController: KillSwitchScope.controllerOf(context, listen: false),
+      killSwitchScopeController: KillSwitchScope.maybeControllerOf(context, listen: false),
     );
 
     _configurationSources = sources;

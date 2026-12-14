@@ -17,15 +17,17 @@ final class VpnConfigurationSources implements Listenable {
   final RoutingScopeController _routingScopeController;
   final AppLoggingScopeController _appLoggingScopeController;
   final ExcludedRoutesScopeController _excludedRoutesScopeController;
-  final KillSwitchScopeController _killSwitchScopeController;
+  final KillSwitchScopeController? _killSwitchScopeController;
   final Listenable _sources;
 
+  /// Combines the VPN settings sources. Pass `null` for [killSwitchScopeController]
+  /// on platforms without a Kill Switch setting.
   VpnConfigurationSources({
     required ServersScopeController serversScopeController,
     required RoutingScopeController routingScopeController,
     required AppLoggingScopeController appLoggingScopeController,
     required ExcludedRoutesScopeController excludedRoutesScopeController,
-    required KillSwitchScopeController killSwitchScopeController,
+    required KillSwitchScopeController? killSwitchScopeController,
   }) : _serversScopeController = serversScopeController,
        _routingScopeController = routingScopeController,
        _appLoggingScopeController = appLoggingScopeController,
@@ -43,7 +45,8 @@ final class VpnConfigurationSources implements Listenable {
       _serversScopeController.loading ||
       _routingScopeController.loading ||
       _appLoggingScopeController.loading ||
-      _excludedRoutesScopeController.loading;
+      _excludedRoutesScopeController.loading ||
+      (_killSwitchScopeController?.loading ?? false);
 
   bool get hasErrors =>
       _serversScopeController.error != null ||
@@ -77,7 +80,8 @@ final class VpnConfigurationSources implements Listenable {
       server: server,
       routingProfile: profile,
       excludedRoutes: _excludedRoutesScopeController.initialExcludedRoutes,
-      killSwitchEnabled: _killSwitchScopeController.enabled,
+      // Keep Kill Switch enabled where the app has no user setting.
+      killSwitchEnabled: _killSwitchScopeController?.enabled ?? true,
       logLevel: switch (_appLoggingScopeController.securityType) {
         LoggingSecurityType.stripped => VpnConfigurationLogLevel.error,
         LoggingSecurityType.full => switch (_appLoggingScopeController.loggingLevel) {
