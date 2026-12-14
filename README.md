@@ -56,6 +56,7 @@ Whether you are setting up your first self-hosted VPN or operating your own infr
   - [Features](#features)
     - [Routing Profiles](#routing-profiles)
     - [Excluded Routes](#excluded-routes)
+    - [Language](#language)
     - [Connection Log](#connection-log)
   - [How TrustTunnel Works](#how-trusttunnel-works)
     - [Flutter App and VPN Plugin](#flutter-app-and-vpn-plugin)
@@ -116,6 +117,15 @@ They are configured in **Settings → General → Excluded routes**, one CIDR ra
 
 By default, the list contains private and reserved ranges, such as `10.0.0.0/8` and `192.168.0.0/16`,
 so local network devices stay reachable while the VPN is on.
+
+### Language
+The app interface is available in nine languages: English, Russian, Turkish, German, French, Spanish,
+Simplified Chinese, Traditional Chinese, and Japanese. Pick one in **Settings → General → Language**,
+or keep **System** selected to follow the device language.
+
+The **System** entry always comes first and shows the language your device uses. While it is selected,
+the app switches automatically whenever the device language changes. If your device language is not translated,
+the app runs in English and the setting says so.
 
 ### Connection Log
 The connection log helps you see how the app routes your traffic and check that your routing settings work as expected.
