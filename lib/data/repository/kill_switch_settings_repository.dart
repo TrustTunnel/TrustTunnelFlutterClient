@@ -2,10 +2,9 @@ import 'package:trusttunnel/data/datasources/kill_switch_settings_datasource.dar
 
 /// Reads and saves the global Kill Switch preference.
 abstract interface class KillSwitchSettingsRepository {
-  /// Whether Kill Switch is enabled. Defaults to true before the first write.
-  bool get enabled;
+  /// Returns the saved setting, or true if no value has been stored.
+  Future<bool> isEnabled();
 
-  /// Saves [enabled]. The returned future fails if storage rejects the write.
   Future<void> setEnabled(bool enabled);
 }
 
@@ -16,13 +15,8 @@ final class KillSwitchSettingsRepositoryImpl implements KillSwitchSettingsReposi
   KillSwitchSettingsRepositoryImpl({required this._dataSource});
 
   @override
-  bool get enabled => _dataSource.enabled;
+  Future<bool> isEnabled() => _dataSource.isEnabled();
 
   @override
-  Future<void> setEnabled(bool enabled) async {
-    final saved = await _dataSource.setEnabled(enabled);
-    if (!saved) {
-      throw StateError('Failed to save the Kill Switch setting.');
-    }
-  }
+  Future<void> setEnabled(bool enabled) => _dataSource.setEnabled(enabled);
 }

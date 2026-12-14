@@ -8,8 +8,8 @@ import 'package:trusttunnel/common/utils/url_utils.dart';
 import 'package:trusttunnel/feature/settings/app_logging/widgets/app_logging_screen.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/app_version_screen.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/excluded_routes_screen.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/domain/service/kill_switch_service.dart';
 import 'package:trusttunnel/feature/settings/kill_switch/widgets/kill_switch_tile.dart';
-import 'package:trusttunnel/feature/settings/kill_switch/widgets/scope/kill_switch_scope.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/launch_and_connection_screen.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/scope/launch_and_connection_scope.dart';
 import 'package:trusttunnel/feature/settings/query_log/widgets/query_log_screen.dart';
@@ -47,11 +47,10 @@ class SettingsScreen extends StatelessWidget {
                     title: context.ln.launchAndConnection,
                     onTap: () => _pushLaunchAndConnectionScreen(context),
                   ),
-                if (KillSwitchScope.maybeControllerOf(context, listen: false) != null) ...const [
+                if (KillSwitchService.isAvailable(defaultTargetPlatform)) ...const [
                   KillSwitchTile(),
                   Divider(),
-                ] else if (_showLaunchAndConnection)
-                  const Divider(),
+                ],
                 CustomArrowListTile(
                   title: context.ln.excludedRoutes,
                   onTap: () => _pushExcludedRoutesScreen(context),

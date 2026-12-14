@@ -72,7 +72,9 @@ final class VpnConfigurationSources implements Listenable {
     final profile = _routingScopeController.routingList.firstWhereOrNull(
       (profile) => profile.id == server.serverData.routingProfileId,
     );
-    if (profile == null) {
+    // Platforms without a configurable Kill Switch keep the native default.
+    final killSwitchEnabled = _killSwitchScopeController == null ? true : _killSwitchScopeController.enabled;
+    if (profile == null || killSwitchEnabled == null) {
       return null;
     }
 
@@ -80,8 +82,7 @@ final class VpnConfigurationSources implements Listenable {
       server: server,
       routingProfile: profile,
       excludedRoutes: _excludedRoutesScopeController.initialExcludedRoutes,
-      // Keep Kill Switch enabled where the app has no user setting.
-      killSwitchEnabled: _killSwitchScopeController?.enabled ?? true,
+      killSwitchEnabled: killSwitchEnabled,
       logLevel: switch (_appLoggingScopeController.securityType) {
         LoggingSecurityType.stripped => VpnConfigurationLogLevel.error,
         LoggingSecurityType.full => switch (_appLoggingScopeController.loggingLevel) {

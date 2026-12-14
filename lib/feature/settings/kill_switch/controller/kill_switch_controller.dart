@@ -9,9 +9,20 @@ import 'package:trusttunnel/feature/settings/kill_switch/controller/kill_switch_
 final class KillSwitchController extends BaseStateController<KillSwitchState> with SequentialControllerHandler {
   final KillSwitchSettingsRepository _repository;
 
-  KillSwitchController({required KillSwitchSettingsRepository repository})
-    : _repository = repository,
-      super(initialState: KillSwitchState.idle(enabled: repository.enabled));
+  KillSwitchController({
+    required this._repository,
+    super.initialState = const KillSwitchState.loading(enabled: null),
+  });
+
+  /// Loads the saved setting before consumers build their VPN configuration.
+  void fetch() => handle(
+    () async {
+      setState(KillSwitchState.loading(enabled: state.enabled));
+      final enabled = await _repository.isEnabled();
+      setState(KillSwitchState.idle(enabled: enabled));
+    },
+    errorHandler: _onError,
+  );
 
   /// Saves [enabled] if it differs from the confirmed value and calls [onError] if saving fails.
   void setEnabled(
@@ -27,19 +38,22 @@ final class KillSwitchController extends BaseStateController<KillSwitchState> wi
       await _repository.setEnabled(enabled);
       setState(KillSwitchState.idle(enabled: enabled));
     },
-    errorHandler: (error, _) {
-      setState(
-        KillSwitchState.error(
-          enabled: state.enabled,
-          error: ExceptionUtils.toPresentationException(exception: error),
-        ),
-      );
+    errorHandler: (error, stackTrace) {
+      _onError(error, stackTrace);
       onError?.call();
     },
     completionHandler: () {
-      if (state.error != null) {
-        setState(KillSwitchState.idle(enabled: state.enabled));
+      final confirmed = state.enabled;
+      if (state.error != null && confirmed != null) {
+        setState(KillSwitchState.idle(enabled: confirmed));
       }
     },
+  );
+
+  void _onError(Object error, StackTrace _) => setState(
+    KillSwitchState.error(
+      enabled: state.enabled,
+      error: ExceptionUtils.toPresentationException(exception: error),
+    ),
   );
 }

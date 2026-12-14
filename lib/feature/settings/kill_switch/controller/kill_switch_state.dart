@@ -1,33 +1,56 @@
-import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/common/error/model/presentation_exception.dart';
 
-/// The confirmed Kill Switch setting and the current save operation.
-@immutable
-final class KillSwitchState {
-  /// Whether Kill Switch was enabled at the last successful write or initial read.
-  final bool enabled;
+/// The last confirmed Kill Switch setting and the current storage operation.
+sealed class KillSwitchState {
+  /// The saved value, or null until a read or write succeeds.
+  final bool? enabled;
 
-  /// Whether a write is in progress.
-  final bool loading;
+  const KillSwitchState._({required this.enabled});
 
-  /// The save error, when a write has failed.
-  final PresentationException? error;
+  /// The confirmed setting is ready for use.
+  const factory KillSwitchState.idle({required bool enabled}) = _KillSwitchIdleState;
 
-  /// The setting is ready for changes.
-  const KillSwitchState.idle({
-    required this.enabled,
-  }) : loading = false,
-       error = null;
+  /// A storage operation is in progress.
+  const factory KillSwitchState.loading({required bool? enabled}) = _KillSwitchLoadingState;
 
-  /// A write is in progress and [enabled] still reflects the confirmed value.
-  const KillSwitchState.loading({
-    required this.enabled,
-  }) : loading = true,
-       error = null;
+  /// A storage operation failed. [enabled] retains the last confirmed value.
+  const factory KillSwitchState.error({
+    required bool? enabled,
+    required PresentationException error,
+  }) = _KillSwitchErrorState;
 
-  /// A write failed and [enabled] still reflects the confirmed value.
-  const KillSwitchState.error({
-    required this.enabled,
-    required PresentationException this.error,
-  }) : loading = false;
+  /// Whether a read or write is in progress.
+  bool get loading => this is _KillSwitchLoadingState;
+
+  /// The error from the failed operation, when present.
+  PresentationException? get error => switch (this) {
+    _KillSwitchErrorState(:final error) => error,
+    _ => null,
+  };
+
+  @override
+  int get hashCode => Object.hash(runtimeType, enabled, error);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is KillSwitchState && runtimeType == other.runtimeType && enabled == other.enabled && error == other.error;
+
+  @override
+  String toString() => 'KillSwitchState(type: $runtimeType, enabled: $enabled)';
+}
+
+final class _KillSwitchIdleState extends KillSwitchState {
+  const _KillSwitchIdleState({required bool enabled}) : super._(enabled: enabled);
+}
+
+final class _KillSwitchLoadingState extends KillSwitchState {
+  const _KillSwitchLoadingState({required super.enabled}) : super._();
+}
+
+final class _KillSwitchErrorState extends KillSwitchState {
+  @override
+  final PresentationException error;
+
+  const _KillSwitchErrorState({required super.enabled, required this.error}) : super._();
 }

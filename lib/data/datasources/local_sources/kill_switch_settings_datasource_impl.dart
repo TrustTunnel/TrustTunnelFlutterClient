@@ -10,20 +10,8 @@ final class KillSwitchSettingsDataSourceImpl implements KillSwitchSettingsDataSo
   KillSwitchSettingsDataSourceImpl({required this._preferences});
 
   @override
-  bool get enabled => _preferences.getBool(_enabledKey) ?? true;
+  Future<bool> isEnabled() async => _preferences.getBool(_enabledKey) ?? true;
 
   @override
-  Future<bool> setEnabled(bool enabled) async {
-    bool saved = false;
-    try {
-      saved = await _preferences.setBool(_enabledKey, enabled);
-
-      return saved;
-    } finally {
-      if (!saved) {
-        // SharedPreferences updates its cache before confirming the write.
-        await _preferences.reload();
-      }
-    }
-  }
+  Future<void> setEnabled(bool enabled) => _preferences.setBool(_enabledKey, enabled);
 }

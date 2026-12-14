@@ -51,7 +51,7 @@ class _KillSwitchScopeState extends State<_KillSwitchScopeProvider> implements K
   late final KillSwitchController _controller;
 
   @override
-  bool get enabled => _controller.state.enabled;
+  bool? get enabled => _controller.state.enabled;
 
   @override
   bool get loading => _controller.state.loading;
@@ -60,6 +60,7 @@ class _KillSwitchScopeState extends State<_KillSwitchScopeProvider> implements K
   void initState() {
     super.initState();
     _controller = KillSwitchController(repository: context.repositoryFactory.killSwitchSettingsRepository);
+    _controller.fetch();
   }
 
   @override
@@ -67,7 +68,7 @@ class _KillSwitchScopeState extends State<_KillSwitchScopeProvider> implements K
     controller: _controller,
     builder: (context, state, _) => _InheritedKillSwitchScope(
       controller: this,
-      enabled: enabled,
+      enabled: state.enabled,
       loading: state.loading,
       child: widget.child,
     ),
@@ -97,7 +98,7 @@ class _KillSwitchScopeState extends State<_KillSwitchScopeProvider> implements K
 
 class _InheritedKillSwitchScope extends InheritedWidget {
   final KillSwitchScopeController controller;
-  final bool enabled;
+  final bool? enabled;
   final bool loading;
 
   const _InheritedKillSwitchScope({

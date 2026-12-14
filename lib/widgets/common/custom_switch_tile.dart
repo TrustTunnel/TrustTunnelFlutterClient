@@ -7,7 +7,7 @@ class CustomSwitchTile extends StatelessWidget {
   final Color? subtitleColor;
   final bool value;
   final ValueChanged<bool>? onChanged;
-  final bool _withDescription;
+  final bool _alignSwitchToContentEdge;
 
   const CustomSwitchTile({
     super.key,
@@ -16,17 +16,17 @@ class CustomSwitchTile extends StatelessWidget {
     required this.onChanged,
     this.subtitle,
     this.subtitleColor,
-  }) : _withDescription = false;
+  }) : _alignSwitchToContentEdge = false;
 
-  /// Uses a 16-pixel gap before a centered switch with a padded tap target.
-  const CustomSwitchTile.withDescription({
+  /// Aligns the switch with the trailing content edge and uses a padded tap target.
+  const CustomSwitchTile.withSwitchAtContentEdge({
     super.key,
     required this.title,
     required String this.subtitle,
     required this.value,
     required this.onChanged,
     this.subtitleColor,
-  }) : _withDescription = true;
+  }) : _alignSwitchToContentEdge = true;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -35,9 +35,9 @@ class CustomSwitchTile extends StatelessWidget {
       children: [
         Expanded(
           child: Padding(
-            padding: _withDescription ? const EdgeInsets.symmetric(vertical: 1) : EdgeInsets.zero,
+            padding: _alignSwitchToContentEdge ? const EdgeInsets.symmetric(vertical: 1) : EdgeInsets.zero,
             child: Column(
-              spacing: _withDescription ? 2 : 0,
+              spacing: _alignSwitchToContentEdge ? 2 : 0,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -62,12 +62,12 @@ class CustomSwitchTile extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.only(left: 16, right: _withDescription ? 0 : 16),
+          padding: EdgeInsets.only(left: 16, right: _alignSwitchToContentEdge ? 0 : 16),
           child: Switch(
             value: value,
             onChanged: onChanged,
-            padding: _withDescription ? EdgeInsets.zero : null,
-            materialTapTargetSize: _withDescription ? MaterialTapTargetSize.padded : null,
+            padding: _alignSwitchToContentEdge ? EdgeInsets.zero : null,
+            materialTapTargetSize: _alignSwitchToContentEdge ? MaterialTapTargetSize.padded : null,
           ),
         ),
       ],

@@ -13,11 +13,11 @@ class KillSwitchTile extends StatelessWidget {
     final controller = KillSwitchScope.controllerOf(context);
 
     return MergeSemantics(
-      child: CustomSwitchTile.withDescription(
+      child: CustomSwitchTile.withSwitchAtContentEdge(
         title: context.ln.killSwitch,
         subtitle: context.ln.killSwitchDescription,
         subtitleColor: context.colors.neutralDarkHover,
-        value: controller.enabled,
+        value: controller.enabled ?? true,
         onChanged: controller.loading
             ? null
             : (enabled) => controller.setEnabled(
