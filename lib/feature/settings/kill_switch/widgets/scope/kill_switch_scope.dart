@@ -4,10 +4,12 @@ import 'package:trusttunnel/common/controller/widget/state_consumer.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/feature/settings/kill_switch/controller/kill_switch_controller.dart';
 import 'package:trusttunnel/feature/settings/kill_switch/controller/kill_switch_state.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/domain/service/kill_switch_service.dart';
 import 'package:trusttunnel/feature/settings/kill_switch/widgets/scope/kill_switch_scope_controller.dart';
 
 /// Provides the global Kill Switch preference to Settings and VPN.
-class KillSwitchScope extends StatefulWidget {
+/// On platforms without the setting, renders [child] directly.
+class KillSwitchScope extends StatelessWidget {
   final Widget child;
 
   const KillSwitchScope({
@@ -15,29 +17,41 @@ class KillSwitchScope extends StatefulWidget {
     super.key,
   });
 
-  /// Whether the current platform exposes a configurable Kill Switch.
-  static bool get isSupported => switch (defaultTargetPlatform) {
-    TargetPlatform.iOS || TargetPlatform.macOS || TargetPlatform.windows => true,
-    _ => false,
-  };
+  static KillSwitchScopeController controllerOf(BuildContext context, {bool listen = true}) =>
+      maybeControllerOf(context, listen: listen) ?? (throw ArgumentError('KillSwitchScope not found', 'context'));
 
-  static KillSwitchScopeController controllerOf(BuildContext context, {bool listen = true}) {
+  static KillSwitchScopeController? maybeControllerOf(BuildContext context, {bool listen = true}) {
     final scope = listen
         ? context.dependOnInheritedWidgetOfExactType<_InheritedKillSwitchScope>()
         : context.getInheritedWidgetOfExactType<_InheritedKillSwitchScope>();
 
-    return (scope ?? (throw ArgumentError('KillSwitchScope not found', 'context'))).controller;
+    return scope?.controller;
   }
 
   @override
-  State<KillSwitchScope> createState() => _KillSwitchScopeState();
+  Widget build(BuildContext context) {
+    if (!KillSwitchService.isAvailable(defaultTargetPlatform)) {
+      return child;
+    }
+
+    return _KillSwitchScopeProvider(child: child);
+  }
 }
 
-class _KillSwitchScopeState extends State<KillSwitchScope> implements KillSwitchScopeController {
+class _KillSwitchScopeProvider extends StatefulWidget {
+  final Widget child;
+
+  const _KillSwitchScopeProvider({required this.child});
+
+  @override
+  State<_KillSwitchScopeProvider> createState() => _KillSwitchScopeState();
+}
+
+class _KillSwitchScopeState extends State<_KillSwitchScopeProvider> implements KillSwitchScopeController {
   late final KillSwitchController _controller;
 
   @override
-  bool get enabled => !KillSwitchScope.isSupported || _controller.state.enabled;
+  bool get enabled => _controller.state.enabled;
 
   @override
   bool get loading => _controller.state.loading;
@@ -60,11 +74,13 @@ class _KillSwitchScopeState extends State<KillSwitchScope> implements KillSwitch
   );
 
   @override
-  void setEnabled(bool enabled, {VoidCallback? onError}) {
-    if (KillSwitchScope.isSupported) {
-      _controller.setEnabled(enabled, onError: onError);
-    }
-  }
+  void setEnabled(
+    bool enabled, {
+    VoidCallback? onError,
+  }) => _controller.setEnabled(
+    enabled,
+    onError: onError,
+  );
 
   @override
   void addListener(VoidCallback listener) => _controller.addListener(listener);

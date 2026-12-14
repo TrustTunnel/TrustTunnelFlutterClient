@@ -47,6 +47,7 @@ import 'package:trusttunnel/data/datasources/vpn_profile_server_datasource.dart'
 import 'package:trusttunnel/feature/app/controller/app_window_controller.dart';
 import 'package:trusttunnel/feature/app/controller/macos_app_window_controller.dart';
 import 'package:trusttunnel/feature/app/controller/windows_app_window_controller.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/domain/service/kill_switch_service.dart';
 import 'package:vpn_plugin/deep_link_manager.dart';
 import 'package:vpn_plugin/domain/configuration_codec.dart';
 import 'package:vpn_plugin/platform_api.g.dart' show IDeepLink;
@@ -99,6 +100,8 @@ abstract class DependencyFactory {
 
   AutoConnectOnLaunchSettingsDataSource get autoConnectOnLaunchSettingsDataSource;
 
+  /// Returns the Kill Switch settings storage on platforms that expose the setting.
+  /// Throws [UnsupportedError] on other platforms.
   KillSwitchSettingsDataSource get killSwitchSettingsDataSource;
 
   /// Returns the cached native window controller on macOS and Windows.
@@ -288,10 +291,14 @@ class DependencyFactoryImpl implements DependencyFactory {
       _openMainWindowOnLoginDataSource ??= OpenMainWindowOnLoginDataSourceImpl();
 
   @override
-  KillSwitchSettingsDataSource get killSwitchSettingsDataSource =>
-      _killSwitchSettingsDataSource ??= KillSwitchSettingsDataSourceImpl(
-        preferences: sharedPreferences,
-      );
+  KillSwitchSettingsDataSource get killSwitchSettingsDataSource {
+    final platform = defaultTargetPlatform;
+    if (!KillSwitchService.isAvailable(platform)) {
+      throw UnsupportedError('Kill Switch settings are not available on ${platform.name}');
+    }
+
+    return _killSwitchSettingsDataSource ??= KillSwitchSettingsDataSourceImpl(preferences: sharedPreferences);
+  }
 
   @override
   AutoConnectOnLaunchSettingsDataSource get autoConnectOnLaunchSettingsDataSource =>

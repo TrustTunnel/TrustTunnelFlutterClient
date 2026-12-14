@@ -21,8 +21,10 @@ import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  bool get _showLaunchAndConnection =>
-      defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows;
+  bool get _showLaunchAndConnection => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS || TargetPlatform.windows => true,
+    _ => false,
+  };
 
   @override
   Widget build(BuildContext context) => ScaffoldWrapper(
@@ -45,8 +47,11 @@ class SettingsScreen extends StatelessWidget {
                     title: context.ln.launchAndConnection,
                     onTap: () => _pushLaunchAndConnectionScreen(context),
                   ),
-                if (KillSwitchScope.isSupported) const KillSwitchTile(),
-                if (_showLaunchAndConnection || KillSwitchScope.isSupported) const Divider(),
+                if (KillSwitchScope.maybeControllerOf(context, listen: false) != null) ...const [
+                  KillSwitchTile(),
+                  Divider(),
+                ] else if (_showLaunchAndConnection)
+                  const Divider(),
                 CustomArrowListTile(
                   title: context.ln.excludedRoutes,
                   onTap: () => _pushExcludedRoutesScreen(context),
