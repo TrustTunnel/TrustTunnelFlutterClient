@@ -7,6 +7,7 @@ import 'package:trusttunnel/common/logging/observers/logging_navigator_observer.
 import 'package:trusttunnel/feature/app/widgets/app_system_actions_handler.dart';
 import 'package:trusttunnel/feature/app/widgets/app_system_ui_shell.dart';
 import 'package:trusttunnel/feature/navigation/navigation_screen.dart';
+import 'package:trusttunnel/feature/settings/locale/widgets/scope/locale_scope.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -33,22 +34,26 @@ class _AppState extends State<App> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    theme: context.dependencyFactory.lightThemeData,
-    builder: (context, child) => AppSystemActionsHandler(
-      child: child!,
-    ),
-    navigatorObservers: [
-      LoggingNavigatorObserver(
-        navigatorName: 'root',
+  Widget build(BuildContext context) {
+    final localeScope = LocaleScope.of(context);
+
+    return MaterialApp(
+      theme: context.dependencyFactory.lightThemeData,
+      builder: (context, child) => AppSystemActionsHandler(
+        child: child!,
       ),
-    ],
-    home: const AppSystemUIShell(
-      child: NavigationScreen(),
-    ),
-    title: AppConstants.appName,
-    locale: Localization.defaultLocale,
-    localizationsDelegates: Localization.localizationDelegates,
-    supportedLocales: Localization.supportedLocales,
-  );
+      navigatorObservers: [
+        LoggingNavigatorObserver(
+          navigatorName: 'root',
+        ),
+      ],
+      home: const AppSystemUIShell(
+        child: NavigationScreen(),
+      ),
+      title: AppConstants.appName,
+      locale: localeScope.locale,
+      localizationsDelegates: Localization.localizationDelegates,
+      supportedLocales: Localization.supportedLocales,
+    );
+  }
 }

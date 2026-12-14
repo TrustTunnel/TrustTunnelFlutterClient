@@ -1,0 +1,54 @@
+import 'dart:ui';
+
+import 'package:trusttunnel/common/controller/concurrency/sequential_controller_handler.dart';
+import 'package:trusttunnel/common/controller/controller/state_controller.dart';
+import 'package:trusttunnel/data/model/locale_type.dart';
+import 'package:trusttunnel/data/repository/locale_name_repository.dart';
+import 'package:trusttunnel/feature/settings/locale/controller/system_locale_state.dart';
+
+/// Provides the locale reported by the device and its native name.
+final class SystemLocaleController extends BaseStateController<SystemLocaleState> with SequentialControllerHandler {
+  final LocaleNameRepository _repository;
+
+  SystemLocaleController({
+    required Locale initialDeviceLocale,
+    required this._repository,
+  }) : super(
+         initialState: SystemLocaleState(
+           deviceLocale: initialDeviceLocale,
+           nativeName: LocaleType.fromLocale(initialDeviceLocale)?.nativeName,
+         ),
+       );
+
+  /// Replaces the device locale and loads its native name.
+  void updateDeviceLocale(Locale deviceLocale) => handle(
+    () async {
+      final nativeName = await _nativeNameOf(deviceLocale);
+
+      setState(
+        SystemLocaleState(
+          deviceLocale: deviceLocale,
+          nativeName: nativeName,
+        ),
+      );
+    },
+  );
+
+  Future<String?> _nativeNameOf(Locale deviceLocale) async {
+    final supportedLocaleType = LocaleType.fromLocale(deviceLocale);
+    if (supportedLocaleType != null) {
+      return supportedLocaleType.nativeName;
+    }
+
+    return _normalize(await _repository.getLanguageName(deviceLocale.languageCode));
+  }
+
+  String? _normalize(String? name) {
+    final trimmedName = name?.trim();
+    if (trimmedName == null || trimmedName.isEmpty) {
+      return null;
+    }
+
+    return trimmedName.substring(0, 1).toUpperCase() + trimmedName.substring(1);
+  }
+}

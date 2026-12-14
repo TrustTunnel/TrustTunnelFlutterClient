@@ -1,0 +1,46 @@
+import 'package:trusttunnel/common/controller/concurrency/sequential_controller_handler.dart';
+import 'package:trusttunnel/common/controller/controller/state_controller.dart';
+import 'package:trusttunnel/data/model/locale_type.dart';
+import 'package:trusttunnel/data/repository/locale_repository.dart';
+import 'package:trusttunnel/feature/settings/locale/controller/locale_state.dart';
+
+/// Owns the locale selected by the user.
+final class LocaleController extends BaseStateController<LocaleState> with SequentialControllerHandler {
+  static const List<LocaleType> _supportedLocaleTypes = [
+    LocaleType.system,
+    LocaleType.en,
+    LocaleType.ru,
+    LocaleType.tr,
+    LocaleType.de,
+    LocaleType.fr,
+    LocaleType.es,
+    LocaleType.zhCn,
+    LocaleType.zhTw,
+    LocaleType.ja,
+  ];
+
+  final LocaleRepository _repository;
+
+  LocaleController({
+    required this._repository,
+    required LocaleType initialSelectedLocaleType,
+  }) : super(
+         initialState: LocaleState(
+           locales: _supportedLocaleTypes,
+           pickedLocaleType: initialSelectedLocaleType,
+         ),
+       );
+
+  /// Persists [localeType] and updates the selected option.
+  void setLocale(LocaleType localeType) => handle(
+    () async {
+      await _repository.setSelectedLocaleType(localeType);
+      setState(
+        LocaleState(
+          locales: state.locales,
+          pickedLocaleType: localeType,
+        ),
+      );
+    },
+  );
+}
