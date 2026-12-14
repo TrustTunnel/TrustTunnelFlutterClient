@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:trusttunnel/common/controller/widget/state_consumer.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
@@ -174,7 +175,7 @@ class _InheritedLocaleScope extends InheritedWidget implements LocaleScopeContro
 
   @override
   bool updateShouldNotify(covariant _InheritedLocaleScope oldWidget) =>
-      locales != oldWidget.locales ||
+      !listEquals(locales, oldWidget.locales) ||
       systemLocaleName != oldWidget.systemLocaleName ||
       pickedLocale != oldWidget.pickedLocale ||
       isSystemLocaleSupported != oldWidget.isSystemLocaleSupported ||
