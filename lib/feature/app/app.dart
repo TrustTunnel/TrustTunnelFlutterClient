@@ -34,26 +34,22 @@ class _AppState extends State<App> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final localeScope = LocaleScope.of(context);
-
-    return MaterialApp(
-      theme: context.dependencyFactory.lightThemeData,
-      builder: (context, child) => AppSystemActionsHandler(
-        child: child!,
+  Widget build(BuildContext context) => MaterialApp(
+    theme: context.dependencyFactory.lightThemeData,
+    builder: (context, child) => AppSystemActionsHandler(
+      child: child!,
+    ),
+    navigatorObservers: [
+      LoggingNavigatorObserver(
+        navigatorName: 'root',
       ),
-      navigatorObservers: [
-        LoggingNavigatorObserver(
-          navigatorName: 'root',
-        ),
-      ],
-      home: const AppSystemUIShell(
-        child: NavigationScreen(),
-      ),
-      title: AppConstants.appName,
-      locale: localeScope.locale,
-      localizationsDelegates: Localization.localizationDelegates,
-      supportedLocales: Localization.supportedLocales,
-    );
-  }
+    ],
+    home: const AppSystemUIShell(
+      child: NavigationScreen(),
+    ),
+    title: AppConstants.appName,
+    locale: LocaleScope.of(context).locale,
+    localizationsDelegates: Localization.localizationDelegates,
+    supportedLocales: Localization.supportedLocales,
+  );
 }
