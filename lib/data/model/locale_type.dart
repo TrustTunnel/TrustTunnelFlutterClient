@@ -35,10 +35,14 @@ enum LocaleType {
 
   /// Returns the option matching [locale], or `null` when none matches.
   ///
-  /// Chinese variants are matched by region or script.
+  /// Chinese variants are matched by an explicit script first, then by region.
   static LocaleType? fromLocale(Locale locale) {
     if (locale.languageCode == 'zh') {
-      final isTraditional = locale.scriptCode == 'Hant' || const {'TW', 'HK', 'MO'}.contains(locale.countryCode);
+      final isTraditional = switch (locale.scriptCode) {
+        'Hant' => true,
+        'Hans' => false,
+        _ => const {'TW', 'HK', 'MO'}.contains(locale.countryCode),
+      };
 
       return isTraditional ? LocaleType.zhTw : LocaleType.zhCn;
     }

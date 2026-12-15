@@ -22,5 +22,20 @@ void main() {
       expect(LocaleType.fromLocale(const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')), LocaleType.zhTw);
       expect(LocaleType.fromLocale(const Locale.fromSubtags(languageCode: 'zh')), LocaleType.zhCn);
     });
+
+    test('prefers an explicit Chinese script over the region', () {
+      expect(
+        LocaleType.fromLocale(
+          const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans', countryCode: 'TW'),
+        ),
+        LocaleType.zhCn,
+      );
+      expect(
+        LocaleType.fromLocale(
+          const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant', countryCode: 'CN'),
+        ),
+        LocaleType.zhTw,
+      );
+    });
   });
 }
