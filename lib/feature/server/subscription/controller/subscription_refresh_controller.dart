@@ -4,9 +4,9 @@ import 'package:adguard_logger/adguard_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/common/controller/concurrency/sequential_controller_handler.dart';
 import 'package:trusttunnel/common/controller/controller/state_controller.dart';
-import 'package:trusttunnel/common/error/exception_utils.dart';
 import 'package:trusttunnel/common/models/value_data.dart';
 import 'package:trusttunnel/data/model/server_data.dart';
+import 'package:trusttunnel/data/model/subscription_exception.dart';
 import 'package:trusttunnel/data/model/subscription_refresh_interval.dart';
 import 'package:trusttunnel/data/repository/server_repository.dart';
 import 'package:trusttunnel/data/repository/subscription_repository.dart';
@@ -23,20 +23,27 @@ final class SubscriptionRefreshController extends BaseStateController<Subscripti
 
   SubscriptionRefreshController({
     required this._serverRepository,
-    required SubscriptionRepository subscriptionRepository,
+    required this._subscriptionRepository,
     required this._isServerInUse,
     required this._onServersChanged,
-  }) : _subscriptionRepository = subscriptionRepository,
-       super(initialState: SubscriptionRefreshState.idle(interval: subscriptionRepository.refreshInterval));
+  }) : super(initialState: const SubscriptionRefreshState.initial());
 
   Timer? _refreshTimer;
 
-  /// Starts automatic refreshes when enabled.
+  /// Loads the saved interval and starts automatic refreshes when enabled.
   ///
   /// The initial refresh skips subscriptions fetched within the configured interval.
-  void start() => handle(() {
+  void loadIntervalAndStartRefreshes() => handle(() async {
+    final savedInterval = await _subscriptionRepository.getRefreshInterval();
+
+    setState(
+      SubscriptionRefreshState.idle(
+        interval: savedInterval,
+        pendingRefreshes: state.pendingRefreshes,
+      ),
+    );
     _scheduleAutomaticRefresh();
-    final interval = state.interval.duration;
+    final interval = savedInterval.duration;
     if (interval != null) {
       unawaited(_refreshSubscriptions(interval, skipRecentlyFetched: true));
     }
@@ -76,7 +83,9 @@ final class SubscriptionRefreshController extends BaseStateController<Subscripti
         SubscriptionRefreshState.error(
           interval: state.interval,
           pendingRefreshes: state.pendingRefreshes,
-          error: ExceptionUtils.toPresentationException(exception: error),
+          error: error is SubscriptionRefreshIntervalSaveException
+              ? error
+              : const SubscriptionRefreshIntervalSaveException(),
         ),
       );
       onError();

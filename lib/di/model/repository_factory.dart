@@ -93,7 +93,7 @@ class RepositoryFactoryImpl implements RepositoryFactory {
   );
 
   @override
-  SubscriptionRepository get subscriptionRepository => _subscriptionRepository ??= SubscriptionRepository(
+  SubscriptionRepository get subscriptionRepository => _subscriptionRepository ??= SubscriptionRepositoryImpl(
     dataSource: _dependencyFactory.subscriptionDataSource,
     refreshSettingsDataSource: _dependencyFactory.subscriptionRefreshSettingsDataSource,
   );

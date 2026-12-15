@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/common/constants/app_constants.dart';
-import 'package:trusttunnel/common/controller/concurrency/droppable_controller_handler.dart';
+import 'package:trusttunnel/common/controller/concurrency/sequential_controller_handler.dart';
 import 'package:trusttunnel/common/controller/controller/state_controller.dart';
 import 'package:trusttunnel/common/models/value_data.dart';
 import 'package:trusttunnel/common/utils/server_name_utils.dart';
@@ -10,10 +10,11 @@ import 'package:trusttunnel/data/repository/deep_link_repository.dart';
 import 'package:trusttunnel/data/repository/server_repository.dart';
 import 'package:trusttunnel/data/repository/subscription_repository.dart';
 import 'package:trusttunnel/feature/server/subscription/controller/server_subscription_link_state.dart';
+import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_error.dart';
 
 /// Imports server links and saves servers added through a subscription.
 final class ServerSubscriptionLinkController extends BaseStateController<ServerSubscriptionLinkState>
-    with DroppableControllerHandler {
+    with SequentialControllerHandler {
   final DeepLinkRepository _deepLinkRepository;
   final ServerRepository _serverRepository;
   final SubscriptionRepository _subscriptionRepository;
@@ -44,76 +45,93 @@ final class ServerSubscriptionLinkController extends BaseStateController<ServerS
   );
 
   /// Processes a pasted link or retries the original system link.
-  void submitLink(String input) => handle(
-    () async {
-      final initialSubscriptionData = state.initialSubscriptionData;
-      if (initialSubscriptionData != null) {
-        await _openSubscription(initialSubscriptionData);
+  void submitLink(String input) {
+    // Check the operation state before queuing a submission so it cannot run as a retry.
+    if (state.loading) {
+      return;
+    }
 
-        return;
-      }
-
-      const scheme = AppConstants.deepLinkScheme;
-      final uri = Uri.tryParse(input);
-      final isTrustTunnelLink = uri?.scheme == scheme && input.startsWith('://', scheme.length);
-      if (isTrustTunnelLink) {
-        setState(
-          ServerSubscriptionLinkState.loading(
-            initialSubscriptionData: state.initialSubscriptionData,
-            credentialsServerData: state.credentialsServerData,
-          ),
-        );
-
-        // The encoded configuration is case-sensitive. Normalize only the scheme.
-        final deepLink = '$scheme${input.substring(scheme.length)}';
-        final serverData = await _deepLinkRepository.parseDataFromLink(deepLink: deepLink);
-        if (isDisposed) {
+    handle(
+      () async {
+        if (state.credentialsServerData != null) {
           return;
         }
 
-        if (serverData.subscriptionUrl == null) {
-          _onConfigurationImported(serverData);
-        } else {
-          await _openSubscription(serverData);
+        final initialSubscriptionData = state.initialSubscriptionData;
+        if (initialSubscriptionData != null) {
+          await _openSubscription(initialSubscriptionData);
+
+          return;
         }
 
-        return;
-      }
+        const scheme = AppConstants.deepLinkScheme;
+        final uri = Uri.tryParse(input);
+        final isTrustTunnelLink = uri?.scheme == scheme && input.startsWith('://', scheme.length);
+        if (isTrustTunnelLink) {
+          setState(
+            ServerSubscriptionLinkState.loading(
+              initialSubscriptionData: state.initialSubscriptionData,
+              credentialsServerData: state.credentialsServerData,
+            ),
+          );
 
-      final subscriptionUrl = SubscriptionUrl.tryParse(input);
-      if (subscriptionUrl == null) {
-        setState(
-          ServerSubscriptionLinkState.error(
-            initialSubscriptionData: state.initialSubscriptionData,
-            credentialsServerData: state.credentialsServerData,
-            error: ServerSubscriptionLinkError.invalidLink,
-          ),
-        );
-      } else {
-        await _openSubscription(ServerData.empty(subscriptionUrl: subscriptionUrl));
-      }
-    },
-    errorHandler: _onError,
-    completionHandler: _onCompleted,
-  );
+          // The encoded configuration is case-sensitive. Normalize only the scheme.
+          final deepLink = '$scheme${input.substring(scheme.length)}';
+          final serverData = await _deepLinkRepository.parseDataFromLink(deepLink: deepLink);
+          if (isDisposed) {
+            return;
+          }
+
+          if (serverData.subscriptionUrl == null) {
+            _onConfigurationImported(serverData);
+          } else {
+            await _openSubscription(serverData);
+          }
+
+          return;
+        }
+
+        final subscriptionUrl = SubscriptionUrl.tryParse(input);
+        if (subscriptionUrl == null) {
+          setState(
+            ServerSubscriptionLinkState.error(
+              initialSubscriptionData: state.initialSubscriptionData,
+              credentialsServerData: state.credentialsServerData,
+              error: ServerSubscriptionLinkError.invalidLink,
+            ),
+          );
+        } else {
+          await _openSubscription(ServerData.empty(subscriptionUrl: subscriptionUrl));
+        }
+      },
+      errorHandler: _onError,
+      completionHandler: _onCompleted,
+    );
+  }
 
   /// Adds the subscription with the credentials from the form.
   ///
   /// Two empty fields send the URL without extra credentials.
-  void submitCredentials({required String username, required String password}) => handle(
-    () async {
-      final serverData = state.credentialsServerData;
-      final subscriptionUrl = serverData?.subscriptionUrl;
-      if (serverData == null || subscriptionUrl == null) {
-        return;
-      }
+  void submitCredentials({required String username, required String password}) {
+    if (state.loading) {
+      return;
+    }
 
-      final authenticatedUrl = subscriptionUrl.withCredentials(username, password);
-      await _addSubscription(serverData.copyWith(subscriptionUrl: ValueData(authenticatedUrl)));
-    },
-    errorHandler: _onError,
-    completionHandler: _onCompleted,
-  );
+    handle(
+      () async {
+        final serverData = state.credentialsServerData;
+        final subscriptionUrl = serverData?.subscriptionUrl;
+        if (serverData == null || subscriptionUrl == null) {
+          return;
+        }
+
+        final authenticatedUrl = subscriptionUrl.withCredentials(username, password);
+        await _addSubscription(serverData.copyWith(subscriptionUrl: ValueData(authenticatedUrl)));
+      },
+      errorHandler: _onError,
+      completionHandler: _onCompleted,
+    );
+  }
 
   /// Clears form feedback and discards any original link data.
   void linkChanged() => handle(() => setState(const ServerSubscriptionLinkState.idle()));

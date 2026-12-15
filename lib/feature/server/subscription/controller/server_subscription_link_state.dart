@@ -1,4 +1,5 @@
 import 'package:trusttunnel/data/model/server_data.dart';
+import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_error.dart';
 
 /// The current step and validation result of the server subscription link form.
 sealed class ServerSubscriptionLinkState {
@@ -39,6 +40,23 @@ sealed class ServerSubscriptionLinkState {
   };
 
   @override
+  int get hashCode => Object.hashAll([
+    runtimeType,
+    initialSubscriptionData,
+    credentialsServerData,
+    error,
+  ]);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ServerSubscriptionLinkState &&
+          runtimeType == other.runtimeType &&
+          initialSubscriptionData == other.initialSubscriptionData &&
+          credentialsServerData == other.credentialsServerData &&
+          error == other.error;
+
+  @override
   String toString() =>
       'ServerSubscriptionLinkState(type: $runtimeType, loading: $loading, enteringCredentials: ${credentialsServerData != null})';
 }
@@ -66,13 +84,4 @@ final class _ServerSubscriptionLinkErrorState extends ServerSubscriptionLinkStat
     required super.credentialsServerData,
     required this.error,
   }) : super._();
-}
-
-/// The messages the link form can show for a failed submission.
-enum ServerSubscriptionLinkError {
-  /// The input has an unsupported link format.
-  invalidLink,
-
-  /// The controller could not import the link or save the server.
-  importFailed,
 }

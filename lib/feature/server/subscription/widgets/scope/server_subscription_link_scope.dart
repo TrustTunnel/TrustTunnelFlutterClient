@@ -5,6 +5,7 @@ import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/data/model/server_data.dart';
 import 'package:trusttunnel/feature/server/subscription/controller/server_subscription_link_controller.dart';
 import 'package:trusttunnel/feature/server/subscription/controller/server_subscription_link_state.dart';
+import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_error.dart';
 import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_result.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/server_subscription_link_scope_controller.dart';
 
@@ -26,9 +27,13 @@ class ServerSubscriptionLinkScope extends StatefulWidget {
     super.key,
   });
 
-  /// Returns the nearest link form controller and subscribes to its fields.
-  static ServerSubscriptionLinkScopeController controllerOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_InheritedServerSubscriptionLinkScope>()!.controller;
+  static ServerSubscriptionLinkScopeController controllerOf(BuildContext context, {bool listen = true}) {
+    final scope = listen
+        ? context.dependOnInheritedWidgetOfExactType<_InheritedServerSubscriptionLinkScope>()
+        : context.getInheritedWidgetOfExactType<_InheritedServerSubscriptionLinkScope>();
+
+    return scope!.controller;
+  }
 
   @override
   State<ServerSubscriptionLinkScope> createState() => _ServerSubscriptionLinkScopeState();

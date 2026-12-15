@@ -57,7 +57,7 @@ class _SubscriptionRefreshScopeState extends State<SubscriptionRefreshScope>
         return vpnScopeController.state != VpnState.disconnected && activeServerId == serverId;
       },
     );
-    _subscriptionRefreshController.start();
+    _subscriptionRefreshController.loadIntervalAndStartRefreshes();
   }
 
   @override

@@ -9,6 +9,8 @@ import 'package:trusttunnel/data/model/subscription_exception.dart';
 
 abstract class ServerRepository {
   /// Creates a server and returns it with its new ID and [ServerData.selected] set to false.
+  ///
+  /// Throws [SubscriptionServerSaveException] if saving a subscription server fails.
   Future<Server> addNewServer({required ServerData request});
 
   Future<List<Server>> getAllServers();
@@ -52,7 +54,7 @@ class ServerRepositoryImpl implements ServerRepository {
       }
 
       // A failed insert can include its bound parameters in the database error.
-      Error.throwWithStackTrace(const SubscriptionException(), stackTrace);
+      Error.throwWithStackTrace(const SubscriptionServerSaveException(), stackTrace);
     }
   }
 

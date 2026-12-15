@@ -18,6 +18,12 @@ sealed class SubscriptionDetailsState {
   bool get refreshFailed => this is _SubscriptionDetailsErrorState;
 
   @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  bool operator ==(Object other) => other is SubscriptionDetailsState && runtimeType == other.runtimeType;
+
+  @override
   String toString() => 'SubscriptionDetailsState(type: $runtimeType, loading: $loading)';
 }
 

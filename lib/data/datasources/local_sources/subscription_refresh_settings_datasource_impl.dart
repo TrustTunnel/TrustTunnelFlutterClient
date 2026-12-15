@@ -11,7 +11,7 @@ final class SubscriptionRefreshSettingsDataSourceImpl implements SubscriptionRef
   const SubscriptionRefreshSettingsDataSourceImpl({required this._preferences});
 
   @override
-  SubscriptionRefreshInterval get refreshInterval {
+  Future<SubscriptionRefreshInterval> getRefreshInterval() async {
     final stored = _preferences.getString(_intervalKey);
 
     return SubscriptionRefreshInterval.values.firstWhere(
@@ -21,6 +21,6 @@ final class SubscriptionRefreshSettingsDataSourceImpl implements SubscriptionRef
   }
 
   @override
-  Future<bool> setRefreshInterval(SubscriptionRefreshInterval interval) =>
+  Future<void> setRefreshInterval(SubscriptionRefreshInterval interval) =>
       _preferences.setString(_intervalKey, interval.preferenceValue);
 }

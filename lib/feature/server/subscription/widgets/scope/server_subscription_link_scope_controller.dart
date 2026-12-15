@@ -1,4 +1,4 @@
-import 'package:trusttunnel/feature/server/subscription/controller/server_subscription_link_state.dart';
+import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_error.dart';
 
 /// The fields and commands available to the link form.
 abstract interface class ServerSubscriptionLinkScopeController {
