@@ -34,31 +34,28 @@ class CustomSwitchTile extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Padding(
-            padding: _alignSwitchToContentEdge ? const EdgeInsets.symmetric(vertical: 1) : EdgeInsets.zero,
-            child: Column(
-              spacing: _alignSwitchToContentEdge ? 2 : 0,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: context.textTheme.bodyLarge,
-                ),
-                if (subtitle != null)
-                  Visibility(
-                    visible: subtitle != null,
-                    maintainSize: true,
-                    maintainAnimation: true,
-                    maintainState: true,
-                    child: Text(
-                      subtitle ?? ' ',
-                      style: context.textTheme.bodyMedium?.copyWith(
-                        color: subtitleColor,
-                      ),
+          child: Column(
+            spacing: _alignSwitchToContentEdge ? 2 : 0,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: context.textTheme.bodyLarge,
+              ),
+              if (subtitle != null)
+                Visibility(
+                  visible: subtitle != null,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: Text(
+                    subtitle ?? ' ',
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: subtitleColor,
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
         Padding(
