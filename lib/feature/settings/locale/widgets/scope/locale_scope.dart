@@ -18,7 +18,6 @@ class LocaleScope extends StatefulWidget {
   /// Locale selection restored at startup.
   final LocaleType initialSelectedLocaleType;
 
-  /// The widget below this widget in the tree.
   final Widget child;
 
   const LocaleScope({

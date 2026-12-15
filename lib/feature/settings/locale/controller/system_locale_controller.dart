@@ -40,6 +40,12 @@ final class SystemLocaleController extends BaseStateController<SystemLocaleState
         ),
       );
     },
+    errorHandler: (error, stackTrace) => setState(
+      SystemLocaleState.idle(
+        deviceLocale: deviceLocale,
+        nativeName: null,
+      ),
+    ),
     completionHandler: () => setState(
       SystemLocaleState.idle(
         deviceLocale: deviceLocale,
