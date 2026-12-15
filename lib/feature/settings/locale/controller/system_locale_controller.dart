@@ -40,13 +40,11 @@ final class SystemLocaleController extends BaseStateController<SystemLocaleState
         ),
       );
     },
-    completionHandler: _onCompleted,
-  );
-
-  void _onCompleted() => setState(
-    SystemLocaleState.idle(
-      deviceLocale: state.deviceLocale,
-      nativeName: state.nativeName,
+    completionHandler: () => setState(
+      SystemLocaleState.idle(
+        deviceLocale: deviceLocale,
+        nativeName: state.nativeName,
+      ),
     ),
   );
 
