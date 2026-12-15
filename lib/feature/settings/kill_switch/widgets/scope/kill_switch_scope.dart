@@ -10,9 +10,14 @@ import 'package:trusttunnel/feature/settings/kill_switch/widgets/scope/kill_swit
 /// Provides the global Kill Switch preference to Settings and VPN.
 /// On platforms without the setting, renders [child] directly.
 class KillSwitchScope extends StatelessWidget {
+  /// Whether Kill Switch is enabled when this scope is created.
+  final bool initialEnabled;
+
   final Widget child;
 
+  /// Creates a scope with the Kill Switch value resolved at app startup.
   const KillSwitchScope({
+    required this.initialEnabled,
     required this.child,
     super.key,
   });
@@ -34,14 +39,18 @@ class KillSwitchScope extends StatelessWidget {
       return child;
     }
 
-    return _KillSwitchScopeProvider(child: child);
+    return _KillSwitchScopeProvider(initialEnabled: initialEnabled, child: child);
   }
 }
 
 class _KillSwitchScopeProvider extends StatefulWidget {
+  final bool initialEnabled;
   final Widget child;
 
-  const _KillSwitchScopeProvider({required this.child});
+  const _KillSwitchScopeProvider({
+    required this.initialEnabled,
+    required this.child,
+  });
 
   @override
   State<_KillSwitchScopeProvider> createState() => _KillSwitchScopeState();
@@ -51,7 +60,7 @@ class _KillSwitchScopeState extends State<_KillSwitchScopeProvider> implements K
   late final KillSwitchController _controller;
 
   @override
-  bool? get enabled => _controller.state.enabled;
+  bool get enabled => _controller.state.enabled;
 
   @override
   bool get loading => _controller.state.loading;
@@ -59,8 +68,10 @@ class _KillSwitchScopeState extends State<_KillSwitchScopeProvider> implements K
   @override
   void initState() {
     super.initState();
-    _controller = KillSwitchController(repository: context.repositoryFactory.killSwitchSettingsRepository);
-    _controller.fetch();
+    _controller = KillSwitchController(
+      repository: context.repositoryFactory.killSwitchSettingsRepository,
+      initialEnabled: widget.initialEnabled,
+    );
   }
 
   @override
@@ -98,7 +109,7 @@ class _KillSwitchScopeState extends State<_KillSwitchScopeProvider> implements K
 
 class _InheritedKillSwitchScope extends InheritedWidget {
   final KillSwitchScopeController controller;
-  final bool? enabled;
+  final bool enabled;
   final bool loading;
 
   const _InheritedKillSwitchScope({

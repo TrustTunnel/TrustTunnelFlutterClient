@@ -10,6 +10,7 @@ import 'package:trusttunnel/di/model/repository_factory.dart';
 /// - resolved dependency graph ([dependenciesFactory]),
 /// - repository layer ([repositoryFactory]),
 /// - the initial VPN engine state ([initialVpnState]),
+/// - the initial Kill Switch setting ([initialKillSwitchEnabled]),
 /// - the server of the saved system profile ([savedVpnProfileServerId]).
 ///
 /// This object is typically created once during app startup and then passed
@@ -27,6 +28,11 @@ class InitializationResult {
   /// VPN state observed at the end of initialization.
   final VpnState initialVpnState;
 
+  /// Whether Kill Switch is enabled at startup.
+  ///
+  /// Defaults to `true` when the setting is unavailable, absent, or unreadable.
+  final bool initialKillSwitchEnabled;
+
   /// Server of the saved system profile, or `null` if the profile server is unknown.
   ///
   /// Lets a session started outside the app restore its server on the first frame.
@@ -37,6 +43,7 @@ class InitializationResult {
     required this.dependenciesFactory,
     required this.repositoryFactory,
     required this.initialVpnState,
+    required this.initialKillSwitchEnabled,
     this.savedVpnProfileServerId,
   });
 
@@ -45,6 +52,7 @@ class InitializationResult {
     dependenciesFactory,
     repositoryFactory,
     initialVpnState,
+    initialKillSwitchEnabled,
     savedVpnProfileServerId,
   );
 
@@ -54,6 +62,7 @@ class InitializationResult {
       'dependenciesFactory: $dependenciesFactory, '
       'repositoryFactory: $repositoryFactory, '
       'initialVpnState: $initialVpnState, '
+      'initialKillSwitchEnabled: $initialKillSwitchEnabled, '
       'savedVpnProfileServerId: $savedVpnProfileServerId'
       ')';
 
@@ -65,6 +74,7 @@ class InitializationResult {
         other.dependenciesFactory == dependenciesFactory &&
         other.repositoryFactory == repositoryFactory &&
         other.initialVpnState == initialVpnState &&
+        other.initialKillSwitchEnabled == initialKillSwitchEnabled &&
         other.savedVpnProfileServerId == savedVpnProfileServerId;
   }
 
@@ -75,11 +85,13 @@ class InitializationResult {
     DependencyFactory? dependenciesFactory,
     RepositoryFactory? repositoryFactory,
     VpnState? initialVpnState,
+    bool? initialKillSwitchEnabled,
     String? savedVpnProfileServerId,
   }) => InitializationResult(
     dependenciesFactory: dependenciesFactory ?? this.dependenciesFactory,
     repositoryFactory: repositoryFactory ?? this.repositoryFactory,
     initialVpnState: initialVpnState ?? this.initialVpnState,
+    initialKillSwitchEnabled: initialKillSwitchEnabled ?? this.initialKillSwitchEnabled,
     savedVpnProfileServerId: savedVpnProfileServerId ?? this.savedVpnProfileServerId,
   );
 }

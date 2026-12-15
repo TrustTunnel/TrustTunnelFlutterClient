@@ -49,6 +49,7 @@ Future<void> main() async {
               child: RoutingScope(
                 child: ExcludedRoutesScope(
                   child: KillSwitchScope(
+                    initialEnabled: initializationHelper.initialKillSwitchEnabled,
                     child: ServersScope(
                       child: VpnScope(
                         appWindowControllerProvider: () => initializationHelper.dependenciesFactory.appWindowController,

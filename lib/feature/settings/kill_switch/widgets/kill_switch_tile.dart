@@ -17,7 +17,7 @@ class KillSwitchTile extends StatelessWidget {
         title: context.ln.killSwitch,
         subtitle: context.ln.killSwitchDescription,
         subtitleColor: context.colors.neutralDarkHover,
-        value: controller.enabled ?? true,
+        value: controller.enabled,
         onChanged: controller.loading
             ? null
             : (enabled) => controller.setEnabled(

@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 
-/// Provides the Kill Switch setting and notifies listeners when storage operations change state.
+/// Provides the Kill Switch setting and notifies listeners when writes change state.
 abstract interface class KillSwitchScopeController implements Listenable {
-  /// The last confirmed value, or null until a read or write succeeds.
-  bool? get enabled;
+  /// Whether Kill Switch is enabled according to the initial setting or last successful write.
+  bool get enabled;
 
-  /// Whether the setting is being read or saved.
+  /// Whether the setting is being saved.
   bool get loading;
 
   /// Saves [enabled] and calls [onError] if saving fails.
