@@ -1,0 +1,39 @@
+name: Toolchain Pins
+
+on:
+  workflow_call:
+    outputs:
+      flutter-version:
+        description: 'Flutter SDK version selected from FLUTTER_SDKS_ROOT'
+        value: ${{ jobs.pins.outputs.flutter-version }}
+      ruby-version:
+        description: 'Ruby version installed for the Fastlane builds'
+        value: ${{ jobs.pins.outputs.ruby-version }}
+      bundler-version:
+        description: 'Bundler version installed for the Fastlane builds'
+        value: ${{ jobs.pins.outputs.bundler-version }}
+      container-image:
+        description: 'Docker image for the Linux test and Android build jobs'
+        value: ${{ jobs.pins.outputs.container-image }}
+
+permissions:
+  contents: read
+
+jobs:
+  pins:
+    runs-on: [team-flutter]
+    outputs:
+      flutter-version: ${{ steps.pins.outputs.flutter-version }}
+      ruby-version: ${{ steps.pins.outputs.ruby-version }}
+      bundler-version: ${{ steps.pins.outputs.bundler-version }}
+      container-image: ${{ steps.pins.outputs.container-image }}
+    steps:
+      - name: Define toolchain pins
+        id: pins
+        run: |
+          {
+            echo 'flutter-version=3.47.8'
+            echo 'ruby-version=3.3.10'
+            echo 'bundler-version=2.7.2'
+            echo 'container-image=registry.int.agrd.dev/library/flutter-mail-android:3.47.8--1'
+          } >> "$GITHUB_OUTPUT"

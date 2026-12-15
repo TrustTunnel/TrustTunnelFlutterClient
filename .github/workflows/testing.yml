@@ -21,10 +21,12 @@ jobs:
     runs-on: [team-flutter]
     outputs:
       version: ${{ steps.meta.outputs.version }}
-      version-title: ${{ steps.meta.outputs.version-title }}
     steps:
       - uses: AdGuardSoftwareLimited/actions/actions/epoch-version-metadata@master
         id: meta
+
+  toolchain-pins:
+    uses: ./.github/workflows/toolchain-pins.yml
 
   check-fixme:
     uses: AdGuardSoftwareLimited/actions/.github/workflows/check-fixme.yml@master
@@ -32,68 +34,126 @@ jobs:
       team: flutter
 
   lint:
-    uses: ./.github/workflows/flutter-lint.yml
+    needs: [toolchain-pins]
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/lint.yml@master
     with:
-      prepare-script: make init
-    secrets: inherit
+      container-image: ${{ needs.toolchain-pins.outputs.container-image }}
+      dependencies-command: flutter pub get
+      format-check-command: dart format -o none --set-exit-if-changed .
+      prepare-command: make init
+      analyze-command: flutter analyze --no-pub
 
   test:
-    uses: ./.github/workflows/flutter-test.yml
-    secrets: inherit
+    needs: [prepare, toolchain-pins]
+    if: >-
+      github.event.pull_request.draft == false
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/test.yml@master
+    with:
+      container-image: ${{ needs.toolchain-pins.outputs.container-image }}
+      prepare-command: make init
+      test-command: flutter test
 
+  # The build jobs need GPR_KEY for the native artifact downloads. The shared
+  # flutter-actions workflows cannot receive the token yet: `secrets` is not
+  # allowed in a reusable workflow's `with`, `secrets: inherit` only exposes it
+  # inside the called workflow, and GitHub drops a job output that may contain
+  # a secret. The build jobs stay skipped on a draft pull request until
+  # flutter-actions declares a package-token secret.
   build-android:
-    needs: [prepare]
-    uses: ./.github/workflows/flutter-build-android.yml
+    needs: [prepare, toolchain-pins]
+    if: >-
+      github.event.pull_request.draft == false
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-android.yml@master
     secrets: inherit
     with:
-      channel: nightly
+      container-image: ${{ needs.toolchain-pins.outputs.container-image }}
+      vault-url: ${{ vars.VAULT_URL }}
       vault-role: trusttunnel-app
+      build-command: make gha-prepare-android && make gha-build-android-apk
       version: ${{ needs.prepare.outputs.version }}
       build-number: ${{ github.run_number }}
-      version-title: ${{ needs.prepare.outputs.version-title }}
-      build-mode: apk
       artifact-name: trusttunnel-android-pr
       artifact-path: build/app/outputs/flutter-apk/app-release.apk
 
   build-ios:
-    needs: [prepare]
+    needs: [prepare, toolchain-pins]
     if: >-
       github.event.pull_request.draft == false
-    uses: ./.github/workflows/flutter-build-ios.yml
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-ios.yml@master
     secrets: inherit
     with:
-      channel: nightly
+      flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
+      ruby-version: ${{ needs.toolchain-pins.outputs.ruby-version }}
+      bundler-version: ${{ needs.toolchain-pins.outputs.bundler-version }}
+      prepare-command: make gha-prepare-ios
+      config-command: make gha-config-ios
+      build-command: make gha-build-ios
+      build-mode: ipa
+      signing-type: adhoc
+      fastlane-env-path: ios/fastlane/.env
       version: ${{ needs.prepare.outputs.version }}
       build-number: ${{ github.run_number }}
-      version-title: ${{ needs.prepare.outputs.version-title }}
-      build-mode: adhoc
       artifact-name: trusttunnel-ios-pr
       artifact-path: ios/build/TrustTunnel.ipa
 
   build-macos:
-    needs: [prepare]
+    needs: [prepare, toolchain-pins]
     if: >-
       github.event.pull_request.draft == false
-    uses: ./.github/workflows/flutter-build-macos.yml
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-macos.yml@master
     secrets: inherit
     with:
-      channel: nightly
+      flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
+      ruby-version: ${{ needs.toolchain-pins.outputs.ruby-version }}
+      bundler-version: ${{ needs.toolchain-pins.outputs.bundler-version }}
+      prepare-command: make gha-prepare-macos
+      config-command: make gha-config-macos
+      build-command: make gha-build-macos
+      fastlane-env-path: macos/fastlane/.env
+      # Development builds upload the .app directory; zip it so the artifact
+      # stays a single downloadable file, as before.
+      archive-app-bundle: true
       version: ${{ needs.prepare.outputs.version }}
       build-number: ${{ github.run_number }}
-      version-title: ${{ needs.prepare.outputs.version-title }}
-      macos-signing-type: development
       artifact-name: trusttunnel-macos-pr
       artifact-path: macos/build/TrustTunnel.app
 
   build-windows:
-    needs: [prepare]
+    needs: [prepare, toolchain-pins]
     if: >-
       github.event.pull_request.draft == false
-    uses: ./.github/workflows/flutter-build-windows.yml
+    uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-windows-installer.yml@master
     secrets: inherit
     with:
-      channel: nightly
+      flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
+      # Keep in sync with the same inputs in deploy-apps.yml (build-windows).
+      build-command: make gha-prepare-windows && make gha-build-windows
+      collect-metadata-command: powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/build_scripts/Build-MetadataFile.ps1 -Architecture x64
+      prepare-arm64-command: powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/build_scripts/Prepare-MixedArm64Bundle.ps1
+      x64-bundle-path: build/windows/x64/runner/Release
+      arm64-bundle-path: build/windows/arm64-mixed/runner/Release
+      arm64-files: |
+        trusttunnel_service.exe
+        trusttunnel_service_installer.exe
+        wintun.dll
+      build-metadata-path: build/windows/metadata/build.json
+      # Wintun keeps its upstream signature, so it is not signed here.
+      sign-bundle-files: |
+        TrustTunnel.exe
+        cleanup_user_data_helper.exe
+        app_links_plugin.dll
+        flutter_windows.dll
+        screen_retriever_windows_plugin.dll
+        sqlite3.dll
+        tray_manager_plugin.dll
+        url_launcher_windows_plugin.dll
+        vpn_plugin_plugin.dll
+        window_manager_plugin.dll
+        trusttunnel.dll
+        trusttunnel_service.exe
+        trusttunnel_service_installer.exe
+      installer-script: windows/inno/TrustTunnel.iss
+      installer-path: build/windows/installer/TrustTunnelSetup.exe
+      artifact-name: trusttunnel-windows-pr
       version: ${{ needs.prepare.outputs.version }}
       build-number: ${{ github.run_number }}
-      version-title: ${{ needs.prepare.outputs.version-title }}
-      artifact-name: trusttunnel-windows-pr
