@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
+import 'package:trusttunnel/common/localization/extensions/subscription_refresh_interval_extension.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/data/model/subscription_refresh_interval.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/subscription_refresh_scope.dart';
@@ -49,13 +50,4 @@ class SubscriptionRefreshSettingsScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-extension SubscriptionRefreshIntervalLocalizationExtension on SubscriptionRefreshInterval {
-  String label(BuildContext context) => switch (this) {
-    SubscriptionRefreshInterval.hourly => context.ln.subscriptionIntervalHourly,
-    SubscriptionRefreshInterval.everySixHours => context.ln.subscriptionIntervalSixHours,
-    SubscriptionRefreshInterval.daily => context.ln.subscriptionIntervalDaily,
-    SubscriptionRefreshInterval.never => context.ln.subscriptionIntervalNever,
-  };
 }

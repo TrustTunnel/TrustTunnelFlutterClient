@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
+import 'package:trusttunnel/common/localization/extensions/subscription_refresh_interval_extension.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/common/router/app_routes.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/subscription_refresh_scope.dart';
