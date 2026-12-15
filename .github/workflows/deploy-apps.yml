@@ -162,13 +162,18 @@ jobs:
       private: 'false'
       artifact-name: changelog
 
-  # The build jobs need GPR_KEY for the native artifact downloads. The shared
-  # flutter-actions workflows cannot receive the token yet: `secrets` is not
-  # allowed in a reusable workflow's `with`, `secrets: inherit` only exposes it
-  # inside the called workflow, and GitHub drops a job output that may contain
-  # a secret. The build jobs stay skipped on a draft pull request until
-  # flutter-actions declares a package-token secret.
-  # Android Build Steps
+  changelog-release:
+    needs: [meta]
+    uses: AdGuardSoftwareLimited/actions/.github/workflows/collect-changelog.yml@master
+    with:
+      team: flutter
+      from-ref: ${{ needs.meta.outputs.previous-tag }}
+      repo: trusttunnel-flutter-client
+      github-repo: TrustTunnel/TrustTunnelFlutterClient
+      format: md
+      private: 'false'
+      artifact-name: release-changelog
+
   build-android-google-play:
     needs: [meta, build-number, toolchain-pins]
     if: inputs.deploy-android
@@ -199,7 +204,6 @@ jobs:
       artifact-name: trusttunnel-android-testing
       artifact-path: build/app/outputs/flutter-apk/app-release.apk
 
-  # iOS Build Steps
   build-ios-appstore:
     needs: [meta, build-number, toolchain-pins]
     if: inputs.deploy-ios
@@ -260,7 +264,6 @@ jobs:
       artifact-name: trusttunnel-ios-simulator
       artifact-path: ios/build/TrustTunnel.app.zip
 
-  # macOS Build Steps
   build-macos-appstore:
     needs: [meta, build-number, toolchain-pins]
     if: inputs.deploy-macos
@@ -295,16 +298,12 @@ jobs:
       config-command: make gha-config-macos
       build-command: make gha-build-macos
       fastlane-env-path: macos/fastlane/.env
-      # Development builds upload the .app directory; zip it so the artifact
-      # stays a single downloadable file, as before.
       archive-app-bundle: true
       version: ${{ needs.meta.outputs.version }}
       build-number: ${{ needs.build-number.outputs.build-number }}
       artifact-name: trusttunnel-macos-testing
       artifact-path: macos/build/TrustTunnel.app
 
-  # Windows Build Steps
-  # One signed TrustTunnelSetup.exe for Windows 10-11 x64 and Windows 11 ARM64.
   build-windows:
     needs: [meta, build-number, toolchain-pins]
     if: inputs.deploy-windows
@@ -312,7 +311,6 @@ jobs:
     secrets: inherit
     with:
       flutter-version: ${{ needs.toolchain-pins.outputs.flutter-version }}
-      # Keep in sync with the same inputs in testing.yml (build-windows).
       build-command: make gha-prepare-windows && make gha-build-windows
       collect-metadata-command: powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/build_scripts/Build-MetadataFile.ps1 -Architecture x64
       prepare-arm64-command: powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/build_scripts/Prepare-MixedArm64Bundle.ps1
@@ -323,7 +321,6 @@ jobs:
         trusttunnel_service_installer.exe
         wintun.dll
       build-metadata-path: build/windows/metadata/build.json
-      # Wintun keeps its upstream signature, so it is not signed here.
       sign-bundle-files: |
         TrustTunnel.exe
         cleanup_user_data_helper.exe
@@ -344,6 +341,121 @@ jobs:
       version: ${{ needs.meta.outputs.version }}
       build-number: ${{ needs.build-number.outputs.build-number }}
 
+  mirror-tag:
+    needs: [meta]
+    uses: ./.github/workflows/mirror.yml
+    with:
+      refspecs: '+refs/tags/${{ inputs.tag }}:refs/tags/${{ inputs.tag }}'
+    permissions:
+      actions: write
+      contents: read
+      id-token: write
+
+  gh-release-android:
+    needs: [meta, build-android-apk]
+    if: inputs.deploy-android && needs.meta.outputs.release-channel != 'nightly'
+    runs-on: [team-flutter]
+    environment: ${{ needs.meta.outputs.release-channel }}-github-android
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: trusttunnel-android-testing
+          path: artifacts
+
+      - name: Stage release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          # The APK artifact carries the internal *-testing name; release assets
+          # use the public name only.
+          cp artifacts/app-release.apk release-assets/TrustTunnel.apk
+          ls -l release-assets
+
+      - name: Upload staged assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: gh-asset-android
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 1
+
+  gh-release-windows:
+    needs: [meta, build-windows]
+    if: inputs.deploy-windows && needs.meta.outputs.release-channel != 'nightly'
+    runs-on: [team-flutter]
+    environment: ${{ needs.meta.outputs.release-channel }}-github-windows
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: trusttunnel-windows-installer
+          path: artifacts
+
+      - name: Stage release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp artifacts/TrustTunnelSetup.exe release-assets/TrustTunnel-windows.exe
+          ls -l release-assets
+
+      - name: Upload staged assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: gh-asset-windows
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 1
+
+  collect-gh-assets:
+    needs: [gh-release-android, gh-release-windows]
+    if: >-
+      always() &&
+      !cancelled() &&
+      contains(needs.*.result, 'success')
+    runs-on: [team-flutter]
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download approved release assets
+        uses: actions/download-artifact@v8
+        with:
+          pattern: gh-asset-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Upload combined release artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-release:
+    needs: [meta, changelog-release, collect-gh-assets, mirror-tag]
+    uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
+    with:
+      team: flutter
+      target_repo: TrustTunnel/TrustTunnelFlutterClient
+      tag_name: ${{ inputs.tag }}
+      body: ${{ needs.changelog-release.outputs.changelog-text }}
+      artifact_name: release-assets
+      draft: true
+      prerelease: ${{ needs.meta.outputs.release-channel != 'release' }}
+    permissions:
+      contents: write
+      id-token: write
+
   notify-slack:
     needs: [meta, params, build-android-google-play, build-android-apk, build-ios-appstore, build-ios-adhoc, build-ios-simulator, build-macos-appstore, build-macos-adhoc, build-windows]
     if: >-
@@ -357,7 +469,6 @@ jobs:
       version-title: ${{ needs.meta.outputs.version-title }}
       metadata: ${{ needs.params.outputs.slack-metadata }}
 
-  # Android Deployment Steps
   deploy-google-play:
     needs: [meta, params, build-number, build-android-google-play, changelog-public]
     if: inputs.deploy-android
@@ -385,7 +496,6 @@ jobs:
       note: 'Channel: ${{ needs.meta.outputs.release-channel }} | Version: ${{ needs.meta.outputs.version-title }} | Tag: ${{ inputs.tag }}'
       environment: ${{ needs.meta.outputs.release-channel }}-appetize-android
 
-  # iOS Deployment Steps
   deploy-testflight-ios:
     needs: [meta, build-ios-appstore, changelog-public]
     if: inputs.deploy-ios
@@ -411,7 +521,6 @@ jobs:
       note: 'Channel: ${{ needs.meta.outputs.release-channel }} | Version: ${{ needs.meta.outputs.version-title }} | Tag: ${{ inputs.tag }}'
       environment: ${{ needs.meta.outputs.release-channel }}-appetize-ios
 
-  # macOS Deployment Steps
   deploy-testflight-macos:
     needs: [meta, build-macos-appstore, changelog-public]
     if: inputs.deploy-macos
