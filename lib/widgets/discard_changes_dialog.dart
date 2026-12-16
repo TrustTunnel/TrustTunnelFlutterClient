@@ -1,15 +1,62 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/common/extensions/theme_extensions.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
+import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
 import 'package:trusttunnel/widgets/custom_alert_dialog.dart';
 
+/// Asks whether to close the form that contains [context].
+///
+/// The dialog covers the whole window. It closes when the form route closes.
+/// Confirmation closes the form if its route is still current.
+void showDiscardChangesDialog(BuildContext context) {
+  final formRoute = ModalRoute.of(context);
+  if (formRoute == null || !formRoute.isCurrent) {
+    return;
+  }
+
+  final dialogNavigator = Navigator.of(context, rootNavigator: true);
+  final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
+  final dialogRoute = DialogRoute<void>(
+    context: context,
+    themes: InheritedTheme.capture(
+      from: context,
+      to: dialogNavigator.context,
+    ),
+    barrierColor: DialogTheme.of(context).barrierColor ?? Theme.of(context).dialogTheme.barrierColor ?? Colors.black54,
+    traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
+    builder: (dialogContext) => ScaffoldMessengerProvider(
+      value: parentScaffoldMessenger ?? ScaffoldMessenger.of(dialogContext),
+      child: DiscardChangesDialog(
+        onDiscardPressed: () {
+          if (formRoute.isCurrent) {
+            formRoute.navigator?.pop();
+          }
+        },
+      ),
+    ),
+  );
+
+  unawaited(dialogNavigator.push(dialogRoute));
+  unawaited(
+    formRoute.popped.then((_) {
+      if (dialogNavigator.mounted && dialogRoute.isActive) {
+        dialogNavigator.removeRoute(dialogRoute);
+      }
+    }),
+  );
+}
+
+/// A confirmation dialog for leaving a form with unsaved changes.
 class DiscardChangesDialog extends StatelessWidget {
+  /// Called after the dialog closes when the user confirms.
   final VoidCallback onDiscardPressed;
 
   const DiscardChangesDialog({
-    super.key,
     required this.onDiscardPressed,
+    super.key,
   });
 
   @override

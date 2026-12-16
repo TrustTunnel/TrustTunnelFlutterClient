@@ -135,7 +135,11 @@ class _InheritedRoutingDetailsScope extends InheritedModel<RoutingDetailsScopeAs
   final void Function(VoidCallback onSaved) submit;
 
   @override
-  final void Function(RoutingMode mode, VoidCallback onChanged) changeDefaultRoutingMode;
+  final void Function({
+    required RoutingMode mode,
+    required VoidCallback onChanged,
+  })
+  changeDefaultRoutingMode;
 
   @override
   RoutingProfileData? get data => _state.data;
@@ -148,6 +152,9 @@ class _InheritedRoutingDetailsScope extends InheritedModel<RoutingDetailsScopeAs
 
   @override
   bool get loading => _state.loading;
+
+  @override
+  bool get updatingPartOfProfile => _state.updatingPartOfProfile;
 
   @override
   bool get hasChanges => data != null && (id == null || data != _state.initialData);
@@ -172,7 +179,8 @@ class _InheritedRoutingDetailsScope extends InheritedModel<RoutingDetailsScopeAs
 
     for (final aspect in dependencies) {
       hasAnyChanges |= switch (aspect) {
-        RoutingDetailsScopeAspect.loading => loading != oldWidget.loading,
+        RoutingDetailsScopeAspect.loading =>
+          loading != oldWidget.loading || updatingPartOfProfile != oldWidget.updatingPartOfProfile,
         RoutingDetailsScopeAspect.exception => error != oldWidget.error,
         RoutingDetailsScopeAspect.data =>
           hasInvalidRules != oldWidget.hasInvalidRules || data != oldWidget.data || hasChanges != oldWidget.hasChanges,
