@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:trusttunnel/common/controller/widget/state_consumer.dart';
+import 'package:trusttunnel/common/error/model/presentation_exception.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/data/model/server_data.dart';
+import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.dart';
 import 'package:trusttunnel/feature/server/subscription/controller/server_subscription_link_controller.dart';
 import 'package:trusttunnel/feature/server/subscription/controller/server_subscription_link_state.dart';
-import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_error.dart';
 import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_result.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/server_subscription_link_scope_controller.dart';
 
@@ -50,7 +51,7 @@ class _ServerSubscriptionLinkScopeState extends State<ServerSubscriptionLinkScop
   bool get loading => _controller.state.loading;
 
   @override
-  ServerSubscriptionLinkError? get error => _controller.state.error;
+  PresentationException? get error => _controller.state.error;
 
   @override
   void initState() {
@@ -58,6 +59,7 @@ class _ServerSubscriptionLinkScopeState extends State<ServerSubscriptionLinkScop
     final repositoryFactory = context.repositoryFactory;
     _controller = ServerSubscriptionLinkController(
       deepLinkRepository: repositoryFactory.deepLinkRepository,
+      onServersChanged: ServersScope.controllerOf(context, listen: false).fetchServers,
       serverRepository: repositoryFactory.serverRepository,
       subscriptionRepository: repositoryFactory.subscriptionRepository,
       numberedServerName: (name, number) => context.ln.serverNumberedName(name, number),
@@ -119,7 +121,7 @@ class _InheritedServerSubscriptionLinkScope extends InheritedWidget {
   final ServerSubscriptionLinkScopeController controller;
   final bool enteringCredentials;
   final bool loading;
-  final ServerSubscriptionLinkError? error;
+  final PresentationException? error;
 
   const _InheritedServerSubscriptionLinkScope({
     required this.controller,

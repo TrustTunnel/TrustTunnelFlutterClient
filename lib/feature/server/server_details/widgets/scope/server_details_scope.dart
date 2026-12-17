@@ -55,6 +55,7 @@ class _ServerDetailsScopeState extends State<ServerDetailsScope> {
 
     _serverDetailsController = ServerDetailsController(
       routingRepository: repositoryFactory.routingRepository,
+      onServersChanged: ServersScope.controllerOf(context, listen: false).fetchServers,
       repository: repositoryFactory.serverRepository,
       detailsService: ServerDetailsServiceImpl(),
       serverId: widget.serverId,

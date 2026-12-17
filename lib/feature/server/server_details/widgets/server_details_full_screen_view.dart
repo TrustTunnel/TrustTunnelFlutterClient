@@ -130,13 +130,16 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
     final serverDetailsController = ServerDetailsScope.controllerOf(context, listen: false);
 
     VpnScope.vpnControllerOf(context, listen: false).disconnect();
-    serversScopeController.fetchServers();
 
     if (serversScopeController.selectedServer?.id == serverDetailsController.id) {
       final replacement = serversScopeController.servers.firstWhereOrNull(
         (server) => server.id != serverDetailsController.id,
       );
       serversScopeController.selectServer(replacement?.id);
+    }
+
+    if (ModalRoute.isCurrentOf(context) != true) {
+      return;
     }
 
     if (Navigator.of(context).canPop()) {
@@ -146,11 +149,9 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
   }
 
   void _onSubmitted(String name) {
-    if (!mounted) {
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) {
       return;
     }
-
-    ServersScope.controllerOf(context, listen: false).fetchServers();
 
     final String snackbarText;
     if (_editing) {

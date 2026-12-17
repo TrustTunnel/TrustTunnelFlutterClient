@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/common/error/model/presentation_exception.dart';
 import 'package:trusttunnel/data/model/server.dart';
+import 'package:trusttunnel/data/model/subscription_exception.dart';
 
 abstract class ServersScopeController implements Listenable {
   abstract final List<Server> servers;
@@ -16,7 +19,18 @@ abstract class ServersScopeController implements Listenable {
   })
   duplicateServer;
 
-  abstract final void Function() fetchServers;
+  abstract final void Function({
+    VoidCallback? onLoaded,
+    VoidCallback? onError,
+  })
+  fetchServers;
+
+  /// Reloads saved subscription changes, sharing the next read with other waiting callers.
+  abstract final void Function({
+    required VoidCallback onLoaded,
+    required VoidCallback onError,
+  })
+  reloadServersAfterSubscriptionUpdate;
 
   /// Saves selection only; callers cancel obsolete VPN preparation before changing it.
   /// [onSelected] runs after both the selection and launch target have been saved.
@@ -26,4 +40,18 @@ abstract class ServersScopeController implements Listenable {
     VoidCallback? onSelected,
     VoidCallback? onError,
   });
+}
+
+/// Waits for the server list before a connection uses the saved endpoint.
+extension SubscriptionServerList on ServersScopeController {
+  /// Throws [SubscriptionPublicationException] if the updated list could not be loaded.
+  Future<void> waitForServerReloadAfterSubscriptionUpdate() {
+    final loaded = Completer<void>();
+    reloadServersAfterSubscriptionUpdate(
+      onLoaded: loaded.complete,
+      onError: () => loaded.completeError(const SubscriptionPublicationException()),
+    );
+
+    return loaded.future;
+  }
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:trusttunnel/common/controller/concurrency/sequential_controller_handler.dart';
 import 'package:trusttunnel/common/controller/controller/state_controller.dart';
+import 'package:trusttunnel/data/model/subscription_refresh_result.dart';
 import 'package:trusttunnel/data/model/subscription_url.dart';
 import 'package:trusttunnel/feature/server/subscription/controller/subscription_details_state.dart';
-import 'package:trusttunnel/feature/server/subscription/model/subscription_refresh_result.dart';
 
 /// Manages refresh feedback and copying the URL in the server details form.
 final class SubscriptionDetailsController extends BaseStateController<SubscriptionDetailsState>

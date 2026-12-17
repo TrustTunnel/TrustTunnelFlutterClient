@@ -50,7 +50,7 @@ class _ServersCardState extends State<ServersCard> {
     final serverData = widget.server.serverData;
     final hasSubscription = serverData.subscriptionUrl != null;
     final automaticRefreshEnabled =
-        hasSubscription && SubscriptionRefreshScope.controllerOf(context).interval.duration != null;
+        hasSubscription && SubscriptionRefreshScope.controllerOf(context).interval?.duration != null;
 
     return CustomListTileSeparated(
       title: serverData.name,

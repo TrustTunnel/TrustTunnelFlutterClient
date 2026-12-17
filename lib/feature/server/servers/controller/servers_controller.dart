@@ -24,8 +24,10 @@ final class ServersController extends BaseStateController<ServersState> with Seq
     super.initialState = const ServersState.initial(),
   });
 
+  final List<ValueChanged<bool>> _serverReloadCallbacks = [];
+
   /// Reloads the persisted server list.
-  void fetchServers() => handle(
+  void fetchServers({VoidCallback? onLoaded, VoidCallback? onError}) => handle(
     () async {
       setState(
         ServersState.loading(
@@ -38,7 +40,32 @@ final class ServersController extends BaseStateController<ServersState> with Seq
       setState(state.copyWith(servers: servers));
     },
     errorHandler: _onError,
-    completionHandler: _onCompleted,
+    completionHandler: () {
+      _onCompleted();
+      final callback = state.error == null ? onLoaded : onError;
+      callback?.call();
+    },
+  );
+
+  /// Reloads changes saved by subscriptions and reports the result of that read.
+  ///
+  /// Requests queued during a read share the next read, so each caller sees
+  /// a snapshot taken after its own write.
+  void reloadServersAfterSubscriptionUpdate({
+    required VoidCallback onLoaded,
+    required VoidCallback onError,
+  }) => handle(
+    () => _serverReloadCallbacks.add((loaded) => loaded ? onLoaded() : onError()),
+    completionHandler: () {
+      // Only the first request schedules a read. Later requests already in the queue
+      // register their callbacks before that read begins.
+      if (_serverReloadCallbacks.length == 1) {
+        fetchServers(
+          onLoaded: () => _notifyServerReloadListeners(true),
+          onError: () => _notifyServerReloadListeners(false),
+        );
+      }
+    },
   );
 
   /// Saves selection and the launch target without changing the VPN connection.
@@ -108,8 +135,11 @@ final class ServersController extends BaseStateController<ServersState> with Seq
         numberedName: numberedName,
       );
 
+      final subscription = await _repository.getSubscription(serverId);
+      final serverDataWithLatestEndpoint = subscription?.serverDataWithLatestEndpoint ?? originalServer.serverData;
+
       final duplicate = await _repository.addNewServer(
-        request: originalServer.serverData.copyWith(
+        request: serverDataWithLatestEndpoint.copyWith(
           name: duplicateName,
           selected: false,
         ),
@@ -124,6 +154,14 @@ final class ServersController extends BaseStateController<ServersState> with Seq
     },
     completionHandler: _onCompleted,
   );
+
+  void _notifyServerReloadListeners(bool loaded) {
+    final callbacks = _serverReloadCallbacks.toList();
+    _serverReloadCallbacks.clear();
+    for (final callback in callbacks) {
+      callback(loaded);
+    }
+  }
 
   PresentationException _parseException(
     Object? exception,

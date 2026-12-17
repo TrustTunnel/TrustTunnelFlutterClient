@@ -1,14 +1,18 @@
 import 'dart:async';
 
+import 'package:adguard_logger/adguard_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/common/controller/concurrency/sequential_controller_handler.dart';
 import 'package:trusttunnel/common/controller/controller/state_controller.dart';
 import 'package:trusttunnel/common/models/value_data.dart';
+import 'package:trusttunnel/data/model/server_data.dart';
 import 'package:trusttunnel/data/model/vpn_state.dart';
 import 'package:trusttunnel/data/repository/vpn_repository.dart';
 import 'package:trusttunnel/feature/vpn/controller/vpn_controller_state.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_configuration.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_configuration_sources.dart';
+import 'package:trusttunnel/feature/vpn/models/vpn_endpoint_attempt.dart';
+import 'package:trusttunnel/feature/vpn/models/vpn_endpoint_lookup.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_exit_mode.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_native_operation.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_operations_processing_info.dart';
@@ -19,21 +23,21 @@ import 'package:trusttunnel/feature/vpn/models/vpn_user_command.dart';
 final class VpnController extends BaseStateController<VpnControllerState> with SequentialControllerHandler {
   final VpnRepository _repository;
   final VpnConfigurationSources _sources;
+  final VoidCallback _notifyOperationError;
+  final ValueChanged<bool> _onExitStopped;
   final void Function(
     String, {
     VoidCallback? onSelected,
     VoidCallback? onError,
   })
   _saveSelection;
-  final VoidCallback _notifyOperationError;
-  final ValueChanged<bool> _onExitStopped;
 
   VpnController({
     required this._repository,
     required this._sources,
-    required this._saveSelection,
     required this._notifyOperationError,
     required this._onExitStopped,
+    required this._saveSelection,
     required VpnState initialState,
     String? savedVpnProfileServerId,
   }) : super(
@@ -43,13 +47,15 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
          ),
        );
 
+  Timer? _endpointLookupTimeout;
+  Completer<void>? _nextVpnChange;
+
   VpnOperationsProcessingInfo get _vpnOperationsProcessingInfo => state.vpnOperationsProcessingInfo;
+  bool get _isRunning => state.isRunning;
 
   bool get shouldShowExitDialog => state.shouldShowExitDialog;
 
   bool get isDisconnectedForExit => state.isDisconnectedForExit;
-
-  bool get _isRunning => state.isRunning;
 
   String? get _configurationTargetId => _isRunning
       ? state.activeServerId
@@ -57,7 +63,119 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
 
   @override
   bool shouldNotifyListeners(VpnControllerState previousState, VpnControllerState nextState) =>
-      !previousState.hasSamePublicState(nextState);
+      !previousState.hasSamePublicState(nextState) ||
+      previousState.connectionAwaitingEndpoint?.requestId != nextState.connectionAwaitingEndpoint?.requestId ||
+      previousState.isReadingNativeVpnState != nextState.isReadingNativeVpnState ||
+      previousState.vpnOperationsProcessingInfo.endpointConnectionProgress !=
+          nextState.vpnOperationsProcessingInfo.endpointConnectionProgress;
+
+  /// Whether changing the saved endpoint could affect a live or starting session.
+  bool mayBeUsingServerEndpoint(String serverId) => state.mayBeUsingServerEndpoint(serverId);
+
+  /// Continues the matching connection with [endpoint] or the saved configuration if null.
+  ///
+  /// Ignores responses after a timeout or a newer command.
+  void onConnectionEndpointLoaded(int requestId, ServerData? endpoint) => handle(
+    () {
+      final current = state.connectionAwaitingEndpoint;
+      if (current == null || !_isCurrentUserCommand(requestId)) {
+        return;
+      }
+      _endpointLookupTimeout?.cancel();
+      _updateVpnOperationsProcessingInfo(
+        _vpnOperationsProcessingInfo.copyWith(
+          pendingUserCommand: ValueData(current.onConnectionEndpointLoaded(endpoint)),
+        ),
+      );
+      _handlePendingWork();
+    },
+    errorHandler: _onHandlerError,
+  );
+
+  /// Admits an override only for a live session. Recheck storage after [onRetry].
+  void replaceActiveServerEndpoint({
+    required String serverId,
+    required ServerData endpoint,
+    required ValueChanged<VpnEndpointAttempt> onAccepted,
+    required VoidCallback onRetry,
+    required VoidCallback onSkipped,
+    required VoidCallback onFailed,
+  }) => handle(
+    () {
+      final info = _vpnOperationsProcessingInfo;
+      final current = info.endpointConnectionProgress?.attempt;
+      if (current != null && current.serverId == serverId && current.endpoint == endpoint) {
+        onAccepted(current);
+
+        return;
+      }
+      if (_sources.hasErrors) {
+        onFailed();
+
+        return;
+      }
+      if (state.isExitProcessing) {
+        onSkipped();
+
+        return;
+      }
+      if (_sources.loading || state.mustWaitBeforeReplacingEndpoint(serverId)) {
+        final ready = _nextVpnChange ??= Completer<void>();
+        unawaited(ready.future.then((_) => onRetry()));
+
+        return;
+      }
+      if (!_isRunning || state.activeServerId != serverId || !_sources.requiresEndpointLookup(serverId)) {
+        onSkipped();
+
+        return;
+      }
+      final target = _sources.configurationFor(serverId, pendingEndpoint: endpoint);
+      if (target == null) {
+        onFailed();
+
+        return;
+      }
+      final connected = state.vpnState == VpnState.connected;
+      final attempt = VpnEndpointAttempt(
+        serverId: serverId,
+        endpoint: endpoint,
+        previousEndpoint: connected ? _sources.connectedServerEndpoint(serverId, info.configuration) : null,
+      );
+      final alreadyConnected = info.nativeOperation == null && connected && info.configuration == target;
+      _updateEndpointConnectionStage(
+        attempt,
+        alreadyConnected ? VpnEndpointStage.connected : VpnEndpointStage.preparing,
+      );
+      onAccepted(attempt);
+      _handlePendingWork();
+    },
+    errorHandler: (_, _) => onFailed(),
+  );
+
+  /// Resumes synchronization only if the original connection still owns the override.
+  void releaseEndpointOverride(VpnEndpointAttempt attempt) => handle(
+    () {
+      if (identical(_vpnOperationsProcessingInfo.endpointConnectionProgress?.attempt, attempt)) {
+        _cancelEndpointLookupAndClearOverride();
+        _handlePendingWork();
+      }
+    },
+    errorHandler: _onHandlerError,
+  );
+
+  /// A newer user command cancels the right to restore the previous session.
+  void restorePreviousEndpoint(VpnEndpointAttempt attempt) => handle(
+    () {
+      final previousEndpoint = attempt.previousEndpoint;
+      if (previousEndpoint != null &&
+          identical(_vpnOperationsProcessingInfo.endpointConnectionProgress?.attempt, attempt)) {
+        _prepareConnectionWithEndpointOverride(attempt, previousEndpoint);
+        _handlePendingWork();
+      }
+    },
+    errorHandler: _onHandlerError,
+  );
 
   /// Explicit connections also retry an unchanged configuration.
   void connectToServer(
@@ -116,11 +234,9 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
   }) => handle(
     () {
       if (mode == VpnExitMode.installation) {
-        _updateVpnOperationsProcessingInfo(_vpnOperationsProcessingInfo.copyWith(exitMode: mode));
-        _beginExit();
+        _beginExit(mode: mode);
 
-        // We specifically ignore intermediate connection states
-        // for restoration, we are only interested in the fully connected state.
+        // Only a fully connected session can be restored after installation.
         final String? serverId = state.vpnState == VpnState.connected ? state.appStartedServerId : null;
         onPrepared?.call(serverId);
 
@@ -134,13 +250,7 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
         return;
       }
 
-      _beginExit();
-
-      _updateVpnOperationsProcessingInfo(
-        _vpnOperationsProcessingInfo.copyWith(
-          exitStage: VpnExitStage.stopRequested,
-        ),
-      );
+      _beginExit(mode: mode);
       _handlePendingWork();
     },
     errorHandler: onError ?? _onHandlerError,
@@ -148,25 +258,10 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
 
   void cancelExit({VpnExitMode mode = VpnExitMode.application}) => handle(
     () {
-      final bool installerOwnsExit = _vpnOperationsProcessingInfo.exitMode == VpnExitMode.installation;
-      if (installerOwnsExit && mode != VpnExitMode.installation) {
-        return;
-      }
-
-      _updateState(
-        state.copyWith(
-          isExitProcessing: false,
-          vpnOperationsProcessingInfo: _vpnOperationsProcessingInfo.copyWith(
-            exitMode: VpnExitMode.application,
-            exitStage: mode == VpnExitMode.installation ? _vpnOperationsProcessingInfo.exitStage : VpnExitStage.idle,
-          ),
-        ),
-      );
-
+      _updateState(state.onExitCancelled(mode));
       if (mode == VpnExitMode.installation) {
         _handlePendingWork();
       }
-      // Previously cancelled connections stay cancelled.
     },
     errorHandler: mode == VpnExitMode.application ? _onHandlerError : null,
   );
@@ -176,6 +271,14 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
 
   void onSourcesChanged() => handle(
     () {
+      _notifyEndpointRequestsWaitingForVpnChange();
+      final update = _vpnOperationsProcessingInfo.endpointConnectionProgress?.attempt;
+      if (update != null &&
+          !_sources.loading &&
+          !_sources.hasErrors &&
+          !_sources.requiresEndpointLookup(update.serverId)) {
+        _cancelPendingUserCommand();
+      }
       _updateVpnOperationsProcessingInfo(_vpnOperationsProcessingInfo.copyWith(needsSynchronization: true));
       _handlePendingWork();
     },
@@ -189,6 +292,7 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
       if (nativeState == VpnState.connected && serverId != null && !_vpnOperationsProcessingInfo.stopSubmitted) {
         unawaited(_repository.saveVpnProfileServerId(serverId));
       }
+      _publishEndpointResultIfReady();
       _handlePendingWork();
     },
     errorHandler: _onHandlerError,
@@ -223,18 +327,29 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
     errorHandler: _onHandlerError,
   );
 
+  @override
+  void dispose() {
+    _endpointLookupTimeout?.cancel();
+    _notifyEndpointRequestsWaitingForVpnChange();
+    super.dispose();
+  }
+
   void _handlePendingWork() {
     // An async handler can outlive the controller and must not start native work.
     if (isDisposed || _vpnOperationsProcessingInfo.nativeOperation != null) {
       return;
     }
 
+    final endpointProgress = _vpnOperationsProcessingInfo.endpointConnectionProgress;
     // Exit and explicit stop take priority over connection and settings changes.
     if (state.isExitProcessing) {
       _handleExit();
     } else if (_vpnOperationsProcessingInfo.stopRequired) {
       _submitStop();
     } else if (_vpnOperationsProcessingInfo.pendingUserCommand != null) {
+      _handleConnectionUserCommand();
+    } else if (endpointProgress != null && endpointProgress.stage == VpnEndpointStage.preparing) {
+      _prepareConnectionWithEndpointOverride(endpointProgress.attempt, endpointProgress.attempt.endpoint);
       _handleConnectionUserCommand();
     } else {
       _handleConfigurationSynchronization();
@@ -247,6 +362,7 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
     bool fallIntoRecovery = false,
     bool isFromAutomaticLaunch = false,
   }) {
+    _cancelEndpointLookupAndClearOverride();
     final requestId = _vpnOperationsProcessingInfo.requestId + 1;
 
     _updateVpnOperationsProcessingInfo(
@@ -260,6 +376,7 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
             stage: saveSelection ? VpnConnectionStage.savingSelection : VpnConnectionStage.preparing,
             fallIntoRecovery: fallIntoRecovery,
             isFromAutomaticLaunch: isFromAutomaticLaunch,
+            endpointLookup: VpnEndpointLookup.required,
           ),
         ),
         needsSynchronization: true,
@@ -277,15 +394,18 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
   /// Cancellation does not clear a tracked Windows auto-start: the ID stays until a
   /// native stop is submitted, another connection command is accepted, or the service
   /// reports a non-`disconnected` state.
-  void _cancelPendingUserCommand() => _updateVpnOperationsProcessingInfo(
-    _vpnOperationsProcessingInfo.copyWith(
-      requestId: _vpnOperationsProcessingInfo.requestId + 1,
-      pendingUserCommand: const ValueData(null),
-    ),
-  );
+  void _cancelPendingUserCommand() {
+    _cancelEndpointLookupAndClearOverride();
+    _updateVpnOperationsProcessingInfo(
+      _vpnOperationsProcessingInfo.copyWith(
+        requestId: _vpnOperationsProcessingInfo.requestId + 1,
+        pendingUserCommand: const ValueData(null),
+      ),
+    );
+  }
 
   /// Runs after the selection handler yields, before the queue can replace its command.
-  /// Selection registration can notify sources; those notifications must enqueue behind this handler.
+  /// Selection registration can notify sources, which must enqueue behind this handler.
   void _savePendingServerSelection() {
     final command = _vpnOperationsProcessingInfo.pendingUserCommand;
     if (state.isExitProcessing || command == null || !command.isSavingSelection) {
@@ -362,13 +482,25 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
       return;
     }
     // Read again after stop: settings may have changed while it was in progress.
-    final configuration = _sources.configurationFor(request.serverId);
+    final configuration = _sources.configurationFor(request.serverId, pendingEndpoint: request.endpointOverride);
     if (_sources.hasErrors || configuration == null) {
+      _cancelEndpointLookupAndClearOverride();
       _updateVpnOperationsProcessingInfo(
         _vpnOperationsProcessingInfo.copyWith(pendingUserCommand: const ValueData(null)),
       );
       _handleConfigurationSynchronization();
 
+      return;
+    }
+    if (request.endpointLookup != VpnEndpointLookup.completed && _sources.requiresEndpointLookup(request.serverId)) {
+      if (request.endpointLookup == VpnEndpointLookup.required) {
+        _startEndpointLookupForConnection(request);
+      }
+
+      return;
+    }
+
+    if (request.endpointOverride != null && _vpnOperationsProcessingInfo.stopSubmitted) {
       return;
     }
     final needsStopBeforeStart = request.stage == VpnConnectionStage.preparing && _isRunning;
@@ -380,12 +512,61 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
     _submitStart(configuration, request);
   }
 
+  void _startEndpointLookupForConnection(VpnUserCommand request) {
+    _updateVpnOperationsProcessingInfo(
+      _vpnOperationsProcessingInfo.copyWith(
+        pendingUserCommand: ValueData(
+          request.copyWith(endpointLookup: VpnEndpointLookup.waiting),
+        ),
+      ),
+    );
+    _endpointLookupTimeout?.cancel();
+    _endpointLookupTimeout = Timer(
+      const Duration(seconds: 5),
+      () => onConnectionEndpointLoaded(request.requestId, null),
+    );
+  }
+
+  void _notifyEndpointRequestsWaitingForVpnChange() {
+    _nextVpnChange?.complete();
+    _nextVpnChange = null;
+  }
+
+  void _prepareConnectionWithEndpointOverride(VpnEndpointAttempt attempt, ServerData endpoint) =>
+      _updateVpnOperationsProcessingInfo(_vpnOperationsProcessingInfo.withPendingEndpointConnection(attempt, endpoint));
+
+  void _updateEndpointConnectionStage(VpnEndpointAttempt attempt, VpnEndpointStage stage) =>
+      _updateVpnOperationsProcessingInfo(
+        _vpnOperationsProcessingInfo.copyWith(
+          endpointConnectionProgress: ValueData((attempt: attempt, stage: stage)),
+        ),
+      );
+
+  void _cancelEndpointLookupAndClearOverride() {
+    _endpointLookupTimeout?.cancel();
+    if (_vpnOperationsProcessingInfo.endpointConnectionProgress != null) {
+      _updateVpnOperationsProcessingInfo(
+        _vpnOperationsProcessingInfo.copyWith(endpointConnectionProgress: const ValueData(null)),
+      );
+    }
+  }
+
+  void _publishEndpointResultIfReady() {
+    final stage = state.completedEndpointConnectionStage;
+    if (stage != null) {
+      _updateEndpointConnectionStage(_vpnOperationsProcessingInfo.endpointConnectionProgress!.attempt, stage);
+    }
+  }
+
   void _handleConfigurationSynchronization() {
     // Keep the submitted configuration if Windows reports Disconnected before auto-start progresses.
     final isWaitingForWindowsStart =
         state.vpnState == VpnState.disconnected && _vpnOperationsProcessingInfo.windowsAutoStartServerId != null;
     final shouldSkipSynchronization =
-        !_vpnOperationsProcessingInfo.needsSynchronization || _sources.loading || isWaitingForWindowsStart;
+        !_vpnOperationsProcessingInfo.needsSynchronization ||
+        _vpnOperationsProcessingInfo.endpointConnectionProgress != null ||
+        _sources.loading ||
+        isWaitingForWindowsStart;
     if (shouldSkipSynchronization || _sources.hasErrors) {
       return;
     }
@@ -456,11 +637,11 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
     }
   }
 
-  void _beginExit() {
+  void _beginExit({VpnExitMode? mode}) {
     if (!state.isExitProcessing) {
       _cancelPendingUserCommand();
-      _updateState(state.copyWith(isExitProcessing: true));
     }
+    _updateState(state.onExitStarted(mode: mode));
   }
 
   void _handleExit() {
@@ -517,6 +698,7 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
       );
 
       onCompleted();
+      _publishEndpointResultIfReady();
       _handlePendingWork();
     },
     errorHandler: _onHandlerError,
@@ -530,43 +712,36 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
     required StackTrace stackTrace,
   }) => handle(
     () {
-      VpnOperationsProcessingInfo vpnOperationsProcessingInfo = _vpnOperationsProcessingInfo.copyWith(
-        nativeOperation: const ValueData(null),
+      final info = _vpnOperationsProcessingInfo;
+      final exitStopFailed = state.isExitProcessing && info.exitStage != VpnExitStage.idle;
+      // Preserve settings changed during the call without retrying the same failed configuration.
+      final needsSynchronization =
+          info.needsSynchronization &&
+          (configuration != null
+              ? _sources.configurationFor(_configurationTargetId) != configuration
+              : nativeOperation != VpnNativeOperation.deleteConfiguration || _sources.servers.isNotEmpty);
+      _updateVpnOperationsProcessingInfo(
+        info.onNativeFailure(
+          operation: nativeOperation,
+          failedRequestId: requestId,
+          exitStopFailed: exitStopFailed,
+          needsSynchronization: needsSynchronization,
+        ),
       );
-      if (nativeOperation == VpnNativeOperation.start) {
-        vpnOperationsProcessingInfo = vpnOperationsProcessingInfo.copyWith(
-          windowsAutoStartServerId: const ValueData(null),
-        );
-      }
-
-      if (configuration != null) {
-        // Do not immediately retry the same failure; retain settings changed during it.
-        final hasNewConfiguration =
-            vpnOperationsProcessingInfo.needsSynchronization &&
-            _sources.configurationFor(_configurationTargetId) != configuration;
-        vpnOperationsProcessingInfo = vpnOperationsProcessingInfo.copyWith(
-          needsSynchronization: hasNewConfiguration,
-        );
-      } else if (nativeOperation == VpnNativeOperation.deleteConfiguration) {
-        vpnOperationsProcessingInfo = vpnOperationsProcessingInfo.copyWith(
-          needsSynchronization: vpnOperationsProcessingInfo.needsSynchronization && _sources.servers.isNotEmpty,
-        );
-      }
-      if (requestId == vpnOperationsProcessingInfo.requestId) {
-        vpnOperationsProcessingInfo = vpnOperationsProcessingInfo.copyWith(pendingUserCommand: const ValueData(null));
-      }
-      final exitStopFailed = state.isExitProcessing && vpnOperationsProcessingInfo.exitStage != VpnExitStage.idle;
-      if (exitStopFailed) {
-        vpnOperationsProcessingInfo = vpnOperationsProcessingInfo.copyWith(exitStage: VpnExitStage.idle);
-      }
-
-      // A failing reply may still have reached native code; keep the submitted flags.
-      _updateVpnOperationsProcessingInfo(vpnOperationsProcessingInfo);
       if (exitStopFailed) {
         _onExitStopped(false);
       }
 
-      _reportError(error: error, stackTrace: stackTrace);
+      final endpointProgress = info.endpointConnectionProgress;
+      final serverId = configuration?.server.id ?? state.activeServerId;
+      if (endpointProgress != null || _sources.requiresEndpointLookup(serverId)) {
+        logger.logWarning('Native VPN operation failed for a managed server (${nativeOperation.name})');
+        if (endpointProgress == null || endpointProgress.attempt.isUserConnection) {
+          _notifyOperationError();
+        }
+      } else {
+        _reportError(error: error, stackTrace: stackTrace);
+      }
       if (nativeOperation == VpnNativeOperation.stop) {
         // Retry a failed stop only for a newer explicit request, never for background synchronization.
         final hasPendingRequest =
@@ -583,24 +758,11 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
 
   void _submitStart(VpnConfiguration configuration, VpnUserCommand command) {
     final requestId = _vpnOperationsProcessingInfo.requestId;
-    // The Windows service can report its initial Disconnected state before auto-start connects.
-    final isItWindowsAutoStart = command.isFromAutomaticLaunch && defaultTargetPlatform == TargetPlatform.windows;
-
     _updateState(
-      state.copyWith(
-        vpnState: VpnState.connecting,
-        appStartedServerId: ValueData(configuration.server.id),
-        restoredServerId: const ValueData(null),
-        vpnOperationsProcessingInfo: _vpnOperationsProcessingInfo.copyWith(
-          pendingUserCommand: ValueData(
-            _vpnOperationsProcessingInfo.pendingUserCommand?.copyWith(stage: VpnConnectionStage.readyToStart),
-          ),
-          startSubmitted: true,
-          windowsAutoStartServerId: ValueData(isItWindowsAutoStart ? configuration.server.id : null),
-          lastStartFallIntoRecovery: command.fallIntoRecovery,
-          nativeStateRequest: const ValueData(null),
-          needsSynchronization: false,
-        ),
+      state.onStartSubmitted(
+        serverId: configuration.server.id,
+        command: command,
+        isWindowsAutoStart: command.isFromAutomaticLaunch && defaultTargetPlatform == TargetPlatform.windows,
       ),
     );
 
@@ -731,64 +893,9 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
   /// A connected session that this controller did not start also restores its saved
   /// profile server ID, so the published status already carries the session's server.
   Future<void> _handleNativeStateUpdate(VpnState nativeState, {bool isFromStateRequest = false}) async {
-    bool startSubmitted = _vpnOperationsProcessingInfo.startSubmitted;
-    bool stopSubmitted = _vpnOperationsProcessingInfo.stopSubmitted;
-
-    final isStopOperationPending = _vpnOperationsProcessingInfo.nativeOperation == VpnNativeOperation.stop;
-    if (nativeState == VpnState.disconnected) {
-      final completesPreviousStop = stopSubmitted && !isStopOperationPending;
-      if (!completesPreviousStop) {
-        startSubmitted = false;
-      }
-      stopSubmitted = false;
-    } else if (!stopSubmitted || isStopOperationPending) {
-      startSubmitted = false;
-    }
-
-    // A delayed previous stop must not overwrite the newer start's status.
-    final shouldPreserveStartState = nativeState == VpnState.disconnected && startSubmitted;
-    final vpnState = shouldPreserveStartState ? state.vpnState : nativeState;
-    final windowsAutoStartServerId = _vpnOperationsProcessingInfo.windowsAutoStartServerId;
-
-    // The Windows service can report Disconnected before it processes Start.
-    // Use the flags from before this update to keep the ID for the next event.
-    final shouldClearWindowsAutoStartServerId =
-        !isFromStateRequest &&
-        (nativeState != VpnState.disconnected ||
-            !_vpnOperationsProcessingInfo.startSubmitted ||
-            _vpnOperationsProcessingInfo.stopSubmitted);
-    // The service can reach any running state without reporting Connecting first.
-    final shouldUseWindowsAutoStartServerId =
-        !isFromStateRequest &&
-        nativeState != VpnState.disconnected &&
-        state.appStartedServerId == null &&
-        windowsAutoStartServerId != null;
-    final ValueData<String>? connectedServerId;
-
-    if (vpnState == VpnState.disconnected) {
-      connectedServerId = const ValueData(null);
-    } else if (shouldUseWindowsAutoStartServerId) {
-      connectedServerId = ValueData(windowsAutoStartServerId);
-    } else {
-      connectedServerId = null;
-    }
-
-    final restoredServerId = await _resolveRestoredServerId(vpnState);
-
-    _updateState(
-      state.copyWith(
-        vpnState: vpnState,
-        appStartedServerId: connectedServerId,
-        restoredServerId: restoredServerId,
-        vpnOperationsProcessingInfo: _vpnOperationsProcessingInfo.copyWith(
-          startSubmitted: startSubmitted,
-          stopSubmitted: stopSubmitted,
-          windowsAutoStartServerId: shouldClearWindowsAutoStartServerId ? const ValueData(null) : null,
-          nativeStateRequest: const ValueData(null),
-          needsSynchronization: true,
-        ),
-      ),
-    );
+    final next = state.onNativeStateChanged(nativeState, isFromStateRequest: isFromStateRequest);
+    final restoredServerId = await _resolveRestoredServerId(next.vpnState);
+    _updateState(next.copyWith(restoredServerId: restoredServerId));
   }
 
   /// Returns the saved profile server ID to show for [vpnState], or null to keep it.
@@ -806,7 +913,9 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
     }
 
     try {
-      return ValueData(await _repository.getSavedVpnProfileServerId());
+      final savedServerId = await _repository.getSavedVpnProfileServerId();
+
+      return ValueData(savedServerId);
     } on Object catch (error, stackTrace) {
       // The ID only refines the display of a restored session; publish the status anyway.
       _reportError(error: error, stackTrace: stackTrace, notify: false);
@@ -826,18 +935,19 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
         return;
       }
 
-      _updateVpnOperationsProcessingInfo(
-        _vpnOperationsProcessingInfo.copyWith(nativeStateRequest: const ValueData(null)),
-      );
-
       final shouldIgnoreStateReply =
           (nativeState == VpnState.disconnected) && _vpnOperationsProcessingInfo.startSubmitted;
       if (shouldIgnoreStateReply) {
         // The reply may not reflect a queued start yet.
+        _updateVpnOperationsProcessingInfo(
+          _vpnOperationsProcessingInfo.copyWith(nativeStateRequest: const ValueData(null)),
+        );
+
         return;
       }
 
       await _handleNativeStateUpdate(nativeState, isFromStateRequest: true);
+      _publishEndpointResultIfReady();
       _handlePendingWork();
     },
     errorHandler: _onHandlerError,
@@ -869,6 +979,7 @@ final class VpnController extends BaseStateController<VpnControllerState> with S
   void _updateState(VpnControllerState nextState) {
     if (nextState != state) {
       setState(nextState);
+      _notifyEndpointRequestsWaitingForVpnChange();
     }
   }
 

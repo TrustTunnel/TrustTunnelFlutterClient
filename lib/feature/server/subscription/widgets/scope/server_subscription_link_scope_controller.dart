@@ -1,4 +1,4 @@
-import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_error.dart';
+import 'package:trusttunnel/common/error/model/presentation_exception.dart';
 
 /// The fields and commands available to the link form.
 abstract interface class ServerSubscriptionLinkScopeController {
@@ -9,7 +9,7 @@ abstract interface class ServerSubscriptionLinkScopeController {
   bool get loading;
 
   /// The error for the current step, or null if there is no error.
-  ServerSubscriptionLinkError? get error;
+  PresentationException? get error;
 
   /// Processes [input] or retries the system link that opened the form.
   void submitLink(String input);

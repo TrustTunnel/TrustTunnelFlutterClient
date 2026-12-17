@@ -1,22 +1,25 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/data/model/subscription_exception.dart';
 import 'package:trusttunnel/data/model/subscription_refresh_interval.dart';
-import 'package:trusttunnel/feature/server/subscription/model/subscription_refresh_result.dart';
+import 'package:trusttunnel/feature/server/subscription/model/subscription_refresh_request.dart';
 
 /// The automatic refresh setting and the pending server refreshes.
 sealed class SubscriptionRefreshState {
-  static const _serverIdsEquality = UnorderedIterableEquality<String>();
+  static const _pendingRefreshesEquality = MapEquality<String, SubscriptionRefreshRequest>();
 
-  /// The saved interval, or the default while it is being loaded.
-  final SubscriptionRefreshInterval interval;
+  /// Null until preferences have been read successfully.
+  final SubscriptionRefreshInterval? interval;
 
   /// The running requests by server ID and the callbacks waiting for each result.
-  final Map<String, List<ValueChanged<SubscriptionRefreshResult>>> pendingRefreshes;
+  final Map<String, SubscriptionRefreshRequest> pendingRefreshes;
+
+  /// A temporary pause after a local storage failure.
+  final DateTime? deferAutomaticUntil;
 
   const SubscriptionRefreshState._({
     required this.interval,
     required this.pendingRefreshes,
+    this.deferAutomaticUntil,
   });
 
   /// The controller has yet to load the interval.
@@ -24,20 +27,23 @@ sealed class SubscriptionRefreshState {
 
   /// The controller is ready to change the interval or refresh a server.
   const factory SubscriptionRefreshState.idle({
-    required SubscriptionRefreshInterval interval,
-    Map<String, List<ValueChanged<SubscriptionRefreshResult>>> pendingRefreshes,
+    required SubscriptionRefreshInterval? interval,
+    Map<String, SubscriptionRefreshRequest> pendingRefreshes,
+    DateTime? deferAutomaticUntil,
   }) = _SubscriptionRefreshIdleState;
 
   /// The controller is saving a new interval.
   const factory SubscriptionRefreshState.loading({
-    required SubscriptionRefreshInterval interval,
-    required Map<String, List<ValueChanged<SubscriptionRefreshResult>>> pendingRefreshes,
+    required SubscriptionRefreshInterval? interval,
+    required Map<String, SubscriptionRefreshRequest> pendingRefreshes,
+    DateTime? deferAutomaticUntil,
   }) = _SubscriptionRefreshLoadingState;
 
   /// The controller could not save a new interval.
   const factory SubscriptionRefreshState.error({
-    required SubscriptionRefreshInterval interval,
-    required Map<String, List<ValueChanged<SubscriptionRefreshResult>>> pendingRefreshes,
+    required SubscriptionRefreshInterval? interval,
+    required Map<String, SubscriptionRefreshRequest> pendingRefreshes,
+    DateTime? deferAutomaticUntil,
     required SubscriptionRefreshIntervalSaveException error,
   }) = _SubscriptionRefreshErrorState;
 
@@ -51,8 +57,9 @@ sealed class SubscriptionRefreshState {
   int get hashCode => Object.hashAll([
     runtimeType,
     interval,
-    error?.runtimeType,
-    _serverIdsEquality.hash(pendingRefreshes.keys),
+    error,
+    _pendingRefreshesEquality.hash(pendingRefreshes),
+    deferAutomaticUntil,
   ]);
 
   @override
@@ -61,9 +68,9 @@ sealed class SubscriptionRefreshState {
       other is SubscriptionRefreshState &&
           runtimeType == other.runtimeType &&
           interval == other.interval &&
-          error?.runtimeType == other.error?.runtimeType &&
-          // Check for requests that are already running.
-          _serverIdsEquality.equals(pendingRefreshes.keys, other.pendingRefreshes.keys);
+          error == other.error &&
+          deferAutomaticUntil == other.deferAutomaticUntil &&
+          _pendingRefreshesEquality.equals(pendingRefreshes, other.pendingRefreshes);
 
   @override
   String toString() =>
@@ -73,7 +80,7 @@ sealed class SubscriptionRefreshState {
 final class _SubscriptionRefreshInitialState extends SubscriptionRefreshState {
   const _SubscriptionRefreshInitialState()
     : super._(
-        interval: SubscriptionRefreshInterval.daily,
+        interval: null,
         pendingRefreshes: const {},
       );
 }
@@ -82,6 +89,7 @@ final class _SubscriptionRefreshIdleState extends SubscriptionRefreshState {
   const _SubscriptionRefreshIdleState({
     required super.interval,
     super.pendingRefreshes = const {},
+    super.deferAutomaticUntil,
   }) : super._();
 }
 
@@ -89,6 +97,7 @@ final class _SubscriptionRefreshLoadingState extends SubscriptionRefreshState {
   const _SubscriptionRefreshLoadingState({
     required super.interval,
     required super.pendingRefreshes,
+    super.deferAutomaticUntil,
   }) : super._();
 }
 
@@ -99,6 +108,7 @@ final class _SubscriptionRefreshErrorState extends SubscriptionRefreshState {
   const _SubscriptionRefreshErrorState({
     required super.interval,
     required super.pendingRefreshes,
+    super.deferAutomaticUntil,
     required this.error,
   }) : super._();
 }

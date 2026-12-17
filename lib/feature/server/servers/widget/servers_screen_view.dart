@@ -155,7 +155,6 @@ class _ServersScreenViewState extends State<ServersScreenView> {
       case ImportedServerConfigurationResult(:final data):
         await _pushServerDetailsScreen(context, preloadedData: data);
       case AddedSubscriptionServerResult(:final name):
-        _serversScopeController.fetchServers();
         context.showInfoSnackBar(message: context.ln.subscriptionServerAdded(name));
       case null:
         break;
@@ -184,12 +183,6 @@ class _ServersScreenViewState extends State<ServersScreenView> {
       ),
       route: AppRoutes.serverDetails,
     );
-
-    if (!mounted || !context.mounted) {
-      return;
-    }
-
-    _serversScopeController.fetchServers();
   }
 
   void _copyServerLink(BuildContext context, Server server) =>

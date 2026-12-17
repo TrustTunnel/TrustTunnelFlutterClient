@@ -5,10 +5,9 @@ import 'package:trusttunnel/common/assets/asset_icons.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/data/model/server_data.dart';
-import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_error.dart';
+import 'package:trusttunnel/feature/server/subscription/dialogs/server_subscription_link_help_dialog.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/server_subscription_link_scope.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/server_subscription_link_scope_controller.dart';
-import 'package:trusttunnel/feature/server/subscription/widgets/server_subscription_link_help_dialog.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 import 'package:trusttunnel/widgets/custom_circle_loader.dart';
 import 'package:trusttunnel/widgets/custom_icon.dart';
@@ -68,11 +67,7 @@ class _ServerSubscriptionLinkFormState extends State<_ServerSubscriptionLinkForm
     final minimumButtonWidth = enteringCredentials ? 74.0 : 105.0;
     final loading = _linkScopeController.loading;
     final loadingTextStyle = loading ? context.textTheme.bodyLarge?.copyWith(color: context.colors.contrast1) : null;
-    final error = switch (_linkScopeController.error) {
-      ServerSubscriptionLinkError.invalidLink => context.ln.serverLinkInvalid,
-      ServerSubscriptionLinkError.importFailed => context.ln.serverLinkAddFailed,
-      null => null,
-    };
+    final String? error = _linkScopeController.error?.toLocalizedString(context);
 
     return PopScope(
       canPop: !enteringCredentials && !loading,

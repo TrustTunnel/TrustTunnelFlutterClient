@@ -1,5 +1,5 @@
+import 'package:trusttunnel/common/error/model/presentation_exception.dart';
 import 'package:trusttunnel/data/model/server_data.dart';
-import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_error.dart';
 
 /// The current step and validation result of the server subscription link form.
 sealed class ServerSubscriptionLinkState {
@@ -27,14 +27,14 @@ sealed class ServerSubscriptionLinkState {
   const factory ServerSubscriptionLinkState.error({
     required ServerData? initialSubscriptionData,
     required ServerData? credentialsServerData,
-    required ServerSubscriptionLinkError error,
+    required PresentationException error,
   }) = _ServerSubscriptionLinkErrorState;
 
   /// Whether a link import or subscription request is in progress.
   bool get loading => this is _ServerSubscriptionLinkLoadingState;
 
   /// The current form error, if present.
-  ServerSubscriptionLinkError? get error => switch (this) {
+  PresentationException? get error => switch (this) {
     _ServerSubscriptionLinkErrorState(:final error) => error,
     _ => null,
   };
@@ -77,7 +77,7 @@ final class _ServerSubscriptionLinkLoadingState extends ServerSubscriptionLinkSt
 
 final class _ServerSubscriptionLinkErrorState extends ServerSubscriptionLinkState {
   @override
-  final ServerSubscriptionLinkError error;
+  final PresentationException error;
 
   const _ServerSubscriptionLinkErrorState({
     required super.initialSubscriptionData,

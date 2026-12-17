@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/common/controller/concurrency/sequential_controller_handler.dart';
 import 'package:trusttunnel/common/controller/controller/state_controller.dart';
 import 'package:trusttunnel/common/error/exception_utils.dart';
@@ -16,25 +17,25 @@ import 'package:trusttunnel/data/repository/server_repository.dart';
 import 'package:trusttunnel/feature/server/server_details/controller/servers_details_states.dart';
 import 'package:trusttunnel/feature/server/server_details/domain/service/server_details_service.dart';
 
-/// {@template products_controller}
-/// Controller for managing products and purchase operations.
-/// {@endtemplate}
+/// Loads, validates and saves the server form.
 final class ServerDetailsController extends BaseStateController<ServerDetailsState> with SequentialControllerHandler {
+  final VoidCallback _onServersChanged;
   final ServerRepository _repository;
   final RoutingRepository _routingRepository;
   final ServerDetailsService _detailsService;
   final String? _serverId;
 
-  /// {@macro products_controller}
+  /// Calls [onServersChanged] after a successful save or deletion.
   ServerDetailsController({
     required this._repository,
+    required this._onServersChanged,
     required this._routingRepository,
     required this._detailsService,
     required this._serverId,
     super.initialState = const ServerDetailsState.initial(),
   });
 
-  /// Make a purchase for the given product ID
+  /// Loads the server and routing profiles, choosing a free name for an import.
   void fetch({required String Function(String name, int number) numberedName}) {
     handle(
       () async {
@@ -104,7 +105,6 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
   /// Keeps the draft name, DNS settings, and routing profile.
   void subscriptionChanged(ServerData stored) => handle(() {
     final initialData = state.initialData;
-    final previousRefreshTime = initialData.subscriptionLastFetchedAt;
     final storedRefreshTime = stored.subscriptionLastFetchedAt;
     final sameSubscription =
         initialData.subscriptionUrl != null && initialData.subscriptionUrl == stored.subscriptionUrl;
@@ -112,28 +112,14 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
       return;
     }
 
-    if (previousRefreshTime != null && storedRefreshTime.isBefore(previousRefreshTime)) {
-      return;
-    }
-
-    final updatedBaseline = stored.copyWith(
-      name: initialData.name,
-      dnsServers: initialData.dnsServers,
-      routingProfileId: initialData.routingProfileId,
-      selected: initialData.selected,
-    );
+    final ServerData updatedBaseline = initialData.withSubscriptionEndpoint(stored);
     if (updatedBaseline == initialData) {
       return;
     }
 
     setState(
       ServerDetailsState.idle(
-        data: stored.copyWith(
-          name: state.data.name,
-          dnsServers: state.data.dnsServers,
-          routingProfileId: state.data.routingProfileId,
-          selected: initialData.selected,
-        ),
+        data: state.data.withSubscriptionEndpoint(stored),
         initialData: updatedBaseline,
         routingProfiles: state.routingProfiles,
         fieldErrors: state.fieldErrors,
@@ -208,31 +194,23 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
   }) => handle(
     () {
       final currentData = state.data;
-      final ServerData data;
-      if (currentData.subscriptionUrl == null) {
-        data = currentData.copyWith(
-          name: serverName,
-          ipAddress: (ipAddress ?? currentData.ipAddress).trim(),
-          domain: (domain ?? currentData.domain).trim(),
-          username: (username ?? currentData.username).trim(),
-          password: (password ?? currentData.password).trim(),
-          vpnProtocol: protocol,
-          tlsFingerprint: tlsFingerprint,
-          routingProfileId: routingProfileId,
-          dnsServers: dnsServers,
-          ipv6: enableIpv6,
-          tlsPrefix: clientRandom,
-          tlsAuthenticationType: tlsAuthenticationType,
-          clientRandomAuthKey: clientRandomAuthKey,
-          customSni: customSni == null ? null : ValueData(customSni.value?.trim()),
-        );
-      } else {
-        data = currentData.copyWith(
-          name: serverName,
-          dnsServers: dnsServers,
-          routingProfileId: routingProfileId,
-        );
-      }
+      final ServerData draft = currentData.copyWith(
+        name: serverName,
+        ipAddress: (ipAddress ?? currentData.ipAddress).trim(),
+        domain: (domain ?? currentData.domain).trim(),
+        username: (username ?? currentData.username).trim(),
+        password: (password ?? currentData.password).trim(),
+        vpnProtocol: protocol,
+        tlsFingerprint: tlsFingerprint,
+        routingProfileId: routingProfileId,
+        dnsServers: dnsServers,
+        ipv6: enableIpv6,
+        tlsPrefix: clientRandom,
+        tlsAuthenticationType: tlsAuthenticationType,
+        clientRandomAuthKey: clientRandomAuthKey,
+        customSni: customSni == null ? null : ValueData(customSni.value?.trim()),
+      );
+      final ServerData data = currentData.subscriptionUrl == null ? draft : draft.withSubscriptionEndpoint(currentData);
       final tlsChanged = clientRandom != null || clientRandomAuthKey != null || tlsAuthenticationType != null;
 
       setState(
@@ -296,9 +274,12 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
             request: request,
           );
         }
-        onSaved(
-          state.data.name,
-        );
+        _onServersChanged();
+        if (isDisposed) {
+          return;
+        }
+
+        onSaved(state.data.name);
       }
 
       setState(
@@ -328,6 +309,10 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
       );
 
       await _repository.removeServer(serverId: _serverId!);
+      _onServersChanged();
+      if (isDisposed) {
+        return;
+      }
 
       setState(
         ServerDetailsState.idle(
