@@ -14,7 +14,7 @@ class SubscriptionRefreshSettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomArrowListTile(
     title: context.ln.subscriptionAutomaticRefresh,
-    subtitle: SubscriptionRefreshScope.controllerOf(context).interval.label(context),
+    subtitle: SubscriptionRefreshScope.controllerOf(context).interval?.label(context),
     onTap: () => context.push(
       const SubscriptionRefreshSettingsScreen(),
       route: AppRoutes.subscriptionRefreshSettings,

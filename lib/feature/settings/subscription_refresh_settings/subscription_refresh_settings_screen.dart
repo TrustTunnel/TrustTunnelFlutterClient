@@ -26,7 +26,7 @@ class SubscriptionRefreshSettingsScreen extends StatelessWidget {
         body: ListView(
           children: [
             for (final interval in SubscriptionRefreshInterval.values)
-              CustomRadioListTile<SubscriptionRefreshInterval>(
+              CustomRadioListTile<SubscriptionRefreshInterval?>(
                 value: interval,
                 groupValue: selectedInterval,
                 title: interval.label(context),

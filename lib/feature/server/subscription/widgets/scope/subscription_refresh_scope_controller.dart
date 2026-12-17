@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/data/model/subscription_refresh_interval.dart';
-import 'package:trusttunnel/feature/server/subscription/model/subscription_refresh_result.dart';
+import 'package:trusttunnel/data/model/subscription_refresh_result.dart';
 
 /// The setting and commands available from the subscription refresh scope.
 abstract interface class SubscriptionRefreshScopeController {
-  /// The interval between automatic refreshes.
-  SubscriptionRefreshInterval get interval;
+  /// The interval between automatic refreshes, or null while unavailable.
+  SubscriptionRefreshInterval? get interval;
 
   /// Saves [interval] and calls [onError] if the save fails.
   void setInterval(SubscriptionRefreshInterval interval, {required VoidCallback onError});
