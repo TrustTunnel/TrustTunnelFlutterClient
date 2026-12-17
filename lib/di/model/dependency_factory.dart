@@ -26,6 +26,7 @@ import 'package:trusttunnel/data/datasources/local_sources/certificate_datasourc
 import 'package:trusttunnel/data/datasources/local_sources/logging_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/logs_local_source_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/routing_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/local_sources/saved_subscription_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/server_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/subscription_refresh_settings_datasource_impl.dart';
@@ -35,12 +36,14 @@ import 'package:trusttunnel/data/datasources/logs_local_source.dart';
 import 'package:trusttunnel/data/datasources/native_sources/deep_link_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/launch_at_login_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/open_main_window_on_login_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/native_sources/subscription_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/vpn_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/windows_app_update_installation_datasource.dart';
 import 'package:trusttunnel/data/datasources/open_main_window_on_login_datasource.dart';
 import 'package:trusttunnel/data/datasources/releases_datasource.dart';
 import 'package:trusttunnel/data/datasources/remote_sources/releases_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/routing_datasource.dart';
+import 'package:trusttunnel/data/datasources/saved_subscription_datasource.dart';
 import 'package:trusttunnel/data/datasources/server_datasource.dart';
 import 'package:trusttunnel/data/datasources/settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/subscription_datasource.dart';
@@ -51,7 +54,7 @@ import 'package:trusttunnel/feature/app/controller/app_window_controller.dart';
 import 'package:trusttunnel/feature/app/controller/macos_app_window_controller.dart';
 import 'package:trusttunnel/feature/app/controller/windows_app_window_controller.dart';
 import 'package:vpn_plugin/domain/configuration_codec.dart';
-import 'package:vpn_plugin/platform_api.g.dart' show IDeepLink;
+import 'package:vpn_plugin/platform_api.g.dart' show IDeepLink, ISubscription;
 import 'package:vpn_plugin/vpn_plugin.dart';
 
 abstract class DependencyFactory {
@@ -80,6 +83,8 @@ abstract class DependencyFactory {
   SettingsDataSource get settingsDataSource;
 
   ServerDataSource get serverDataSource;
+
+  SavedSubscriptionDataSource get savedSubscriptionDataSource;
 
   RoutingDataSource get routingDataSource;
 
@@ -151,6 +156,8 @@ class DependencyFactoryImpl implements DependencyFactory {
   SettingsDataSource? _settingsDataSource;
 
   ServerDataSource? _serverDataSource;
+
+  SavedSubscriptionDataSource? _savedSubscriptionDataSource;
 
   RoutingDataSource? _routingDataSource;
 
@@ -233,12 +240,16 @@ class DependencyFactoryImpl implements DependencyFactory {
   ServerDataSource get serverDataSource => _serverDataSource ??= ServerDataSourceImpl(database: database);
 
   @override
+  SavedSubscriptionDataSource get savedSubscriptionDataSource =>
+      _savedSubscriptionDataSource ??= SavedSubscriptionDataSourceImpl(database: database);
+
+  @override
   RoutingDataSource get routingDataSource => _routingDataSource ??= RoutingDataSourceImpl(
     database: database,
   );
 
   @override
-  SubscriptionDataSource get subscriptionDataSource => const UnavailableSubscriptionDataSource();
+  SubscriptionDataSource get subscriptionDataSource => SubscriptionDataSourceImpl(platformApi: ISubscription());
 
   @override
   SubscriptionRefreshSettingsDataSource get subscriptionRefreshSettingsDataSource =>

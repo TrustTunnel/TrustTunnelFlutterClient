@@ -145,6 +145,21 @@ class ServerData {
     antiDpi,
   ]);
 
+  /// Only the fields controlled by a subscription, normalized for version comparisons.
+  ServerData get subscriptionEndpoint => copyWith(
+    name: '',
+    dnsServers: const [],
+    routingProfileId: '',
+    selected: false,
+    subscriptionUrl: const ValueData(null),
+    subscriptionLastFetchedAt: const ValueData(null),
+    customSni: ValueData(customSni ?? ''),
+    tlsPrefix: ValueData(tlsAuthenticationType == TlsAuthenticationType.clientRandom ? tlsPrefix ?? '' : ''),
+    clientRandomAuthKey: ValueData(
+      tlsAuthenticationType == TlsAuthenticationType.clientRandomAuthKey ? clientRandomAuthKey ?? '' : '',
+    ),
+  );
+
   @override
   String toString() =>
       'ServerData('
@@ -152,7 +167,6 @@ class ServerData {
       'ipAddress: $ipAddress, '
       'domain: $domain, '
       'customSni: $customSni, '
-      'username: $username, '
       'vpnProtocol: $vpnProtocol, '
       'tlsFingerprint: $tlsFingerprint, '
       'dnsServers: $dnsServers, '
@@ -192,6 +206,21 @@ class ServerData {
         other.skipVerification == skipVerification &&
         other.antiDpi == antiDpi;
   }
+
+  /// Applies [endpoint] without changing local settings, selection or the subscription URL.
+  ///
+  /// Pending endpoints have no timestamp and retain the last successful fetch time.
+  ServerData withSubscriptionEndpoint(ServerData endpoint) => endpoint.copyWith(
+    name: name,
+    dnsServers: dnsServers,
+    routingProfileId: routingProfileId,
+    selected: selected,
+    subscriptionUrl: ValueData(subscriptionUrl),
+    subscriptionLastFetchedAt: ValueData(endpoint.subscriptionLastFetchedAt ?? subscriptionLastFetchedAt),
+  );
+
+  /// Returns the configuration shared through a static server link.
+  ServerData withServerLinkDefaults() => copyWith(skipVerification: false, antiDpi: false);
 
   /// Creates a copy of this server with the given fields replaced.
   ///

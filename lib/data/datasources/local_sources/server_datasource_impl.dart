@@ -2,13 +2,10 @@ import 'package:drift/drift.dart';
 import 'package:trusttunnel/common/models/value_data.dart';
 import 'package:trusttunnel/common/utils/certificate_encoders.dart';
 import 'package:trusttunnel/data/database/app_database.dart' as db;
+import 'package:trusttunnel/data/database/queries/app_database_server_queries.dart';
 import 'package:trusttunnel/data/datasources/server_datasource.dart';
-import 'package:trusttunnel/data/model/certificate.dart';
 import 'package:trusttunnel/data/model/server.dart';
 import 'package:trusttunnel/data/model/server_data.dart';
-import 'package:trusttunnel/data/model/tls_authentication_type.dart';
-import 'package:trusttunnel/data/model/tls_fingerprint.dart';
-import 'package:trusttunnel/data/model/vpn_protocol.dart';
 
 /// {@template server_data_source_impl}
 /// Drift-backed implementation of [ServerDataSource].
@@ -87,39 +84,8 @@ class ServerDataSourceImpl implements ServerDataSource {
     final serversRows = await (database.select(
       database.servers,
     )..orderBy([(row) => OrderingTerm.asc(row.id)])).get();
-    if (serversRows.isEmpty) {
-      return [];
-    }
 
-    final certs = await database.select(database.certificateTable).get();
-
-    final certsMap = {for (final c in certs) c.serverId: c};
-
-    final serverIds = serversRows.map((s) => s.id).toList();
-
-    final dnsRows = await _loadDnsAddresses({
-      ...serverIds.map(
-        (e) => e.toString(),
-      ),
-    });
-
-    final dnsByServer = <int, List<String>>{};
-    for (final d in dnsRows) {
-      (dnsByServer[d.serverId] ??= <String>[]).add(d.data);
-    }
-
-    return serversRows.map(
-      (e) {
-        final rawCert = certsMap[e.id];
-        final cert = rawCert == null ? null : _parseCert(rawCert);
-
-        return _mapServer(
-          e,
-          dnsServers: dnsByServer[e.id] ?? const [],
-          certificate: cert,
-        );
-      },
-    ).toList();
+    return AppDatabaseServerQueries.loadServers(database: database, rows: serversRows);
   });
 
   /// {@macro server_data_source_set_selected_server_id}
@@ -179,34 +145,13 @@ class ServerDataSourceImpl implements ServerDataSource {
     );
 
     if (server.subscriptionUrl == null) {
-      await update.write(_endpointValues(request));
-      await _writeCertificate(parsedId, request.certificate);
+      await update.write(AppDatabaseServerQueries.endpointValues(request));
+      await AppDatabaseServerQueries.writeCertificate(
+        database: database,
+        serverId: parsedId,
+        certificate: request.certificate,
+      );
     }
-  });
-
-  @override
-  Future<bool> updateSubscription({
-    required String id,
-    required ServerData request,
-    required bool endpointChanged,
-  }) => database.transaction(() async {
-    final parsedId = int.parse(id);
-    final table = database.servers;
-    final current = await (database.select(table)..where((row) => row.id.equals(parsedId))).getSingleOrNull();
-    if (current == null || current.subscriptionUrl == null || current.subscriptionUrl != request.subscriptionUrl) {
-      return false;
-    }
-
-    final update = table.update()..where((row) => row.id.equals(parsedId));
-    if (endpointChanged) {
-      await update.write(_endpointValues(request));
-      await _writeCertificate(parsedId, request.certificate);
-    }
-    await update.write(
-      db.ServersCompanion(subscriptionLastFetchedAt: Value(request.subscriptionLastFetchedAt?.toUtc())),
-    );
-
-    return true;
   });
 
   /// {@macro server_data_source_get_server_by_id}
@@ -222,93 +167,6 @@ class ServerDataSourceImpl implements ServerDataSource {
       return null;
     }
 
-    final dnsServers = await _loadDnsAddresses({id});
-
-    final cert = await (database.select(
-      database.certificateTable,
-    )..where((e) => e.serverId.equals(parsedId))).getSingleOrNull();
-
-    return _mapServer(
-      server,
-      dnsServers: dnsServers.map((e) => e.data).toList(),
-      certificate: cert == null ? null : _parseCert(cert),
-    );
+    return AppDatabaseServerQueries.loadServer(database: database, row: server);
   });
-
-  db.ServersCompanion _endpointValues(ServerData data) => db.ServersCompanion(
-    ipAddress: Value(data.ipAddress),
-    domain: Value(data.domain),
-    login: Value(data.username),
-    password: Value(data.password),
-    vpnProtocolId: Value(data.vpnProtocol.value),
-    tlsFingerprint: Value(data.tlsFingerprint.value),
-    ipv6Enabled: Value(data.ipv6),
-    tlsPrefix: Value(data.tlsPrefix),
-    tlsAuthenticationType: Value(data.tlsAuthenticationType.value),
-    clientRandomAuthKey: Value(data.clientRandomAuthKey),
-    customSni: Value(data.customSni),
-    skipVerification: Value(data.skipVerification),
-    antiDpi: Value(data.antiDpi),
-  );
-
-  Future<void> _writeCertificate(int serverId, Certificate? certificate) async {
-    if (certificate == null) {
-      await database.certificateTable.deleteWhere((row) => row.serverId.equals(serverId));
-    } else {
-      await database.certificateTable.insertOnConflictUpdate(
-        CertificateEncoder(serverId: serverId).convert(certificate),
-      );
-    }
-  }
-
-  Server _mapServer(
-    db.Server row, {
-    required List<String> dnsServers,
-    required Certificate? certificate,
-  }) => Server(
-    id: row.id.toString(),
-    serverData: ServerData(
-      name: row.name,
-      ipAddress: row.ipAddress,
-      domain: row.domain,
-      username: row.login,
-      password: row.password,
-      vpnProtocol: VpnProtocol.values.firstWhere((p) => p.value == row.vpnProtocolId),
-      tlsFingerprint: TlsFingerprint.values.firstWhere((f) => f.value == row.tlsFingerprint),
-      dnsServers: dnsServers,
-      routingProfileId: row.routingProfileId.toString(),
-      selected: row.selected,
-      ipv6: row.ipv6Enabled,
-      tlsPrefix: row.tlsPrefix,
-      tlsAuthenticationType: TlsAuthenticationType.values.firstWhere((t) => t.value == row.tlsAuthenticationType),
-      clientRandomAuthKey: row.clientRandomAuthKey,
-      certificate: certificate,
-      customSni: row.customSni,
-      subscriptionUrl: row.subscriptionUrl,
-      subscriptionLastFetchedAt: row.subscriptionLastFetchedAt?.toUtc(),
-      skipVerification: row.skipVerification,
-      antiDpi: row.antiDpi,
-    ),
-  );
-
-  /// Loads DNS server rows for the given server ids.
-  ///
-  /// Rows are returned in insertion order (ascending by row id).
-  Future<List<db.DnsServer>> _loadDnsAddresses(Set<String> serversIds) async {
-    final parsedIds = serversIds.map(int.parse).toSet();
-
-    final select = database.select(database.dnsServers)
-      ..where((r) => r.serverId.isIn(parsedIds))
-      ..orderBy(
-        [
-          (r) => OrderingTerm.asc(
-            r.rowId,
-          ),
-        ],
-      );
-
-    return select.get();
-  }
-
-  Certificate _parseCert(db.CertificateTableData input) => const CertificateDecoder().convert(input);
 }

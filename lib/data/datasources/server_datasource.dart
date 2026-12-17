@@ -24,15 +24,6 @@ abstract class ServerDataSource {
   /// {@endtemplate}
   Future<Server?> getServerById({required String id});
 
-  /// Stores the refresh time and any changed endpoint fields in one transaction.
-  ///
-  /// Returns false if the server is gone or its subscription URL has changed.
-  Future<bool> updateSubscription({
-    required String id,
-    required ServerData request,
-    required bool endpointChanged,
-  });
-
   /// {@template server_data_source_get_all_servers}
   /// Loads all servers in ascending identifier order.
   ///

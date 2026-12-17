@@ -79,6 +79,7 @@ class RepositoryFactoryImpl implements RepositoryFactory {
   @override
   ServerRepository get serverRepository => _serverRepository ??= ServerRepositoryImpl(
     serverDataSource: _dependencyFactory.serverDataSource,
+    savedSubscriptionDataSource: _dependencyFactory.savedSubscriptionDataSource,
     certificateDataSource: _dependencyFactory.certificateDataSource,
   );
 
