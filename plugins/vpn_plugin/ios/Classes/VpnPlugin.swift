@@ -7,6 +7,11 @@ public class VpnPlugin: NSObject, FlutterPlugin {
     private static var vpnApi: IVpnManagerImpl?
     private static var deepLink: IDeepLink?
 
+    /// Enables subscription fetches without creating a VPN manager in the engine.
+    public static func registerSubscription(with messenger: FlutterBinaryMessenger) {
+        ISubscriptionSetup.setUp(binaryMessenger: messenger, api: ISubscriptionImpl())
+    }
+
     public static func register(with registrar: FlutterPluginRegistrar) {
         let messenger = registrar.messenger()
 
@@ -20,8 +25,7 @@ public class VpnPlugin: NSObject, FlutterPlugin {
         let deepLinkImpl = IDeepLinkImpl()
         IDeepLinkSetup.setUp(binaryMessenger: messenger, api: deepLinkImpl)
 
-        let subscriptionImpl = ISubscriptionImpl()
-        ISubscriptionSetup.setUp(binaryMessenger: messenger, api: subscriptionImpl)
+        registerSubscription(with: messenger)
 
         let events = FlutterEventChannel(
             name: "vpn_plugin_event_channel", binaryMessenger: messenger)

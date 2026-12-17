@@ -21,6 +21,8 @@ PODS:
     - TrustTunnelClient
   - window_manager (0.2.0):
     - FlutterMacOS
+  - workmanager_apple (0.0.1):
+    - FlutterMacOS
 
 DEPENDENCIES:
   - app_links (from `Flutter/ephemeral/.symlinks/plugins/app_links/macos`)
@@ -34,6 +36,7 @@ DEPENDENCIES:
   - url_launcher_macos (from `Flutter/ephemeral/.symlinks/plugins/url_launcher_macos/macos`)
   - vpn_plugin (from `Flutter/ephemeral/.symlinks/plugins/vpn_plugin/macos`)
   - window_manager (from `Flutter/ephemeral/.symlinks/plugins/window_manager/macos`)
+  - workmanager_apple (from `Flutter/ephemeral/.symlinks/plugins/workmanager_apple/macos`)
 
 EXTERNAL SOURCES:
   app_links:
@@ -58,6 +61,8 @@ EXTERNAL SOURCES:
     :path: Flutter/ephemeral/.symlinks/plugins/vpn_plugin/macos
   window_manager:
     :path: Flutter/ephemeral/.symlinks/plugins/window_manager/macos
+  workmanager_apple:
+    :path: Flutter/ephemeral/.symlinks/plugins/workmanager_apple/macos
 
 SPEC CHECKSUMS:
   app_links: 05a6ec2341985eb05e9f97dc63f5837c39895c3f
@@ -67,11 +72,12 @@ SPEC CHECKSUMS:
   screen_retriever_macos: c5508cc3c66ff0d4db650480cf0ab691e220d933
   shared_preferences_foundation: 7036424c3d8ec98dfe75ff1667cb0cd531ec82bb
   tray_manager: ba21ca14c7c3af1da04e6efcf0c1ee0b042e7ed0
-  TrustTunnelClient: a9c5826dce47a744daf89d253a73476cad9a5ceb
+  TrustTunnelClient: 044589b16d662b85721cb8dc0deb86a2c807c82e
   url_launcher_macos: f87a979182d112f911de6820aefddaf56ee9fbfd
   vpn_plugin: 39c007f1c0d89394e9446539110f46a63caf53c6
   window_manager: 749451531a8cfb273dca203d66a9e53b0ca4adaa
+  workmanager_apple: 573f1503f9752eadd70a35bb478dfd2a103c4d18
 
 PODFILE CHECKSUM: f9a74aa5bb75efcd6b97f11abd1096902b27acab
 
-COCOAPODS: 1.17.0
+COCOAPODS: 1.16.2
