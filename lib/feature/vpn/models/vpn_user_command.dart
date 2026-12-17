@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:trusttunnel/data/model/server_data.dart';
+import 'package:trusttunnel/feature/vpn/models/vpn_endpoint_lookup.dart';
 
 /// Preparation of one connection; its submitted native operation is tracked separately.
 enum VpnConnectionStage {
@@ -26,12 +28,20 @@ final class VpnUserCommand {
   final bool fallIntoRecovery;
   final bool isFromAutomaticLaunch;
 
+  /// Progress of the optional endpoint lookup.
+  final VpnEndpointLookup endpointLookup;
+
+  /// The prepared endpoint if promotion must wait for the active session.
+  final ServerData? endpointOverride;
+
   const VpnUserCommand({
     required this.requestId,
     required this.serverId,
     required this.stage,
     this.fallIntoRecovery = false,
     this.isFromAutomaticLaunch = false,
+    this.endpointLookup = VpnEndpointLookup.completed,
+    this.endpointOverride,
   });
 
   bool get isSavingSelection =>
@@ -44,6 +54,8 @@ final class VpnUserCommand {
     stage,
     fallIntoRecovery,
     isFromAutomaticLaunch,
+    endpointLookup,
+    endpointOverride,
   ]);
 
   @override
@@ -54,10 +66,18 @@ final class VpnUserCommand {
           serverId == other.serverId &&
           stage == other.stage &&
           fallIntoRecovery == other.fallIntoRecovery &&
-          isFromAutomaticLaunch == other.isFromAutomaticLaunch;
+          isFromAutomaticLaunch == other.isFromAutomaticLaunch &&
+          endpointLookup == other.endpointLookup &&
+          endpointOverride == other.endpointOverride;
 
   @override
   String toString() => 'VpnUserCommand(id: $requestId, server: $serverId, stage: $stage)';
+
+  /// Continues with the primary endpoint when the lookup returned null or timed out.
+  VpnUserCommand onConnectionEndpointLoaded(ServerData? endpoint) => copyWith(
+    endpointLookup: VpnEndpointLookup.completed,
+    endpointOverride: endpoint,
+  );
 
   VpnUserCommand onSelectionSaved() => copyWith(
     stage: switch (stage) {
@@ -75,11 +95,18 @@ final class VpnUserCommand {
     },
   );
 
-  VpnUserCommand copyWith({VpnConnectionStage? stage, bool? fallIntoRecovery}) => VpnUserCommand(
+  VpnUserCommand copyWith({
+    VpnConnectionStage? stage,
+    bool? fallIntoRecovery,
+    VpnEndpointLookup? endpointLookup,
+    ServerData? endpointOverride,
+  }) => VpnUserCommand(
     requestId: requestId,
     serverId: serverId,
     stage: stage ?? this.stage,
     fallIntoRecovery: fallIntoRecovery ?? this.fallIntoRecovery,
     isFromAutomaticLaunch: isFromAutomaticLaunch,
+    endpointLookup: endpointLookup ?? this.endpointLookup,
+    endpointOverride: endpointOverride ?? this.endpointOverride,
   );
 }
