@@ -228,7 +228,7 @@ final class ServerSnapshot {
     ipAddress: server.serverData.ipAddress,
     domain: server.serverData.domain,
     customSni: server.serverData.customSni,
-    username: server.serverData.username,
+    username: server.serverData.subscriptionUrl == null ? server.serverData.username : '',
     vpnProtocol: server.serverData.vpnProtocol.name,
     dnsServers: server.serverData.dnsServers,
     routingProfileId: server.serverData.routingProfileId,
