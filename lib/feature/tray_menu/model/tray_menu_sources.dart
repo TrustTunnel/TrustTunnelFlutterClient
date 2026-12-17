@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:trusttunnel/data/model/vpn_state.dart';
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope_controller.dart';
 import 'package:trusttunnel/feature/settings/app_logging/widgets/scope/app_logging_scope_controller.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/scope/app_version_and_updating_scope_controller.dart';
@@ -19,12 +20,11 @@ final class TrayMenuSources implements ValueListenable<TrayMenuState> {
     required this._serversScopeController,
     required this._appLoggingScopeController,
   }) : _sources = Listenable.merge([
-         _vpnScopeController,
          _serversScopeController,
          _appLoggingScopeController,
        ]);
 
-  final Map<VoidCallback, VoidCallback> _updateListeners = {};
+  final Map<VoidCallback, ({VoidCallback vpn, VoidCallback updates})> _filteredListeners = {};
 
   @override
   TrayMenuState get value => TrayMenuState(
@@ -42,6 +42,17 @@ final class TrayMenuSources implements ValueListenable<TrayMenuState> {
   @override
   void addListener(VoidCallback listener) {
     _sources.addListener(listener);
+    final vpn = _vpnScopeController;
+    ({VpnState state, String? serverId}) previousSession = (state: vpn.state, serverId: vpn.activeServerId);
+
+    void onVpnChanged() {
+      final session = (state: vpn.state, serverId: vpn.activeServerId);
+      if (session != previousSession) {
+        previousSession = session;
+        listener();
+      }
+    }
+
     bool previousUpdateIndicator = _updatesController.showUpdateIndicator;
 
     void onUpdateChanged() {
@@ -54,16 +65,18 @@ final class TrayMenuSources implements ValueListenable<TrayMenuState> {
       listener();
     }
 
-    _updateListeners[listener] = onUpdateChanged;
+    _filteredListeners[listener] = (vpn: onVpnChanged, updates: onUpdateChanged);
+    vpn.addListener(onVpnChanged);
     _updatesController.addListener(onUpdateChanged);
   }
 
   @override
   void removeListener(VoidCallback listener) {
     _sources.removeListener(listener);
-    final void Function()? updateListener = _updateListeners.remove(listener);
-    if (updateListener != null) {
-      _updatesController.removeListener(updateListener);
+    final callbacks = _filteredListeners.remove(listener);
+    if (callbacks != null) {
+      _vpnScopeController.removeListener(callbacks.vpn);
+      _updatesController.removeListener(callbacks.updates);
     }
   }
 }
