@@ -3,6 +3,7 @@ import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/common/extensions/theme_extensions.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 import 'package:trusttunnel/widgets/custom_alert_dialog.dart';
 
 class RoutingDeleteProfileDialog extends StatelessWidget {
@@ -51,6 +52,9 @@ class RoutingDeleteProfileDialog extends StatelessWidget {
       context.pop();
     }
 
-    context.showInfoSnackBar(message: context.ln.profileDeletedSnackbar(profileName));
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.routing,
+      message: context.ln.profileDeletedSnackbar(profileName),
+    );
   }
 }
