@@ -180,12 +180,11 @@ class _NavigationScreenState extends State<NavigationScreen> {
           onGenerateInitialRoutes: (_, _) => [
             PageRouteBuilder(
               settings: AppRoutes.servers.settings,
-              pageBuilder:
-                  (
-                    context,
-                    animation,
-                    secondaryAnimation,
-                  ) => const ServersScreen(),
+              pageBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+              ) => const ServersScreen(),
               transitionDuration: Duration.zero,
               reverseTransitionDuration: Duration.zero,
             ),
