@@ -13,5 +13,12 @@ class MigrationsV7 implements Migrations {
     await m.addColumn(servers, servers.subscriptionLastFetchedAt);
     await m.addColumn(servers, servers.skipVerification);
     await m.addColumn(servers, servers.antiDpi);
+    await m.addColumn(servers, servers.pendingSubscriptionEndpoint);
+    await m.addColumn(servers, servers.pendingSubscriptionApplyFailed);
+    await m.addColumn(servers, servers.subscriptionLastAttemptAt);
+    await m.addColumn(servers, servers.subscriptionCycleStartedAt);
+    await m.addColumn(servers, servers.subscriptionFailureCount);
+    await m.addColumn(servers, servers.subscriptionLastError);
+    await m.addColumn(servers, servers.subscriptionFailureInterval);
   }
 }
