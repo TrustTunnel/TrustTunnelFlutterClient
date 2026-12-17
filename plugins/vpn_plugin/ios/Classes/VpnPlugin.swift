@@ -1,4 +1,5 @@
 import Flutter
+import Foundation
 import TrustTunnelClient
 import VpnClientFramework
 
@@ -18,6 +19,9 @@ public class VpnPlugin: NSObject, FlutterPlugin {
 
         let deepLinkImpl = IDeepLinkImpl()
         IDeepLinkSetup.setUp(binaryMessenger: messenger, api: deepLinkImpl)
+
+        let subscriptionImpl = ISubscriptionImpl()
+        ISubscriptionSetup.setUp(binaryMessenger: messenger, api: subscriptionImpl)
 
         let events = FlutterEventChannel(
             name: "vpn_plugin_event_channel", binaryMessenger: messenger)
@@ -142,5 +146,47 @@ final class IDeepLinkImpl : NSObject, IDeepLink {
 
     func encode(endpointToml: String) throws -> String {
         return try TrustTunnelDeepLink.encodeDeeplink(_: endpointToml)
+    }
+}
+
+final class ISubscriptionImpl : NSObject, ISubscription {
+    private static let maxConcurrentFetches = 4
+    private static let internalErrorCode = "internal_error"
+
+    private let queue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.name = "com.adguard.trusttunnel.vpn_plugin.subscription"
+        queue.qualityOfService = .utility
+        queue.maxConcurrentOperationCount = ISubscriptionImpl.maxConcurrentFetches
+        return queue
+    }()
+
+    func fetchAndApply(
+        endpointToml: String,
+        completion: @escaping (Result<String, Error>) -> Void
+    ) {
+        queue.addOperation {
+            let result: Result<String, Error>
+            do {
+                result = .success(try TrustTunnelSubscription.fetchAndApply(endpointToml))
+            } catch let error as NSError {
+                // Forward the adapter's stable error code and diagnostic message to Flutter.
+                // The code is carried in the error user info under the subscription error code key.
+                let code = error.userInfo[TrustTunnelSubscriptionErrorCodeKey] as? String
+                    ?? ISubscriptionImpl.internalErrorCode
+                result = .failure(PigeonError(
+                    code: code,
+                    message: error.localizedDescription,
+                    details: nil))
+            } catch {
+                result = .failure(PigeonError(
+                    code: ISubscriptionImpl.internalErrorCode,
+                    message: error.localizedDescription,
+                    details: nil))
+            }
+            DispatchQueue.main.async {
+                completion(result)
+            }
+        }
     }
 }
