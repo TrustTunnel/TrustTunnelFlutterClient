@@ -15,6 +15,7 @@
 #include "trusttunnel/trusttunnel.h"
 #include "trusttunnel/trusttunnel_deeplink.h"
 #include "trusttunnel/trusttunnel_service.h"
+#include "trusttunnel/trusttunnel_subscription.h"
 #include "trusttunnel_stub_state.h"
 
 #include <cstdlib>
@@ -63,6 +64,12 @@ void TrusttunnelStubState::Reset() {
     encode_call_count = 0;
     last_encode_toml.clear();
     encode_result.clear();
+
+    subscription_call_count = 0;
+    last_subscription_endpoint_toml.clear();
+    subscription_result.clear();
+    subscription_error_code = "subscription-fetch-failed";
+    subscription_error_message = "Failed to fetch and apply the subscription.";
 }
 
 TrusttunnelStubState& TrusttunnelStubState::Instance() {
@@ -86,6 +93,14 @@ static char* DupStubResult(const std::string& result) {
     }
     return copy;
 }
+
+// Concrete definition of the opaque trusttunnel_subscription_error type
+// declared by trusttunnel/trusttunnel_subscription.h. Only the stubs and the
+// error getters touch the layout; the plugin code treats it as opaque.
+struct SubscriptionFfiError {
+    std::string code;
+    std::string message;
+};
 
 // ---------------------------------------------------------------------------
 // Stub implementations
@@ -193,5 +208,39 @@ char* trusttunnel_encode_deeplink(const char* endpoint_toml) {
 }
 
 void trusttunnel_free_deeplink_string(char* str) { std::free(str); }
+
+// Stubs for the subscription API used by SubscriptionImpl. Tests control the
+// result through TrusttunnelStubState::subscription_result; an empty result
+// makes the call fail, matching the native API's NULL-on-error contract. On
+// failure the stub fills *out_error with the configured error code/message so
+// the plugin can forward them to Flutter.
+char* trusttunnel_fetch_and_apply_subscription(
+        const char* endpoint_toml, trusttunnel_subscription_error** out_error) {
+    auto& s = g_stub;
+    s.subscription_call_count++;
+    s.last_subscription_endpoint_toml = endpoint_toml ? endpoint_toml : "";
+    char* result = DupStubResult(s.subscription_result);
+    if (result == nullptr && out_error != nullptr) {
+        *out_error = new SubscriptionFfiError{
+                s.subscription_error_code, s.subscription_error_message};
+    }
+    return result;
+}
+
+void trusttunnel_free_subscription_string(char* str) { std::free(str); }
+
+const char* trusttunnel_get_subscription_error_code(
+        const trusttunnel_subscription_error* error) {
+    return error != nullptr ? error->code.c_str() : "internal_error";
+}
+
+const char* trusttunnel_get_subscription_error_message(
+        const trusttunnel_subscription_error* error) {
+    return error != nullptr ? error->message.c_str() : "unknown error";
+}
+
+void trusttunnel_free_subscription_error(trusttunnel_subscription_error* error) {
+    delete error;
+}
 
 } // extern "C"

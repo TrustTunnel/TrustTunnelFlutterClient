@@ -21,6 +21,7 @@ set(PLUGIN_NAME "vpn_plugin_plugin")
 list(APPEND PLUGIN_SOURCES
   "background_worker.cpp"
   "background_worker.h"
+  "logging.h"
   "runner/platform_api.g.cpp"
   "runner/platform_api.g.h"
   "vpn_plugin.cpp"
@@ -70,7 +71,7 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE flutter flutter_wrapper_plugin)
 target_link_libraries(${PLUGIN_NAME} PRIVATE Shell32 Ole32)
 
 # === Download and use prebuilt TrustTunnelClientWindows ===
-set(TRUSTTUNNEL_CLIENT_VERSION "1.3.0-rc.3")
+set(TRUSTTUNNEL_CLIENT_VERSION "1.3.2-rc.3")
 
 # Determine the archive architecture from the Visual Studio target platform.
 # CMAKE_SYSTEM_PROCESSOR may identify the host instead of the target.
