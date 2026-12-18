@@ -293,6 +293,7 @@
   "serverLinkInvalid": "Use a tt:// or https:// link",
   "serverLinkContinue": "Continue",
   "serverLinkAddFailed": "Couldn’t add a server. Make sure the link is correct and try again",
+  "serverLinkInvalidCredentials": "The username or password for the link is incorrect",
   "serverLinkHelpTitle": "What’s a server link?",
   "serverLinkHelpText": "A tt:// link contains encoded server details. The details don’t update automatically, but you can edit them manually\n\nAn https:// link loads the server details from the link’s host. TrustTunnel can refresh them automatically to keep the details up to date",
   "serverLinkHelpDismiss": "Got it",

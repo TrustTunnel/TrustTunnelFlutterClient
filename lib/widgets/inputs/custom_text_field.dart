@@ -135,6 +135,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final bool emptyError = widget.error?.trim().isEmpty ?? false;
+
     final spellCheckConfig = widget.spellCheckService != null
         ? SpellCheckConfiguration(
             spellCheckService: widget.spellCheckService!,
@@ -211,7 +213,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
             maintainHintSize: widget.maintainHintSize,
             helperText: widget.helper,
             labelText: widget.label,
-            errorText: widget.error,
+            errorText: emptyError ? null : widget.error,
+            error: emptyError ? const SizedBox.shrink() : null,
             counter: widget.counter,
             errorMaxLines: 3,
             suffixIcon: suffixIcon,

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:trusttunnel/common/error/model/presentation_exception.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
+import 'package:trusttunnel/data/model/subscription_error_code.dart';
 import 'package:trusttunnel/data/model/subscription_exception.dart';
 
 /// The link does not match a supported input format.
@@ -20,6 +21,13 @@ final class ServerLinkImportException implements PresentationException {
   /// Retains only safe domain errors, never raw links or platform messages.
   const ServerLinkImportException({this.cause});
 
+  /// Whether the subscription rejected the supplied credentials.
+  bool get isInvalidCredentials => switch (cause) {
+    SubscriptionRefreshException(code: SubscriptionErrorCode.invalidCredentials) => true,
+    _ => false,
+  };
+
   @override
-  String toLocalizedString(BuildContext context) => context.ln.serverLinkAddFailed;
+  String toLocalizedString(BuildContext context) =>
+      isInvalidCredentials ? context.ln.serverLinkInvalidCredentials : context.ln.serverLinkAddFailed;
 }

@@ -65,7 +65,7 @@ class _ServersCardState extends State<ServersCard> {
       subtitle: serverData.ipAddress,
       subtitleTrailing: automaticRefreshEnabled
           ? Padding(
-              padding: EdgeInsets.only(top: context.isMobileBreakpoint ? 0 : 5),
+              padding: context.isMobileBreakpoint ? EdgeInsets.zero : const EdgeInsets.symmetric(vertical: 5),
               child: Text(
                 context.ln.subscriptionAutoRefreshCard,
                 style: context.textTheme.bodyMedium?.copyWith(color: context.colors.neutralLight),
