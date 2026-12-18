@@ -327,13 +327,8 @@ class _ServerDetailsFormState extends State<ServerDetailsForm> {
         value: _formData.ipv6,
         title: Text(
           context.ln.ipv6Label,
-          style: _isManagedBySubscription ? TextStyle(color: context.colors.neutralBlack) : null,
+          style: context.theme.listTileTheme.titleTextStyle,
         ),
-        fillColor: _isManagedBySubscription
-            ? WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected) ? context.colors.blend3 : null,
-              )
-            : null,
         contentPadding: const EdgeInsets.all(4),
         onChanged: _isManagedBySubscription ? null : (value) => _onDataChanged(context, enableIpv6: value),
       ),

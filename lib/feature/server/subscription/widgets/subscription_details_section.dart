@@ -5,7 +5,7 @@ import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/data/model/subscription_url.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/subscription_details_scope.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/subscription_details_scope_controller.dart';
-import 'package:trusttunnel/widgets/buttons/custom_icon_button.dart';
+import 'package:trusttunnel/widgets/buttons/animated_refresh_button.dart';
 import 'package:trusttunnel/widgets/custom_icon.dart';
 
 /// Shows the subscription link and the refresh command on the server form.
@@ -221,20 +221,16 @@ class _SubscriptionRefreshTile extends StatelessWidget {
         ),
         Semantics(
           label: context.ln.subscriptionRefresh,
-          child: CustomIconButton.square(
-            size: 48,
-            icon: AssetIcons.update,
-            color: controller.loading ? context.colors.contrast4 : context.colors.neutralBlack,
-            onPressed: controller.loading
-                ? null
-                : () => controller.refresh(
-                    serverId,
-                    onUpdated: () {
-                      if (context.mounted && ModalRoute.of(context)?.isCurrent == true) {
-                        context.showInfoSnackBar(message: context.ln.subscriptionDetailsUpdated);
-                      }
-                    },
-                  ),
+          child: AnimatedRefreshButton(
+            loading: controller.loading,
+            onPressed: () => controller.refresh(
+              serverId,
+              onUpdated: () {
+                if (context.mounted && ModalRoute.of(context)?.isCurrent == true) {
+                  context.showInfoSnackBar(message: context.ln.subscriptionDetailsUpdated);
+                }
+              },
+            ),
           ),
         ),
       ],
