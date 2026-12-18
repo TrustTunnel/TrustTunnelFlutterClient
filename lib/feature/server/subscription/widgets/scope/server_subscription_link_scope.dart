@@ -86,8 +86,6 @@ class _ServerSubscriptionLinkScopeState extends State<ServerSubscriptionLinkScop
   void submitLink({void Function(DomainException)? onError, required String link}) =>
       _controller.submitLink(onError: onError, link: link);
 
-
-
   @override
   void dispose() {
     _controller.dispose();
