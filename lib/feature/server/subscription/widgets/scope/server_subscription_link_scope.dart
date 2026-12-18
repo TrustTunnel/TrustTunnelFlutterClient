@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:trusttunnel/common/controller/widget/state_consumer.dart';
-import 'package:trusttunnel/common/error/model/presentation_exception.dart';
+import 'package:trusttunnel/common/error/model/domain_exception.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/data/model/server_data.dart';
@@ -45,13 +45,7 @@ class _ServerSubscriptionLinkScopeState extends State<ServerSubscriptionLinkScop
   late final ServerSubscriptionLinkController _controller;
 
   @override
-  bool get enteringCredentials => _controller.state.credentialsServerData != null;
-
-  @override
   bool get loading => _controller.state.loading;
-
-  @override
-  PresentationException? get error => _controller.state.error;
 
   @override
   void initState() {
@@ -68,10 +62,11 @@ class _ServerSubscriptionLinkScopeState extends State<ServerSubscriptionLinkScop
       initialSubscriptionData: widget.initialSubscriptionData,
     );
 
-    if (widget.initialSubscriptionData != null) {
+    final initialSubscriptionUrl = widget.initialSubscriptionData?.subscriptionUrl;
+    if (initialSubscriptionUrl != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          _controller.openInitialSubscription();
+          _controller.submitLink(link: initialSubscriptionUrl.requestUri.toString());
         }
       });
     }
@@ -82,33 +77,16 @@ class _ServerSubscriptionLinkScopeState extends State<ServerSubscriptionLinkScop
     controller: _controller,
     builder: (context, state, _) => _InheritedServerSubscriptionLinkScope(
       controller: this,
-      enteringCredentials: state.credentialsServerData != null,
       loading: state.loading,
-      error: state.error,
       child: widget.child,
     ),
   );
 
   @override
-  void submitLink(String input) => _controller.submitLink(input);
+  void submitLink({void Function(DomainException)? onError, required String link}) =>
+      _controller.submitLink(onError: onError, link: link);
 
-  @override
-  void submitCredentials({
-    required String username,
-    required String password,
-  }) => _controller.submitCredentials(
-    username: username,
-    password: password,
-  );
 
-  @override
-  void linkChanged() => _controller.linkChanged();
-
-  @override
-  void credentialsChanged() => _controller.credentialsChanged();
-
-  @override
-  void returnToLink() => _controller.returnToLink();
 
   @override
   void dispose() {
@@ -119,19 +97,14 @@ class _ServerSubscriptionLinkScopeState extends State<ServerSubscriptionLinkScop
 
 class _InheritedServerSubscriptionLinkScope extends InheritedWidget {
   final ServerSubscriptionLinkScopeController controller;
-  final bool enteringCredentials;
   final bool loading;
-  final PresentationException? error;
 
   const _InheritedServerSubscriptionLinkScope({
     required this.controller,
-    required this.enteringCredentials,
     required this.loading,
-    required this.error,
     required super.child,
   });
 
   @override
-  bool updateShouldNotify(_InheritedServerSubscriptionLinkScope oldWidget) =>
-      enteringCredentials != oldWidget.enteringCredentials || loading != oldWidget.loading || error != oldWidget.error;
+  bool updateShouldNotify(_InheritedServerSubscriptionLinkScope oldWidget) => loading != oldWidget.loading;
 }

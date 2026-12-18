@@ -1,30 +1,10 @@
-import 'package:trusttunnel/common/error/model/presentation_exception.dart';
+import 'package:trusttunnel/common/error/model/domain_exception.dart';
 
 /// The fields and commands available to the link form.
 abstract interface class ServerSubscriptionLinkScopeController {
-  /// Whether the form shows the credential fields.
-  bool get enteringCredentials;
+  /// Whether the controller is importing the link or adding the subscription.
+  abstract final bool loading;
 
-  /// Whether the controller is processing a link or credentials.
-  bool get loading;
-
-  /// The error for the current step, or null if there is no error.
-  PresentationException? get error;
-
-  /// Processes [input] or retries the system link that opened the form.
-  void submitLink(String input);
-
-  /// Adds the subscription with the supplied credentials.
-  ///
-  /// Two empty fields send the URL without extra credentials.
-  void submitCredentials({required String username, required String password});
-
-  /// Clears link feedback and discards the original system link data.
-  void linkChanged();
-
-  /// Clears credential feedback.
-  void credentialsChanged();
-
-  /// Returns to the link field.
-  void returnToLink();
+  /// Validates [link] and imports its configuration or adds the subscription server.
+  void submitLink({void Function(DomainException)? onError, required String link});
 }

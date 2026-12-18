@@ -113,14 +113,22 @@ class _CustomTextFieldState extends State<CustomTextField> {
   void initState() {
     super.initState();
     _scrollController = ScrollController();
-    _controller = widget.controller ?? TextEditingController();
-    _controller.text = widget.value ?? '';
+    final controller = widget.controller;
+    if (controller == null) {
+      _controller = TextEditingController(text: widget.value ?? '');
+    } else {
+      _controller = controller;
+    }
     _focusNode = FocusScopeNode(traversalEdgeBehavior: TraversalEdgeBehavior.parentScope);
   }
 
   @override
   void didUpdateWidget(CustomTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (widget.controller != null) {
+      return;
+    }
 
     final newText = widget.value;
 

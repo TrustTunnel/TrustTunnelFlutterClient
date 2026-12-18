@@ -12,6 +12,7 @@ abstract final class AppRoutes {
   static const AppRoute serverDetails = AppRoute('ServerDetailsPopUp');
   static const AppRoute serverAddChoice = AppRoute('ServerAddChoiceScreen');
   static const AppRoute serverSubscriptionLink = AppRoute('ServerSubscriptionLinkScreen');
+  static const AppRoute serverSubscriptionCredentials = AppRoute('ServerSubscriptionCredentialsScreen');
   static const AppRoute subscriptionRefreshSettings = AppRoute('SubscriptionRefreshSettingsScreen');
 
   static AppRoute byNavigationIndex(int selectedIndex) => switch (selectedIndex) {
