@@ -30,6 +30,8 @@ import 'package:pigeon/pigeon.dart';
     cppOptions: CppOptions(namespace: 'vpn_plugin'),
     cppHeaderOut: 'windows/runner/platform_api.g.h',
     cppSourceOut: 'windows/runner/platform_api.g.cpp',
+    gobjectHeaderOut: 'linux/platform_api.g.h',
+    gobjectSourceOut: 'linux/platform_api.g.cc',
     kotlinOut: 'android/src/main/kotlin/com/adguard/trusttunnel/vpn_plugin/PlatformApi.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'com.adguard.trusttunnel.vpn_plugin',
