@@ -62,6 +62,17 @@ struct TrusttunnelStubState {
     std::string last_encode_toml;
     std::string encode_result;
 
+    // trusttunnel_fetch_and_apply_subscription
+    // An empty subscription_result makes the call fail (NULL), like the native
+    // API. On failure, subscription_error_code/message are reported through
+    // *out_error the way the native API reports adapter errors.
+    int subscription_call_count = 0;
+    std::string last_subscription_endpoint_toml;
+    std::string subscription_result;
+    std::string subscription_error_code = "subscription-fetch-failed";
+    std::string subscription_error_message =
+            "Failed to fetch and apply the subscription.";
+
     // Reset all state to defaults.
     void Reset();
 
