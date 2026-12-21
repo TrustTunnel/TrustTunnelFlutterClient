@@ -1,0 +1,297 @@
+{
+  "@@locale": "nl",
+  "windowMinimize": "Minimaliseren",
+  "windowMaximize": "Maximaliseren",
+  "windowRestore": "Herstellen",
+  "windowClose": "Sluiten",
+  "servers": "Servers",
+  "routing": "Routering",
+  "settings": "Instellingen",
+  "addServer": "Server toevoegen",
+  "add": "Toevoegen",
+  "editServer": "Server bewerken",
+  "serverName": "Servernaam",
+  "username": "Gebruikersnaam",
+  "enterUsername": "Voer gebruikersnaam in",
+  "password": "Wachtwoord",
+  "enterPassword": "Voer wachtwoord in",
+  "protocol": "Protocol",
+  "advanced": "Geavanceerd",
+  "tlsFingerprint": "TLS-fingerprint",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
+  "tlsFingerprintSafari": "Safari",
+  "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "Routeringsprofiel",
+  "enterDnsServerLabel": "DNS-serveradressen, één per regel",
+  "enterDnsServerHint": "IP-adres, tls://, https://, quic://, h3://, of sdns://",
+  "enterDnsServerHelper": "Indien niet opgegeven, wordt 46.243.231.30 (AdGuard DNS zonder filtering) gebruikt",
+  "enterIpAddressLabel": "Adres",
+  "enterIpAddressHint": "IPv4/IPv6 of domein",
+  "enterIpAddressHelper": "Als er geen poort is opgegeven, wordt poort 443 gebruikt",
+  "enterDomainLabel": "Domeinnaam uit het servercertificaat",
+  "enterDomainHint": "Domein of IP-adres",
+  "defaultProfile": "Standaardprofiel",
+  "newRoutingProfileName": "{number, plural, =0{Profiel} other{Profiel {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "Je eerste server aanmaken",
+  "serversEmptyDescription": "Maak een server aan voor veilige en anonieme gegevensoverdracht",
+  "create": "Aanmaken",
+  "save": "Opslaan",
+  "unknownError": "Onbekende fout",
+  "nameAlreadyExistError": "Deze naam is al in gebruik",
+  "ipAddressWrongFieldError": "Gebruik het formaat x.x.x.x of x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "Gebruik een domeinnaam of IP-adres",
+  "dnsServersWrongFieldError": "Gebruik IP-adressen, tls://, https://, quic://, h3:// of sdns://",
+  "urlWrongFieldError": "Controleer de URL: deze lijkt onjuist",
+  "pleaseFillField": "Gelieve dit veld in te vullen",
+  "editProfileName": "Naam bewerken",
+  "deleteProfile": "Profiel verwijderen",
+  "deleteProfileDialogTitle": "Profiel verwijderen?",
+  "addProfile": "Profiel toevoegen",
+  "enterRulesHint": "Routeringsregels kunnen van de volgende typen zijn:\n- Domeinen van elk niveau\n- IP-adres\n- IP-adres met poort\n- IP-adres met een masker",
+  "changeDefaultRoutingMode": "Standaardroutering wijzigen",
+  "deleteAllRules": "Alle regels verwijderen",
+  "deleteAllRulesDialogTitle": "Alle regels verwijderen?",
+  "cancel": "Annuleren",
+  "delete": "Verwijderen",
+  "deleteAllRulesDialogDescription": "Alle regels van {profileName} worden verwijderd",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} zal worden verwijderd",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "Al het verkeer wordt standaard volgens deze regel gerouteerd",
+  "discardChanges": "Wijzigingen negeren",
+  "discardChangesDialogTitle": "Wijzigingen negeren?",
+  "discardChangesDialogDescription": "Weet je zeker dat je alle wijzigingen wilt negeren?",
+  "about": "Over",
+  "connectionLog": "Verbindingslogboek",
+  "excludedRoutes": "Uitgesloten routes",
+  "github": "Github",
+  "typeSomething": "Typ iets",
+  "deleteServerDialogTitle": "Server verwijderen?",
+  "deleteServerDescription": "De server <b>{serverName}</b> wordt verwijderd",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "Server <b>{serverName}</b> verwijderd",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "Profiel <b>{profileName}</b> verwijderd",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changesSavedSnackbar": "Wijzigingen opgeslagen",
+  "serverCreatedSnackbar": "Server <b>{serverName}</b> aangemaakt",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "Profiel <b>{profileName}</b> aangemaakt",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "Alle regels verwijderd",
+  "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "Bypass",
+  "vpn": "VPN",
+  "profileNameLabel": "Profielnaam",
+  "customSniLabel": "Aangepaste SNI",
+  "customSniHint": "voorbeeld.com",
+  "customSniWrongFieldError": "Gebruik de indeling voorbeeld@com",
+  "tlsAuthenticationType": "TLS-authenticatietype",
+  "tlsAuthenticationClientRandom": "Client Random",
+  "tlsAuthenticationClientRandomAuthKey": "Client Random-authenticatiesleutel",
+  "clientRandomAuthKeyLabel": "Client Random authenticatiesleutel, hexadecimale reeks",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Maximale lengte — 64 tekens",
+  "clientRandomAuthKeySlashError": "Auth-sleutel ondersteunt geen waarden met “/”",
+  "clientRandomLabel": "Client Random, hexadecimale reeks",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Maximale lengte — 64 tekens",
+  "pemLabel": "Zelfondertekend certificaat, PEM-bestand",
+  "importHint": "Importeren",
+  "ipv6Label": "IPv6-verbindingen via de server toestaan",
+  "tlsOutOfBoundsError": "Masker en waarde moeten dezelfde lengte hebben",
+  "tlsWrongFieldError": "Hex-reeks staat alleen tekens 0-9, a-f toe",
+  "tlsWrongValueError": "Waarde moet een even aantal tekens hebben",
+  "tlsWrongMaskError": "Masker en waarde moeten een even aantal tekens hebben",
+  "somethingWentWrongSnackbar": "Er is iets misgegaan. Probeer het later opnieuw",
+  "appLogging": "App-logboekregistratie",
+  "downloadAppLogs": "App-logboeken en systeeminfo exporteren",
+  "loggingLevel": "Logboekregistratie niveau",
+  "loggingLevelBasic": "Standaard",
+  "loggingLevelDetailed": "Foutopsporing",
+  "loggingLevelDetailedDescription": "Registreert extra gebeurtenissen. Wordt gebruikt om problemen vast te stellen",
+  "sensitiveData": "Gevoelige gegevens",
+  "sensitiveDataExcluded": "Gestript",
+  "sensitiveDataExcludedDescription": "Gevoelige gegevens worden niet geregistreerd",
+  "sensitiveDataIncluded": "Inbegrepen",
+  "sensitiveDataIncludedDescription": "Logbestanden kunnen gevoelige gegevens bevatten. Wachtwoorden en links voor servertoegang worden nooit geregistreerd",
+  "changeSensitiveDataLoggingDialogTitle": "Je logbestanden kunnen gevoelige gegevens bevatten",
+  "changeSensitiveDataLoggingDialogDescription": "We raden aan om de logbestanden van de app te verwijderen om eventuele gevoelige gegevens te wissen voordat je overstapt naar Stripped",
+  "continueAnyway": "Toch doorgaan",
+  "deleteLogs": "Logbestanden verwijderen",
+  "share": "Delen",
+  "exportCanceledSnackbar": "Exporteren geannuleerd",
+  "deleteAppLogs": "App-logbestanden verwijderen",
+  "deleteAppLogsDialogTitle": "App-logbestanden verwijderen?",
+  "deleteAppLogsDialogDescription": "De app-logbestanden worden gewist. Hierbij worden je app-instellingen of het verbindingslogboek niet verwijderd.",
+  "appLogsDeletedSnackbar": "App-logbestanden verwijderd",
+  "appLogsExportedSnackbar": "App-logbestanden geëxporteerd",
+  "exportingLogs": "Logboeken exporteren…",
+  "connectionLogEmptyTitle": "Nog geen verbindingen",
+  "connectionLogEmptyDescription": "Het verbindingslogboek laat zien waar je verkeer naartoe gaat en hoe het wordt gerouteerd. Maak verbinding met je server en open een website om het eerste record toe te voegen",
+  "exitDialogTitle": "TrustTunnel afsluiten?",
+  "exitDialogDescription": "Hiermee verbreek je de verbinding met de actieve server",
+  "quit": "Afsluiten",
+  "dontQuit": "Niet afsluiten",
+  "trayStatus": "Status: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "trayStatusConnected": "Verbonden",
+  "trayStatusConnecting": "Verbinden…",
+  "trayStatusDisconnected": "Verbinding verbroken",
+  "connect": "Verbinden",
+  "disconnect": "Verbinding verbreken",
+  "connectTo": "Verbinden met",
+  "logging": "Logboekregistratie",
+  "otherServers": "Overige servers",
+  "trayOpenApp": "{appName} openen",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "{appName} afsluiten",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "Starten en verbinding maken",
+  "launch": "Starten",
+  "launchAppAtSystemLogin": "App starten bij systeemaanmelding",
+  "openHomeScreenAutomatically": "Startscherm automatisch openen",
+  "connection": "Verbinding",
+  "autoConnectOnAppLaunch": "Automatisch verbinding maken bij het starten van de app",
+  "autoConnectNoServersAdded": "Er zijn geen servers toegevoegd. Voeg een server toe om de instelling toe te passen",
+  "copyLink": "Link kopiëren",
+  "duplicate": "Dupliceren",
+  "serverLinkCopied": "Serverlink gekopieerd",
+  "serverDuplicated": "Server gedupliceerd",
+  "edit": "Bewerken",
+  "serverCopyNumberedName": "{name} {number, plural, =0{(kopie)} other{(kopie {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "App-versie",
+  "checkForUpdates": "Controleren op updates",
+  "checkingForUpdates": "Controleren op updates…",
+  "upToDate": "Je bent helemaal bij",
+  "updateVersionAvailable": "Versie {version} is beschikbaar",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel zal de verbinding met de actieve server verbreken en opnieuw opstarten om de update te installeren",
+  "updateAction": "Bijwerken",
+  "downloadingUpdate": "Versie {version} downloaden…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "Kon niet controleren op updates",
+  "updateDownloadError": "Kon de update niet downloaden",
+  "updateDownloadErrorDescription": "Controleer je internetverbinding en probeer het nog eens",
+  "updateDamagedError": "Het updatebestand is beschadigd",
+  "updatePermissionError": "Windows heeft toestemming nodig om de update te installeren",
+  "updatePermissionErrorDescription": "Klik op Ja wanneer je wordt gevraagd om wijzigingen toe te staan",
+  "updateInstallError": "Kon de update niet installeren",
+  "updatedToVersion": "Bijgewerkt naar versie {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Update beschikbaar",
+  "tryAgain": "Opnieuw proberen",
+  "general": "Algemeen"
+}
