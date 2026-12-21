@@ -34,6 +34,8 @@ class VpnPlugin :
 
     private lateinit var deepLinkImpl: DeepLinkImpl
 
+    private lateinit var subscriptionImpl: SubscriptionImpl
+
     private var pendingConfig: String? = null
     private var pendingFallIntoRecovery: Boolean = false
 
@@ -49,6 +51,10 @@ class VpnPlugin :
 
         IDeepLink.setUp(messenger, deepLinkImpl)
 
+        subscriptionImpl = SubscriptionImpl()
+
+        ISubscription.setUp(messenger, subscriptionImpl)
+
         stateChannel = EventChannel(messenger, STATE_CHANNEL_NAME).apply {
             setStreamHandler(vpnImpl)
         }
@@ -63,6 +69,9 @@ class VpnPlugin :
         queryLogChannel?.setStreamHandler(null)
         stateChannel = null
         queryLogChannel = null
+        if (::subscriptionImpl.isInitialized) {
+            subscriptionImpl.dispose()
+        }
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {

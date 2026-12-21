@@ -8,13 +8,13 @@
 #include <flutter/plugin_registrar_windows.h>
 #include <flutter/standard_method_codec.h>
 
+#include <filesystem>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <queue>
 #include <string>
-#include <thread>
-#include <filesystem>
 
 #include "background_worker.h"
 #include "runner/platform_api.g.h"
@@ -49,6 +49,39 @@ private:
     std::mutex m_mutex;
     std::unique_ptr<flutter::EventSink<flutter::EncodableValue>> m_sink;
     std::queue<flutter::EncodableValue> m_event_queue;
+};
+
+/**
+ * Implementation of the Pigeon ISubscription host API.
+ *
+ * Fetches run on a bounded BackgroundWorker, which keeps the platform UI
+ * thread responsive and allows several subscriptions to be refreshed
+ * concurrently. On plugin shutdown queued fetches are dropped and running
+ * fetches are not waited for: their results are discarded with the engine.
+ */
+class SubscriptionImpl : public ISubscription {
+public:
+    SubscriptionImpl();
+    ~SubscriptionImpl() override = default;
+
+    /**
+     * Fetch the subscription document from the URL stored in the
+     * `[endpoint.subscription]` table and merge it back into the endpoint.
+     *
+     * The request runs asynchronously on the subscription worker; |result| is
+     * invoked from a worker thread when the request completes.
+     *
+     * @param endpoint_toml An `[endpoint]` TOML section holding the
+     *        subscription URL.
+     * @param result Callback receiving the updated `[endpoint]` TOML section,
+     *        or an error if the subscription cannot be fetched or applied.
+     */
+    void FetchAndApply(
+            const std::string& endpoint_toml,
+            std::function<void(ErrorOr<std::string> reply)> result) override;
+
+private:
+    BackgroundWorker m_worker;
 };
 
 /**
@@ -198,6 +231,7 @@ private:
     UIThreadDispatcher m_dispatcher;
     BackgroundWorker m_worker;
     DeepLinkImpl m_deep_link_impl;
+    SubscriptionImpl m_subscription_impl;
 
     std::unique_ptr<flutter::EventChannel<flutter::EncodableValue>>
             m_state_channel;
