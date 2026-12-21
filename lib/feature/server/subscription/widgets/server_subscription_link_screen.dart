@@ -56,25 +56,33 @@ class _ServerSubscriptionLinkScreenState extends State<ServerSubscriptionLinkScr
     },
     child: ValueListenableBuilder<String?>(
       valueListenable: _stackIndexNotifier,
-      builder: (context, parsedLink, _) => IndexedStack(
-        index: parsedLink == null ? 0 : 1,
-        children: [
-          _ServerSubscriptionLinkForm(
-            initialLink: widget.initialSubscriptionData?.subscriptionUrl?.displayUri.toString() ?? '',
-            onAuthorizationRequired: (link) {
-              _stackIndexNotifier.value = link;
-            },
-          ),
-          PopScope(
-            key: ValueKey(parsedLink),
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) => _stackIndexNotifier.value = null,
-            child: ServerSubscriptionCredentialsScreen(
-              link: parsedLink ?? '',
+      builder: (context, parsedLink, _) {
+        final index = parsedLink == null ? 0 : 1;
+
+        return IndexedStack(
+          index: index,
+          children: [
+            _ServerSubscriptionLinkForm(
+              initialLink: widget.initialSubscriptionData?.subscriptionUrl?.displayUri.toString() ?? '',
+              onAuthorizationRequired: (link) {
+                _stackIndexNotifier.value = link;
+              },
             ),
-          ),
-        ],
-      ),
+            PopScope(
+              canPop: index == 0,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) {
+                  _stackIndexNotifier.value = null;
+                }
+              },
+              child: ServerSubscriptionCredentialsScreen(
+                key: ValueKey(parsedLink),
+                link: parsedLink ?? '',
+              ),
+            ),
+          ],
+        );
+      },
     ),
   );
 
