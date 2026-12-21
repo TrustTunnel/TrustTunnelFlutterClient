@@ -28,8 +28,11 @@ class LanguageScreen extends StatelessWidget {
             final locale = localeScope.locales[index];
             final isUnsupportedSystemLocale = locale == LocaleType.system && !localeScope.isSystemLocaleSupported;
 
-            return CustomRadioListTile<LocaleType>(
-              title: locale.toDisplayName(context, systemLocaleName: localeScope.systemLocaleName),
+            return CustomRadioListTile<LocaleType>.titleWidget(
+              titleWidget: Text(
+                locale.toDisplayName(context, systemLocaleName: localeScope.systemLocaleName),
+                locale: locale != LocaleType.system ? locale.value : null,
+              ),
               value: locale,
               subTitle: isUnsupportedSystemLocale ? context.ln.systemLanguageUnsupportedDescription : null,
               groupValue: localeScope.pickedLocale,
