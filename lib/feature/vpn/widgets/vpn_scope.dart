@@ -3,6 +3,7 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:adguard_logger/adguard_logger.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:trusttunnel/data/model/vpn_log.dart';
 import 'package:trusttunnel/data/model/vpn_state.dart';
@@ -237,6 +238,37 @@ class _VpnScopeState extends State<VpnScope> with VpnScopeExitHandlingMixin<VpnS
   /// to show feedback for both background updates and failed exit requests.
   final _VpnOperationErrorNotifier _operationErrorNotifier = _VpnOperationErrorNotifier();
 
+  static const _tileChannel = MethodChannel('trusttunnel/quick_settings');
+  bool? _reportedTileState;
+  bool? _tileRequest;
+
+  void _reportTileState() {
+    final active = state != VpnState.disconnected;
+    if (active == _reportedTileState) return;
+    _reportedTileState = active;
+    unawaited(_tileChannel.invokeMethod<void>('setActive', active));
+  }
+
+  Future<void> _takeTileRequest() async {
+    final request = await _tileChannel.invokeMethod<bool>('takeRequest');
+    if (!mounted || request == null) return;
+    _tileRequest = request;
+    _applyTileRequest();
+  }
+
+  void _applyTileRequest() {
+    final connect = _tileRequest;
+    final sources = _configurationSources;
+    if (connect == null || sources == null || (connect && sources.loading)) return;
+    _tileRequest = null;
+    if (!connect) {
+      disconnect();
+    } else if (state == VpnState.disconnected) {
+      final server = sources.selectedServer;
+      if (server != null) connectToServer(server.id);
+    }
+  }
+
   VpnConfigurationSources? _configurationSources;
   StreamSubscription<VpnLog>? _logStreamSub;
   StreamSubscription<VpnState>? _vpnStreamSub;
@@ -304,6 +336,15 @@ class _VpnScopeState extends State<VpnScope> with VpnScopeExitHandlingMixin<VpnS
       onExitRequested: _onExitRequested,
     );
 
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      _tileChannel.setMethodCallHandler((call) async {
+        if (call.method == 'requestAvailable') await _takeTileRequest();
+      });
+      sources.addListener(_applyTileRequest);
+      _controller.addListener(_reportTileState);
+      _reportTileState();
+      unawaited(_takeTileRequest());
+    }
     _controller.onSourcesChanged();
     unawaited(_listenToVpnStates());
     unawaited(_listenToLogs());
@@ -427,6 +468,11 @@ class _VpnScopeState extends State<VpnScope> with VpnScopeExitHandlingMixin<VpnS
 
   @override
   void dispose() {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      _tileChannel.setMethodCallHandler(null);
+      _configurationSources?.removeListener(_applyTileRequest);
+      _controller.removeListener(_reportTileState);
+    }
     disposeVpnExitHandling();
     _configurationSources?.removeListener(_controller.onSourcesChanged);
     _appLifecycleListener.dispose();
