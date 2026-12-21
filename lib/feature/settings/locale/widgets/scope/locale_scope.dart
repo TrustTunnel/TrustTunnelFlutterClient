@@ -75,7 +75,7 @@ class _LocaleScopeState extends State<LocaleScope> with WidgetsBindingObserver {
         return;
       }
 
-      _followSystemLocale(previousState.deviceLocale);
+      _followSystemLocale(previousState.deviceLocale, _controller.state.pickedLocaleType);
     },
     builder: (context, systemState, child) => StateConsumer<LocaleController, LocaleState>(
       controller: _controller,
@@ -84,15 +84,15 @@ class _LocaleScopeState extends State<LocaleScope> with WidgetsBindingObserver {
         final resolvedSystemLocaleType = matchedSystemLocaleType ?? _defaultLocaleType;
         final pickedLocaleType = localeState.pickedLocaleType;
 
-        final parsedLocales = _parsedLocales(localeState.locales, resolvedSystemLocaleType);
-        final displayedPickedLocaleType = pickedLocaleType == resolvedSystemLocaleType
+        final parsedLocales = _parseLocales(localeState.locales, matchedSystemLocaleType);
+        final displayedPickedLocaleType = pickedLocaleType == matchedSystemLocaleType
             ? LocaleType.system
             : pickedLocaleType;
 
         return _InheritedLocaleScope(
           isSystemLocaleSupported: matchedSystemLocaleType != null,
           pickedLocale: displayedPickedLocaleType,
-          locale: _parsedLocale(pickedLocaleType, resolvedSystemLocaleType),
+          locale: _parseLocale(pickedLocaleType, resolvedSystemLocaleType),
           locales: parsedLocales,
           systemLocaleName: systemState.nativeName ?? resolvedSystemLocaleType.nativeName!,
           setLocale: (localeType) => _setLocale(localeType),
@@ -113,20 +113,20 @@ class _LocaleScopeState extends State<LocaleScope> with WidgetsBindingObserver {
     }
   }
 
-  void _followSystemLocale(Locale previousDeviceLocale) {
-    final previousResolvedLocaleType = LocaleType.fromLocale(previousDeviceLocale) ?? _defaultLocaleType;
+  void _followSystemLocale(Locale previousDeviceLocale, LocaleType? currentLocale) {
+    final previousSystemLocaleType = LocaleType.fromLocale(previousDeviceLocale);
 
-    if (_controller.state.pickedLocaleType == previousResolvedLocaleType) {
+    if (previousSystemLocaleType != null && currentLocale == previousSystemLocaleType) {
       _setLocale(LocaleType.system);
     }
   }
 
-  List<LocaleType> _parsedLocales(List<LocaleType> locales, LocaleType resolvedSystemLocaleType) => [
+  List<LocaleType> _parseLocales(List<LocaleType> locales, LocaleType? systemLocaleType) => [
     for (final localeType in locales)
-      if (localeType != resolvedSystemLocaleType) localeType,
+      if (localeType != systemLocaleType) localeType,
   ];
 
-  Locale _parsedLocale(LocaleType pickedLocaleType, LocaleType resolvedSystemLocaleType) {
+  Locale _parseLocale(LocaleType pickedLocaleType, LocaleType resolvedSystemLocaleType) {
     final resultLocaleType = pickedLocaleType == LocaleType.system ? resolvedSystemLocaleType : pickedLocaleType;
 
     return resultLocaleType.value ?? LocaleType.en.value!;
