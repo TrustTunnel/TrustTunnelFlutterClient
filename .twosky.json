@@ -7,14 +7,23 @@
     ],
     "languages": {
       "en": "English",
-      "ru": "Русский",
-      "tr": "Türkçe",
       "de": "Deutsch",
+      "es": "Español",
       "fr": "Français",
+      "tr": "Türkçe",
+      "ru": "Русский",
       "zh_CN": "简体中文",
       "zh_TW": "繁體中文",
       "ja": "日本語",
-      "es": "Español"
+      "id": "Bahasa Indonesia",
+      "da": "Dansk",
+      "ga-IE": "Gaeilge",
+      "it": "Italiano",
+      "nl": "Nederlands",
+      "pl": "Polski",
+      "sk": "Slovenčina",
+      "fi": "Suomi",
+      "bg": "Български"
     },
     "custom_localizations_info": {
       "en": [
@@ -24,11 +33,25 @@
           "local_path": "lib/common/localization/arb/intl_en.arb"
         }
       ],
-      "ru": [
+      "de": [
         {
           "format": "arb",
           "crowdin_path": "intl.arb",
-          "local_path": "lib/common/localization/arb/intl_ru.arb"
+          "local_path": "lib/common/localization/arb/intl_de.arb"
+        }
+      ],
+      "es": [
+        {
+          "format": "arb",
+          "crowdin_path": "intl.arb",
+          "local_path": "lib/common/localization/arb/intl_es.arb"
+        }
+      ],
+      "fr": [
+        {
+          "format": "arb",
+          "crowdin_path": "intl.arb",
+          "local_path": "lib/common/localization/arb/intl_fr.arb"
         }
       ],
       "tr": [
@@ -38,18 +61,11 @@
           "local_path": "lib/common/localization/arb/intl_tr.arb"
         }
       ],
-      "de": [
+      "ru": [
         {
           "format": "arb",
           "crowdin_path": "intl.arb",
-          "local_path": "lib/common/localization/arb/intl_de.arb"
-        }
-      ],
-      "fr": [
-        {
-          "format": "arb",
-          "crowdin_path": "intl.arb",
-          "local_path": "lib/common/localization/arb/intl_fr.arb"
+          "local_path": "lib/common/localization/arb/intl_ru.arb"
         }
       ],
       "zh_CN": [
@@ -73,11 +89,67 @@
           "local_path": "lib/common/localization/arb/intl_ja.arb"
         }
       ],
-      "es": [
+      "id": [
         {
           "format": "arb",
           "crowdin_path": "intl.arb",
-          "local_path": "lib/common/localization/arb/intl_es.arb"
+          "local_path": "lib/common/localization/arb/intl_id.arb"
+        }
+      ],
+      "da": [
+        {
+          "format": "arb",
+          "crowdin_path": "intl.arb",
+          "local_path": "lib/common/localization/arb/intl_da.arb"
+        }
+      ],
+      "ga-IE": [
+        {
+          "format": "arb",
+          "crowdin_path": "intl.arb",
+          "local_path": "lib/common/localization/arb/intl_ga_IE.arb"
+        }
+      ],
+      "it": [
+        {
+          "format": "arb",
+          "crowdin_path": "intl.arb",
+          "local_path": "lib/common/localization/arb/intl_it.arb"
+        }
+      ],
+      "nl": [
+        {
+          "format": "arb",
+          "crowdin_path": "intl.arb",
+          "local_path": "lib/common/localization/arb/intl_nl.arb"
+        }
+      ],
+      "pl": [
+        {
+          "format": "arb",
+          "crowdin_path": "intl.arb",
+          "local_path": "lib/common/localization/arb/intl_pl.arb"
+        }
+      ],
+      "sk": [
+        {
+          "format": "arb",
+          "crowdin_path": "intl.arb",
+          "local_path": "lib/common/localization/arb/intl_sk.arb"
+        }
+      ],
+      "fi": [
+        {
+          "format": "arb",
+          "crowdin_path": "intl.arb",
+          "local_path": "lib/common/localization/arb/intl_fi.arb"
+        }
+      ],
+      "bg": [
+        {
+          "format": "arb",
+          "crowdin_path": "intl.arb",
+          "local_path": "lib/common/localization/arb/intl_bg.arb"
         }
       ]
     }

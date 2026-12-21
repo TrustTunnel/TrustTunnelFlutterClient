@@ -9,14 +9,23 @@ final class LocaleController extends BaseStateController<LocaleState> with Seque
   static const List<LocaleType> _supportedLocaleTypes = [
     LocaleType.system,
     LocaleType.en,
-    LocaleType.ru,
-    LocaleType.tr,
     LocaleType.de,
-    LocaleType.fr,
     LocaleType.es,
+    LocaleType.fr,
+    LocaleType.tr,
+    LocaleType.ru,
     LocaleType.zhCn,
     LocaleType.zhTw,
     LocaleType.ja,
+    LocaleType.id,
+    LocaleType.da,
+    LocaleType.gaIe,
+    LocaleType.it,
+    LocaleType.nl,
+    LocaleType.pl,
+    LocaleType.sk,
+    LocaleType.fi,
+    LocaleType.bg,
   ];
 
   final LocaleRepository _repository;
