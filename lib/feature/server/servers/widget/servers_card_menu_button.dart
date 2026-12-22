@@ -64,9 +64,11 @@ class ServersCardMenuButton extends StatelessWidget {
                 CustomIcon(
                   icon: canShare ? AssetIcons.share : AssetIcons.copy,
                 ),
-                Text(
-                  canShare ? context.ln.share : context.ln.copyLink,
-                  style: context.textTheme.bodyLarge,
+                Expanded(
+                  child: Text(
+                    canShare ? context.ln.share : context.ln.copyLink,
+                    style: context.textTheme.bodyLarge,
+                  ),
                 ),
               ],
             ),
