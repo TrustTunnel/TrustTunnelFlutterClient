@@ -63,16 +63,6 @@ jobs:
     needs: [prepare, toolchain-pins]
     if: >-
       github.event.pull_request.draft == false
-    strategy:
-      # Both versions are needed to test the upgrade path, so never cancel the
-      # other build when one of them fails.
-      fail-fast: false
-      matrix:
-        include:
-          - name: android-old
-            version: '0.0.1'
-          - name: android-new
-            version: '1.4.0'
     uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-android.yml@master
     secrets: inherit
     with:
@@ -80,9 +70,9 @@ jobs:
       vault-url: ${{ vars.VAULT_URL }}
       vault-role: trusttunnel-app
       build-command: make gha-prepare-android && make gha-build-android-apk
-      version: ${{ matrix.version }}
+      version: ${{ needs.prepare.outputs.version }}
       build-number: ${{ github.run_number }}
-      artifact-name: trusttunnel-${{ matrix.name }}-pr
+      artifact-name: trusttunnel-android-pr
       artifact-path: build/app/outputs/flutter-apk/app-standalone-release.apk
 
   build-ios:
@@ -132,16 +122,6 @@ jobs:
     needs: [prepare, toolchain-pins]
     if: >-
       github.event.pull_request.draft == false
-    strategy:
-      # Both versions are needed to test the upgrade path, so never cancel the
-      # other build when one of them fails.
-      fail-fast: false
-      matrix:
-        include:
-          - name: windows-old
-            version: '0.0.1'
-          - name: windows-new
-            version: '1.4.0'
     uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-windows-installer.yml@master
     secrets: inherit
     with:
@@ -173,6 +153,6 @@ jobs:
         trusttunnel_service_installer.exe
       installer-script: windows/inno/TrustTunnel.iss
       installer-path: build/windows/installer/TrustTunnelSetup.exe
-      artifact-name: trusttunnel-${{ matrix.name }}-pr
-      version: ${{ matrix.version }}
+      artifact-name: trusttunnel-windows-pr
+      version: ${{ needs.prepare.outputs.version }}
       build-number: ${{ github.run_number }}
