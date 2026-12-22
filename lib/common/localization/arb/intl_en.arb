@@ -235,15 +235,23 @@
   "serverCopyNumberedName": "{name} {number, plural, =0{(copy)} other{(copy {number})}}",
   "@serverCopyNumberedName": {
     "placeholders": {
-      "name": {"type": "String"},
-      "number": {"type": "int"}
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
     }
   },
   "serverNumberedName": "{name} {number}",
   "@serverNumberedName": {
     "placeholders": {
-      "name": {"type": "String"},
-      "number": {"type": "int"}
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
     }
   },
   "appVersion": "App version",
@@ -317,7 +325,7 @@
   "subscriptionRefreshFailed": "Failed to refresh. Try again later",
   "subscriptionNeverRefreshed": "Never refreshed",
   "subscriptionRefreshedNow": "Last refreshed just now",
-  "subscriptionRefreshedMinutes": "{count, plural, one{Last refreshed 1 minute ago} other{Last refreshed {count} minutes ago}}",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Last refreshed {count} minute ago} two{Last refreshed {count} minutes ago} few{Last refreshed {count} minutes ago} many{Last refreshed {count} minutes ago} other{Last refreshed {count} minutes ago}}",
   "@subscriptionRefreshedMinutes": {
     "placeholders": {
       "count": {
@@ -325,7 +333,7 @@
       }
     }
   },
-  "subscriptionRefreshedHours": "{count, plural, one{Last refreshed 1 hour ago} other{Last refreshed {count} hours ago}}",
+  "subscriptionRefreshedHours": "{count, plural, one{Last refreshed {count} hour ago} two{Last refreshed {count} hours ago} few{Last refreshed {count} hours ago} many{Last refreshed {count} hours ago} other{Last refreshed {count} hours ago}}",
   "@subscriptionRefreshedHours": {
     "placeholders": {
       "count": {
@@ -333,7 +341,7 @@
       }
     }
   },
-  "subscriptionRefreshedDays": "{count, plural, one{Last refreshed 1 day ago} other{Last refreshed {count} days ago}}",
+  "subscriptionRefreshedDays": "{count, plural, one{Last refreshed {count} day ago} two{Last refreshed {count} days ago} few{Last refreshed {count} days ago} many{Last refreshed {count} days ago} other{Last refreshed {count} days ago}}",
   "@subscriptionRefreshedDays": {
     "placeholders": {
       "count": {
@@ -341,7 +349,7 @@
       }
     }
   },
-  "subscriptionRefreshedMonths": "{count, plural, one{Last refreshed 1 month ago} other{Last refreshed {count} months ago}}",
+  "subscriptionRefreshedMonths": "{count, plural, one{Last refreshed {count} month ago} two{Last refreshed {count} months ago} few{Last refreshed {count} months ago} many{Last refreshed {count} months ago} other{Last refreshed {count} months ago}}",
   "@subscriptionRefreshedMonths": {
     "placeholders": {
       "count": {
@@ -349,7 +357,7 @@
       }
     }
   },
-  "subscriptionRefreshedYears": "{count, plural, one{Last refreshed 1 year ago} other{Last refreshed {count} years ago}}",
+  "subscriptionRefreshedYears": "{count, plural, one{Last refreshed {count} year ago} two{Last refreshed {count} years ago} few{Last refreshed {count} years ago} many{Last refreshed {count} years ago} other{Last refreshed {count} years ago}}",
   "@subscriptionRefreshedYears": {
     "placeholders": {
       "count": {
@@ -363,9 +371,14 @@
   "subscriptionCopyLink": "Copy",
   "subscriptionManagedDetails": "The link provides some of the details. They update automatically and can’t be edited here",
   "subscriptionAutomaticRefresh": "Auto-refresh server details",
-  "subscriptionIntervalHourly": "Every hour",
-  "subscriptionIntervalSixHours": "Every 6 hours",
-  "subscriptionIntervalDaily": "Every 24 hours",
+  "subscriptionIntervalHourly": "{count, plural, one{Every hour} two{Every {count} hours} few{Every {count} hours} many{Every {count} hours} other{Every {count} hours}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "subscriptionIntervalNever": "Never",
   "subscriptionIntervalDefault": "Default",
   "subscriptionIntervalManualOnly": "Automatic refresh is off. You can refresh server details manually"

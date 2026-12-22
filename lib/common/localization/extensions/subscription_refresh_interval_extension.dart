@@ -6,9 +6,9 @@ import 'package:trusttunnel/data/model/subscription_refresh_interval.dart';
 extension SubscriptionRefreshIntervalLocalizationExtension on SubscriptionRefreshInterval {
   /// Returns the interval label in the locale of [context].
   String label(BuildContext context) => switch (this) {
-    SubscriptionRefreshInterval.hourly => context.ln.subscriptionIntervalHourly,
-    SubscriptionRefreshInterval.everySixHours => context.ln.subscriptionIntervalSixHours,
-    SubscriptionRefreshInterval.daily => context.ln.subscriptionIntervalDaily,
+    SubscriptionRefreshInterval.hourly => context.ln.subscriptionIntervalHourly(1),
+    SubscriptionRefreshInterval.everySixHours => context.ln.subscriptionIntervalHourly(6),
+    SubscriptionRefreshInterval.daily => context.ln.subscriptionIntervalHourly(24),
     SubscriptionRefreshInterval.never => context.ln.subscriptionIntervalNever,
   };
 }
