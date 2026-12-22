@@ -21,6 +21,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Alignment bottomAlign;
   final EdgeInsetsGeometry bottomPadding;
   final bool? centerTitle;
+  final double? titleSpacing;
   final AppBarLeadingIconType? leadingIconType;
 
   const CustomAppBar({
@@ -33,6 +34,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottom,
     this.bottomHeight = 0.0,
     this.centerTitle,
+    this.titleSpacing,
     this.bottomAlign = Alignment.bottomCenter,
     this.bottomPadding = const EdgeInsets.symmetric(horizontal: 24),
   });
@@ -43,8 +45,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     final backButton = showBackButton ? _getBackButtonByType(context, leadingIconType!) : null;
     final body = AppBar(
       centerTitle: centerTitle ?? !showBackButton,
+      titleSpacing: titleSpacing,
       title: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        padding: EdgeInsets.symmetric(vertical: 8, horizontal: titleSpacing == null ? 4 : 0),
         child: Text(title),
       ),
       backgroundColor: context.colors.background,

@@ -21,6 +21,7 @@ class SubscriptionRefreshSettingsScreen extends StatelessWidget {
         appBar: CustomAppBar(
           title: context.ln.subscriptionAutomaticRefresh,
           centerTitle: true,
+          titleSpacing: 6,
           leadingIconType: AppBarLeadingIconType.back,
         ),
         body: ListView(
