@@ -1,10 +1,13 @@
 {
   "@@locale": "zh_CN",
   "windowMinimize": "最小化",
+  "windowMaximize": "最大化",
   "windowRestore": "恢复",
   "windowClose": "关闭",
   "servers": "服务器",
+  "routing": "路由",
   "settings": "设置",
+  "addServer": "添加服务器",
   "add": "添加",
   "editServer": "编辑服务器",
   "serverName": "服务器名称",
@@ -14,31 +17,185 @@
   "enterPassword": "输入密码",
   "protocol": "协议",
   "advanced": "高级设置",
+  "tlsFingerprint": "TLS 指纹",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
   "tlsFingerprintSafari": "Safari",
   "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "路由描述文件",
   "enterDnsServerLabel": "DNS 服务器地址，每行一个",
+  "enterDnsServerHint": "IP 地址、tls://、https://、quic://、h3:// 或 sdns://",
+  "enterDnsServerHelper": "如未指定，将使用 46.243.231.30（AdGuard DNS 无过滤）",
   "enterIpAddressLabel": "地址",
+  "enterIpAddressHint": "IPv4/IPv6 或域名",
+  "enterIpAddressHelper": "如果未指定端口，则使用 443 端口",
+  "enterDomainLabel": "服务器证书中的域名",
   "enterDomainHint": "域名或 IP 地址",
+  "defaultProfile": "默认描述文件",
+  "newRoutingProfileName": "{number, plural, =0{描述文件} other{描述文件 {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "创建您的第一台服务器",
+  "serversEmptyDescription": "创建服务器，实现安全、匿名的数据传输",
   "create": "创建",
   "save": "保存",
+  "unknownError": "未知错误",
   "nameAlreadyExistError": "此名称已被使用",
+  "ipAddressWrongFieldError": "使用格式 x.x.x.x 或 x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "使用域名或 IP 地址",
+  "dnsServersWrongFieldError": "使用 IP 地址、tls://、https://、quic://、h3:// 或 sdns://",
+  "urlWrongFieldError": "请检查 URL：格式似乎不正确",
   "pleaseFillField": "输入消息",
+  "editProfileName": "编辑名称",
+  "deleteProfile": "删除描述文件",
+  "deleteProfileDialogTitle": "删除描述文件？",
+  "addProfile": "添加描述文件",
+  "enterRulesHint": "路由规则可以是以下类型：\n- 任意等级的域名\n- IP 地址\n- 带端口的 IP 地址\n- 带掩码的 IP 地址",
+  "changeDefaultRoutingMode": "更改默认路由",
+  "deleteAllRules": "删除所有规则",
+  "deleteAllRulesDialogTitle": "删除所有规则？",
   "cancel": "取消",
   "delete": "删除",
+  "deleteAllRulesDialogDescription": "{profileName} 中的所有规则将被删除",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} 将被删除",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "此规则是默认路由的规则，所有流量都将按其转发",
   "discardChanges": "放弃更改",
+  "discardChangesDialogTitle": "放弃更改？",
+  "discardChangesDialogDescription": "确定要放弃所有更改吗？",
   "about": "关于",
+  "connectionLog": "连接日志",
+  "excludedRoutes": "排除路由",
   "github": "GitHub",
+  "typeSomething": "输入内容",
+  "deleteServerDialogTitle": "删除服务器？",
+  "deleteServerDescription": "服务器 <b>{serverName}</b> 将被删除",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "服务器 <b>{serverName}</b> 已删除",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "描述文件 <b>{profileName}</b> 已删除",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
   "changesSavedSnackbar": "更改已保存",
+  "serverCreatedSnackbar": "服务器 <b>{serverName}</b> 已创建",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "描述文件 <b>{profileName}</b> 已创建",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "所有规则已删除",
   "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "绕过",
+  "vpn": "VPN",
+  "profileNameLabel": "描述文件名称",
+  "customSniLabel": "自定义 SNI",
   "customSniHint": "example.com",
+  "customSniWrongFieldError": "使用格式 example.com",
+  "tlsAuthenticationType": "TLS 身份验证类型",
+  "tlsAuthenticationClientRandom": "Client Random",
+  "tlsAuthenticationClientRandomAuthKey": "Client Random 认证密钥",
+  "clientRandomAuthKeyLabel": "Client Random 认证密钥，十六进制字符串",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "最大长度：64 个字符",
+  "clientRandomAuthKeySlashError": "认证密钥不支持包含「/」的值",
+  "clientRandomLabel": "Client Random，十六进制字符串",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "最大长度：64 个字符",
+  "pemLabel": "自签名证书，PEM 文件",
   "importHint": "导入",
+  "ipv6Label": "允许通过服务器进行 IPv6 连接",
+  "tlsOutOfBoundsError": "掩码和值的长度应相同",
+  "tlsWrongFieldError": "十六进制序列仅允许 0-9、a-f 字符",
+  "tlsWrongValueError": "值的字符数应为偶数",
+  "tlsWrongMaskError": "掩码和值的字符数均应为偶数",
+  "somethingWentWrongSnackbar": "出错了，请稍后重试",
+  "appLogging": "应用程序日志记录",
+  "downloadAppLogs": "导出应用程序日志和系统信息",
   "loggingLevel": "日志级别",
   "loggingLevelBasic": "默认",
   "loggingLevelDetailed": "调试",
-  "confirm": "确认",
+  "loggingLevelDetailedDescription": "记录额外的日志事件。用于诊断问题",
+  "sensitiveData": "敏感数据",
+  "sensitiveDataExcluded": "已移除",
+  "sensitiveDataExcludedDescription": "不记录敏感数据",
+  "sensitiveDataIncluded": "包含",
+  "sensitiveDataIncludedDescription": "日志可能包含敏感数据。密码和服务器访问链接绝不会被记录",
+  "changeSensitiveDataLoggingDialogTitle": "您的日志可能包含敏感数据",
+  "changeSensitiveDataLoggingDialogDescription": "我们建议在切换到「已移除」之前删除应用程序日志，以移除所有敏感数据。",
+  "continueAnyway": "仍然继续",
+  "deleteLogs": "删除日志",
   "share": "分享",
+  "exportCanceledSnackbar": "导出已取消",
+  "deleteAppLogs": "删除应用程序日志",
+  "deleteAppLogsDialogTitle": "删除应用程序日志？",
+  "deleteAppLogsDialogDescription": "应用程序日志将被清除。这不会删除应用程序设置或连接日志",
+  "appLogsDeletedSnackbar": "应用程序日志已删除",
+  "appLogsExportedSnackbar": "应用程序日志已导出",
   "exportingLogs": "正在导出日志…",
+  "connectionLogEmptyTitle": "暂无连接记录",
+  "connectionLogEmptyDescription": "连接日志显示您的流量去向，以及它是如何被路由的。连接服务器并打开网站，即可添加第一条记录。",
+  "exitDialogTitle": "退出 TrustTunnel？",
+  "exitDialogDescription": "这将断开与当前服务器的连接",
   "quit": "退出",
+  "dontQuit": "不退出",
+  "trayStatus": "状态：{status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "trayStatusConnected": "已连接",
   "trayStatusConnecting": "正在连接…",
   "trayStatusDisconnected": "已断开",
@@ -46,16 +203,94 @@
   "disconnect": "断开连接",
   "connectTo": "连接至",
   "logging": "日志记录",
+  "otherServers": "其他服务器",
+  "trayOpenApp": "打开 {appName}",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "退出 {appName}",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "启动与连接",
+  "launch": "启动",
   "launchAppAtSystemLogin": "系统登录时自动运行",
   "openHomeScreenAutomatically": "自动打开主屏幕",
   "connection": "连接",
   "autoConnectOnAppLaunch": "应用开启时自动连接",
+  "autoConnectNoServersAdded": "尚未添加服务器。要应用此设置，请添加服务器。",
   "copyLink": "复制链接",
+  "duplicate": "创建副本",
+  "serverLinkCopied": "服务器链接已复制",
+  "serverDuplicated": "已创建服务器副本",
   "edit": "编辑",
+  "serverCopyNumberedName": "{name} {number, plural, =0{（复制）} other{（复制 {number}）}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "应用版本",
   "checkForUpdates": "检查更新",
   "checkingForUpdates": "正在检查更新…",
   "upToDate": "已是最新",
+  "updateVersionAvailable": "版本 {version} 已可用",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel 将断开与当前服务器的连接并重新启动以安装更新",
   "updateAction": "更新",
+  "downloadingUpdate": "正在下载版本 {version}…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "无法检查更新",
+  "updateDownloadError": "无法下载更新",
+  "updateDownloadErrorDescription": "请检查互联网连接并重试",
+  "updateDamagedError": "更新文件已损坏",
+  "updatePermissionError": "Windows 需要权限才能安装更新",
+  "updatePermissionErrorDescription": "在询问是否允许更改时，请点击「是」",
+  "updateInstallError": "无法安装更新",
+  "updatedToVersion": "已更新至版本 {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "updateAvailable": "有可用更新",
   "tryAgain": "重试",
   "general": "General"

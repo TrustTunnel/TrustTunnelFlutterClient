@@ -1,0 +1,297 @@
+{
+  "@@locale": "fi",
+  "windowMinimize": "Pienennä",
+  "windowMaximize": "Maksimoi",
+  "windowRestore": "Palauta",
+  "windowClose": "Sulje",
+  "servers": "Palvelimet",
+  "routing": "Reititys",
+  "settings": "Asetukset",
+  "addServer": "Lisää palvelin",
+  "add": "Lisää",
+  "editServer": "Muokkaa palvelinta",
+  "serverName": "Palvelimen nimi",
+  "username": "Käyttäjätunnus",
+  "enterUsername": "Syötä käyttäjätunnus",
+  "password": "Salasana",
+  "enterPassword": "Syötä salasana",
+  "protocol": "Protokolla",
+  "advanced": "Lisäasetukset",
+  "tlsFingerprint": "TLS-sormenjälki",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
+  "tlsFingerprintSafari": "Safari",
+  "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "Reititysprofiili",
+  "enterDnsServerLabel": "DNS-palvelimen osoitteet, yksi per rivi",
+  "enterDnsServerHint": "IP-osoite, tls://, https://, quic://, h3:// tai sdns://",
+  "enterDnsServerHelper": "Jos ei määritetty, käytetään 46.243.231.30 (AdGuard DNS Suodattamaton)",
+  "enterIpAddressLabel": "Osoite",
+  "enterIpAddressHint": "IPv4/IPv6 tai verkkotunnus",
+  "enterIpAddressHelper": "Jos porttia ei ole määritetty, käytetään porttia 443",
+  "enterDomainLabel": "Palvelinvarmenteelta saatu verkkotunnusnimi",
+  "enterDomainHint": "Verkkotunnus tai IP-osoite",
+  "defaultProfile": "Oletusprofiili",
+  "newRoutingProfileName": "{number, plural, =0{Profiili} one{Profiili {number}} other{Profiili {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "Luo ensimmäinen palvelimesi",
+  "serversEmptyDescription": "Luo palvelin turvallista ja anonyymiä tiedonsiirtoa varten",
+  "create": "Luo",
+  "save": "Tallenna",
+  "unknownError": "Tuntematon virhe",
+  "nameAlreadyExistError": "Tämä nimi on jo käytössä",
+  "ipAddressWrongFieldError": "Käytä muotoa x.x.x.x tai x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "Käytä verkkotunnusta tai IP-osoitetta",
+  "dnsServersWrongFieldError": "Käytä IP-osoitteita, tls://, https://, quic://, h3:// tai sdns://",
+  "urlWrongFieldError": "Tarkista URL-osoite. Se vaikuttaa virheelliseltä",
+  "pleaseFillField": "Kenttä on täytettävä.",
+  "editProfileName": "Muokkaa nimeä",
+  "deleteProfile": "Poista profiili",
+  "deleteProfileDialogTitle": "Poistetaanko profiili?",
+  "addProfile": "Lisää profiili",
+  "enterRulesHint": "Reitityssäännöt voivat olla seuraavanlaisia:\n- Minkä tahansa tason verkkotunnukset\n- IP-osoite\n- IP-osoite portilla\n- IP-osoite maskilla",
+  "changeDefaultRoutingMode": "Muuta oletusreititystä",
+  "deleteAllRules": "Poista kaikki säännöt",
+  "deleteAllRulesDialogTitle": "Poistetaanko kaikki säännöt?",
+  "cancel": "Peruuta",
+  "delete": "Poista",
+  "deleteAllRulesDialogDescription": "Kaikki säännöt profiilista {profileName} poistetaan",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} poistetaan",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "Kaikki liikenne reititetään oletusarvoisesti tämän säännön mukaisesti",
+  "discardChanges": "Hylkää muutokset",
+  "discardChangesDialogTitle": "Hylkää muutokset?",
+  "discardChangesDialogDescription": "Haluatko varmasti hylätä kaikki muutokset?",
+  "about": "Tietoja",
+  "connectionLog": "Yhteysloki",
+  "excludedRoutes": "Ohitetut reitit",
+  "github": "GitHub",
+  "typeSomething": "Kirjoita jotain",
+  "deleteServerDialogTitle": "Poistetaanko palvelin?",
+  "deleteServerDescription": "Palvelin <b>{serverName}</b> poistetaan",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "Palvelin <b>{serverName}</b> poistettu",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "Profiili <b>{profileName}</b> poistettu",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changesSavedSnackbar": "Muutokset tallennettu",
+  "serverCreatedSnackbar": "Palvelin <b>{serverName}</b> luotu",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "Profiili <b>{profileName}</b> luotu",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "Kaikki säännöt poistettiin",
+  "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "Ohita",
+  "vpn": "VPN",
+  "profileNameLabel": "Profiilin nimi",
+  "customSniLabel": "Mukautettu SNI",
+  "customSniHint": "esimerkki.fi",
+  "customSniWrongFieldError": "Käytä muotoa example.com",
+  "tlsAuthenticationType": "TLS-todennustyyppi",
+  "tlsAuthenticationClientRandom": "Asiakkaan satunnaisluku",
+  "tlsAuthenticationClientRandomAuthKey": "Asiakkaan satunnainen todennusavain",
+  "clientRandomAuthKeyLabel": "Asiakkaan satunnainen todennusavain, heksadesimaalisarja",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Enimmäispituus — 64 merkkiä",
+  "clientRandomAuthKeySlashError": "Todennusavain ei tue arvoja, joissa on ”/”",
+  "clientRandomLabel": "Asiakkaan satunnaisluku, heksasekvenssi",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Enimmäispituus — 64 merkkiä",
+  "pemLabel": "Itse allekirjoitettu varmenne, PEM-tiedosto",
+  "importHint": "Tuo",
+  "ipv6Label": "Salli IPv6-yhteydet palvelimen kautta",
+  "tlsOutOfBoundsError": "Maskin ja arvon tulee olla samanpituisia",
+  "tlsWrongFieldError": "Heksasekvenssi sallii vain merkit 0-9, a-f",
+  "tlsWrongValueError": "Arvon tulee sisältää parillinen määrä merkkejä",
+  "tlsWrongMaskError": "Maskissa ja arvossa tulee olla parillinen määrä merkkejä",
+  "somethingWentWrongSnackbar": "Jokin meni pieleen. Yritä myöhemmin uudelleen",
+  "appLogging": "Sovelluksen lokitus",
+  "downloadAppLogs": "Vie loki- ja järjestelmätiedot",
+  "loggingLevel": "Lokikirjauksen laajuus",
+  "loggingLevelBasic": "Oletus",
+  "loggingLevelDetailed": "Vianselvitys",
+  "loggingLevelDetailedDescription": "Kirjaa ylimääräisiä tapahtumia. Käytetään ongelmien vianmääritykseen",
+  "sensitiveData": "Arkaluontoiset tiedot",
+  "sensitiveDataExcluded": "Poistettu",
+  "sensitiveDataExcludedDescription": "Arkaluonteisia tietoja ei kirjata",
+  "sensitiveDataIncluded": "Sisällytetty",
+  "sensitiveDataIncludedDescription": "Lokit voivat sisältää arkaluonteisia tietoja. Salasanoja ja palvelimen käyttölinkkejä ei koskaan kirjata",
+  "changeSensitiveDataLoggingDialogTitle": "Lokisi saattavat sisältää arkaluonteisia tietoja",
+  "changeSensitiveDataLoggingDialogDescription": "Suosittelemme sovelluslokien poistamista arkaluonteisten tietojen poistamiseksi ennen Poistettu-asetukseen siirtymistä",
+  "continueAnyway": "Jatka silti",
+  "deleteLogs": "Poista lokit",
+  "share": "Jaa",
+  "exportCanceledSnackbar": "Vienti peruutettu",
+  "deleteAppLogs": "Poista sovelluslokit",
+  "deleteAppLogsDialogTitle": "Poistetaanko sovelluslokit?",
+  "deleteAppLogsDialogDescription": "Sovelluksen lokit tyhjennetään. Tämä ei poista sovelluksesi asetuksia tai yhteyslokia",
+  "appLogsDeletedSnackbar": "Sovelluslokit poistettu",
+  "appLogsExportedSnackbar": "Sovelluksen lokit viety",
+  "exportingLogs": "Lokitietoja viedään…",
+  "connectionLogEmptyTitle": "Ei vielä yhteyksiä",
+  "connectionLogEmptyDescription": "Yhteysloki näyttää, minne tietoliikenteesi kulkee ja miten se reititetään. Yhdistä palvelimeesi ja avaa verkkosivusto lisätäksesi ensimmäisen kirjauksen",
+  "exitDialogTitle": "Lopetetaanko TrustTunnel?",
+  "exitDialogDescription": "Tämä katkaisee yhteytesi aktiiviseen palvelimeen",
+  "quit": "Sulje",
+  "dontQuit": "Älä lopeta",
+  "trayStatus": "Tila: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "trayStatusConnected": "Yhdistetty",
+  "trayStatusConnecting": "Yhdistetään…",
+  "trayStatusDisconnected": "Ei yhdistetty",
+  "connect": "Yhdistä",
+  "disconnect": "Katkaise yhteys",
+  "connectTo": "Yhdistä palvelimeen",
+  "logging": "Lokikirjaus",
+  "otherServers": "Muita palvelimia",
+  "trayOpenApp": "Avaa {appName}",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "Lopeta {appName}",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "Käynnistys ja yhteys",
+  "launch": "Käynnistä",
+  "launchAppAtSystemLogin": "Käynnistä sovellus järjestelmän kirjautumisen yhteydessä",
+  "openHomeScreenAutomatically": "Avaa aloitusnäyttö automaattisesti",
+  "connection": "Yhteys",
+  "autoConnectOnAppLaunch": "Yhdistä automaattisesti sovelluksen käynnistyessä",
+  "autoConnectNoServersAdded": "Palvelimia ei lisätty. Lisää palvelin ottaaksesi asetuksen käyttöön",
+  "copyLink": "Kopioi linkki",
+  "duplicate": "Kopioi",
+  "serverLinkCopied": "Palvelinlinkki kopioitu",
+  "serverDuplicated": "Palvelin kopioitu",
+  "edit": "Muokkaa",
+  "serverCopyNumberedName": "{name} {number, plural, =0{(kopio)} one{(kopio {number})} other{(kopio {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "Sovellusversio",
+  "checkForUpdates": "Tarkista päivitykset",
+  "checkingForUpdates": "Tarkistetaan päivityksiä…",
+  "upToDate": "Sovellus on ajan tasalla",
+  "updateVersionAvailable": "Versio {version} on saatavilla",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel katkaisee yhteyden aktiiviseen palvelimeen ja käynnistyy uudelleen asentaakseen päivityksen",
+  "updateAction": "Päivitä",
+  "downloadingUpdate": "Ladataan versiota {version}…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "Päivityksiä ei voitu tarkastaa",
+  "updateDownloadError": "Päivitystä ei voitu ladata",
+  "updateDownloadErrorDescription": "Tarkasta Internet-yhteytesi ja yritä uudelleen",
+  "updateDamagedError": "Päivitystiedosto on vahingoittunut",
+  "updatePermissionError": "Windows tarvitsee käyttöoikeuden päivityksen asentamiseen",
+  "updatePermissionErrorDescription": "Napsauta Kyllä, kun sinua pyydetään sallimaan muutokset",
+  "updateInstallError": "Päivitystä ei voitu asentaa",
+  "updatedToVersion": "Päivitetty versioon {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Päivitys saatavilla",
+  "tryAgain": "Yritä uudelleen",
+  "general": "Yleiset"
+}

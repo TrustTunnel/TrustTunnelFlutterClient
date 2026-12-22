@@ -1,0 +1,297 @@
+{
+  "@@locale": "sk",
+  "windowMinimize": "Minimalizovať",
+  "windowMaximize": "Maximalizovať",
+  "windowRestore": "Obnoviť",
+  "windowClose": "Zavrieť",
+  "servers": "Servery",
+  "routing": "Smerovanie",
+  "settings": "Nastavenia",
+  "addServer": "Pridať server",
+  "add": "Pridať",
+  "editServer": "Upraviť server",
+  "serverName": "Meno servera",
+  "username": "Meno používateľa",
+  "enterUsername": "Zadajte meno používateľa",
+  "password": "Heslo",
+  "enterPassword": "Zadajte heslo",
+  "protocol": "Protokol",
+  "advanced": "Pokročilé",
+  "tlsFingerprint": "Odtlačok TLS",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
+  "tlsFingerprintSafari": "Safari",
+  "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "Profil smerovania",
+  "enterDnsServerLabel": "Adresy DNS serverov, jedna na riadok",
+  "enterDnsServerHint": "IP adresa, tls://, https://, quic://, h3:// alebo sdns://",
+  "enterDnsServerHelper": "Ak nie je zadané, použije sa 46.243.231.30 (AdGuard DNS bez filtrovania)",
+  "enterIpAddressLabel": "Adresa",
+  "enterIpAddressHint": "IPv4/IPv6 adresa alebo doména",
+  "enterIpAddressHelper": "Ak port nie je zadaný, použije sa 443",
+  "enterDomainLabel": "Názov domény z certifikátu servera",
+  "enterDomainHint": "Doména alebo IP adresa",
+  "defaultProfile": "Predvolený profil",
+  "newRoutingProfileName": "{number, plural, =0{Profil} one{Profil {number}} few{Profil {number}} many{Profil {number}} other{Profil {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "Vytvorte svoj prvý server",
+  "serversEmptyDescription": "Vytvorte server na bezpečný a anonymný prenos údajov",
+  "create": "Vytvoriť",
+  "save": "Uložiť",
+  "unknownError": "Neznáma chyba",
+  "nameAlreadyExistError": "Tento názov sa už používa",
+  "ipAddressWrongFieldError": "Použite formát x.x.x.x alebo x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "Použite názov domény alebo IP adresu",
+  "dnsServersWrongFieldError": "Použite IP adresy, tls://, https://, quic://, h3:// alebo sdns://",
+  "urlWrongFieldError": "Skontrolujte URL adresu: zdá sa, že nie je správna",
+  "pleaseFillField": "Prosím, vyplňte toto pole",
+  "editProfileName": "Upraviť meno",
+  "deleteProfile": "Vymazať profil",
+  "deleteProfileDialogTitle": "Vymazať profil?",
+  "addProfile": "Pridať profil",
+  "enterRulesHint": "Pravidlá smerovania môžu byť nasledujúcich typov:\n- Domény akejkoľvek úrovne\n- IP adresa\n- IP adresa s portom\n- IP adresa s maskou",
+  "changeDefaultRoutingMode": "Zmeniť predvolené smerovanie",
+  "deleteAllRules": "Vymazať všetky pravidlá",
+  "deleteAllRulesDialogTitle": "Vymazať všetky pravidlá?",
+  "cancel": "Zrušiť",
+  "delete": "Vymazať",
+  "deleteAllRulesDialogDescription": "Všetky pravidlá z {profileName} budú vymazané",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} bude vymazané",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "Všetka komunikácia bude predvolene smerovaná podľa tohto pravidla",
+  "discardChanges": "Zrušiť zmeny",
+  "discardChangesDialogTitle": "Zrušiť zmeny?",
+  "discardChangesDialogDescription": "Naozaj chcete zahodiť všetky zmeny?",
+  "about": "O aplikácii",
+  "connectionLog": "Záznam o pripojení",
+  "excludedRoutes": "Vylúčené trasy",
+  "github": "GitHub",
+  "typeSomething": "Napíšte niečo",
+  "deleteServerDialogTitle": "Vymazať server?",
+  "deleteServerDescription": "Server <b>{serverName}</b> bude vymazaný",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "Server <b>{serverName}</b> bol vymazaný",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "Profil <b>{profileName}</b> bol vymazaný",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changesSavedSnackbar": "Zmeny uložené",
+  "serverCreatedSnackbar": "Server <b>{serverName}</b> bol vytvorený",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "Profil <b>{profileName}</b> bol vytvorený",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "Všetky pravidlá boli vymazané",
+  "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "Obísť",
+  "vpn": "VPN",
+  "profileNameLabel": "Názov profilu",
+  "customSniLabel": "Vlastné SNI",
+  "customSniHint": "example.com",
+  "customSniWrongFieldError": "Použite formát example.com",
+  "tlsAuthenticationType": "Typ autentifikácie TLS",
+  "tlsAuthenticationClientRandom": "Náhodný klient",
+  "tlsAuthenticationClientRandomAuthKey": "Náhodný autorizačný kľúč klienta",
+  "clientRandomAuthKeyLabel": "Náhodný autorizačný kľúč klienta, hexadecimálna sekvencia",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Maximálna dĺžka — 64 znakov",
+  "clientRandomAuthKeySlashError": "Autentifikačný kľúč nepodporuje hodnoty s „/“",
+  "clientRandomLabel": "Náhodná hodnota klienta, hexadecimálna sekvencia",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Maximálna dĺžka — 64 znakov",
+  "pemLabel": "Certifikát s vlastným podpisom, súbor vo formáte PEM",
+  "importHint": "Import",
+  "ipv6Label": "Povoliť pripojenia IPv6 cez server",
+  "tlsOutOfBoundsError": "Maska a hodnota by mali mať rovnakú dĺžku",
+  "tlsWrongFieldError": "Hexadecimálna sekvencia povoľuje iba znaky 0-9, af",
+  "tlsWrongValueError": "Hodnota by mala mať párny počet znakov",
+  "tlsWrongMaskError": "Maska a hodnota by mali mať párny počet znakov",
+  "somethingWentWrongSnackbar": "Niečo sa pokazilo. Skúste to znova neskôr",
+  "appLogging": "Vytváranie denníkov aplikácie",
+  "downloadAppLogs": "Exportovať denník aplikácií a systémové údaje",
+  "loggingLevel": "Úroveň tvorby denníka",
+  "loggingLevelBasic": "Predvolené",
+  "loggingLevelDetailed": "Ladenie",
+  "loggingLevelDetailedDescription": "Zaznamenáva ďalšie udalosti. Používa sa na diagnostiku problémov",
+  "sensitiveData": "Citlivé údaje",
+  "sensitiveDataExcluded": "Odstránené",
+  "sensitiveDataExcludedDescription": "Citlivé údaje sa nezaznamenávajú",
+  "sensitiveDataIncluded": "Zahrnuté",
+  "sensitiveDataIncludedDescription": "Záznamy môžu obsahovať citlivé údaje. Heslá a odkazy na prístup k serveru sa nikdy nezaznamenávajú",
+  "changeSensitiveDataLoggingDialogTitle": "Vaše záznamy môžu obsahovať citlivé údaje",
+  "changeSensitiveDataLoggingDialogDescription": "Odporúčame vymazať denníky aplikácií, aby sa pred prepnutím na Stripped odstránili akékoľvek citlivé údaje",
+  "continueAnyway": "Pokračovať aj tak",
+  "deleteLogs": "Vymazať denníky",
+  "share": "Zdieľať",
+  "exportCanceledSnackbar": "Export bol zrušený",
+  "deleteAppLogs": "Vymazať denníky aplikácií",
+  "deleteAppLogsDialogTitle": "Vymazať záznamy aplikácií?",
+  "deleteAppLogsDialogDescription": "Denníky aplikácií budú vymazané. Týmto sa nevymažú Vaše nastavenia aplikácie ani záznam pripojenia",
+  "appLogsDeletedSnackbar": "Denníky aplikácií boli odstránené",
+  "appLogsExportedSnackbar": "Denníky aplikácií boli odstránené",
+  "exportingLogs": "Exportovanie protokolov…",
+  "connectionLogEmptyTitle": "Zatiaľ žiadne pripojenia",
+  "connectionLogEmptyDescription": "Denník pripojenia zobrazuje, kam smeruje Vaša komunikácia a ako je smerovaná. Pripojte sa k serveru a otvorte webovú stránku, aby ste pridali prvý záznam",
+  "exitDialogTitle": "Ukončiť TrustTunnel?",
+  "exitDialogDescription": "Toto Vás odpojí od aktívneho servera",
+  "quit": "Ukončiť",
+  "dontQuit": "Neukončiť",
+  "trayStatus": "Stav: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "trayStatusConnected": "Pripojené",
+  "trayStatusConnecting": "Pripájanie…",
+  "trayStatusDisconnected": "Odpojené",
+  "connect": "Pripojiť",
+  "disconnect": "Odpojiť",
+  "connectTo": "Pripojiť k",
+  "logging": "Tvorba denníka",
+  "otherServers": "Ostatné servery",
+  "trayOpenApp": "Otvoriť {appName}",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "Ukončiť {appName}",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "Spustenie a pripojenie",
+  "launch": "Spustiť",
+  "launchAppAtSystemLogin": "Spustiť aplikáciu pri prihlásení do systému",
+  "openHomeScreenAutomatically": "Automatické otváranie domovskej obrazovky",
+  "connection": "Pripojenie",
+  "autoConnectOnAppLaunch": "Automatické pripojenie pri spustení aplikácie",
+  "autoConnectNoServersAdded": "Neboli pridané žiadne servery. Ak chcete použiť nastavenie, pridajte server",
+  "copyLink": "Kopírovať odkaz",
+  "duplicate": "Duplikovať",
+  "serverLinkCopied": "Odkaz na server bol skopírovaný",
+  "serverDuplicated": "Server bol duplikovaný",
+  "edit": "Upraviť",
+  "serverCopyNumberedName": "{name} {number, plural, =0{(kópia)} one{(kópia {number})} few{(kópia {number})} many{(kópia {number})} other{(kópia {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "Verzia aplikácie",
+  "checkForUpdates": "Skontrolovať aktualizácie",
+  "checkingForUpdates": "Kontrola aktualizácií…",
+  "upToDate": "Všetko máte aktuálne",
+  "updateVersionAvailable": "Je dostupná verzia {version}",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel sa odpojí od aktívneho servera a reštartuje sa, aby nainštaloval aktualizáciu",
+  "updateAction": "Aktualizovať",
+  "downloadingUpdate": "Sťahuje sa verzia {version}…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "Nepodarilo sa skontrolovať aktualizácie",
+  "updateDownloadError": "Nepodarilo sa stiahnuť aktualizáciu",
+  "updateDownloadErrorDescription": "Skontrolujte svoje internetové pripojenie a skúste to znova",
+  "updateDamagedError": "Aktualizačný súbor je poškodený",
+  "updatePermissionError": "Windows potrebuje povolenie na inštaláciu aktualizácie",
+  "updatePermissionErrorDescription": "Kliknite na Áno, keď sa zobrazí výzva na povolenie zmien",
+  "updateInstallError": "Nepodarilo sa nainštalovať aktualizáciu",
+  "updatedToVersion": "Aktualizované na verziu {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Aktualizácia je k dispozícii",
+  "tryAgain": "Skúste znova",
+  "general": "General"
+}

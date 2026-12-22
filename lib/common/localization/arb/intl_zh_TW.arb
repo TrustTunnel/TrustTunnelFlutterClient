@@ -1,10 +1,13 @@
 {
   "@@locale": "zh_TW",
   "windowMinimize": "最小化",
+  "windowMaximize": "最大化",
   "windowRestore": "還原",
   "windowClose": "關閉",
   "servers": "伺服器",
+  "routing": "路由",
   "settings": "設定",
+  "addServer": "新增伺服器",
   "add": "新增",
   "editServer": "編輯伺服器",
   "serverName": "伺服器名稱",
@@ -14,31 +17,185 @@
   "enterPassword": "輸入密碼",
   "protocol": "協定",
   "advanced": "進階的",
+  "tlsFingerprint": "TLS 指紋",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
   "tlsFingerprintSafari": "Safari",
   "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "路由描述檔",
   "enterDnsServerLabel": "DNS 伺服器位址，每行一個",
+  "enterDnsServerHint": "IP 位址、tls://、https://、quic://、h3:// 或 sdns://",
+  "enterDnsServerHelper": "若未指定，將使用 46.243.231.30（AdGuard DNS 無過濾）",
   "enterIpAddressLabel": "位址",
+  "enterIpAddressHint": "IPv4/IPv6 或網域",
+  "enterIpAddressHelper": "如果未指定連接埠，則使用 443 連接埠",
+  "enterDomainLabel": "伺服器憑證中的網域名稱",
   "enterDomainHint": "網域或 IP 地址",
+  "defaultProfile": "預設描述檔",
+  "newRoutingProfileName": "{number, plural, =0{描述檔} other{描述檔 {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "建立您的第一台伺服器",
+  "serversEmptyDescription": "建立伺服器，實現安全、匿名的資料傳輸",
   "create": "建立",
   "save": "儲存",
+  "unknownError": "未知的錯誤",
   "nameAlreadyExistError": "此名稱已被使用",
+  "ipAddressWrongFieldError": "使用格式 x.x.x.x 或 x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "使用網域名稱或 IP 位址",
+  "dnsServersWrongFieldError": "使用 IP 位址、tls://、https://、quic://、h3:// 或 sdns://",
+  "urlWrongFieldError": "請檢查網址：格式似乎不正確",
   "pleaseFillField": "請填寫此欄位",
+  "editProfileName": "編輯名稱",
+  "deleteProfile": "刪除描述檔",
+  "deleteProfileDialogTitle": "刪除描述檔？",
+  "addProfile": "新增描述檔",
+  "enterRulesHint": "路由規則可以是以下類型：\n- 任何等級的網域\n- IP 位址\n- 帶連接埠的 IP 位址\n- 帶遮罩的 IP 位址",
+  "changeDefaultRoutingMode": "變更預設路由",
+  "deleteAllRules": "刪除所有規則",
+  "deleteAllRulesDialogTitle": "刪除所有規則？",
   "cancel": "取消",
   "delete": "刪除",
+  "deleteAllRulesDialogDescription": "{profileName} 中的所有規則將被刪除",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} 將被刪除",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "此規則是預設路由的規則，所有流量都將依其轉送",
   "discardChanges": "拋棄更改",
+  "discardChangesDialogTitle": "拋棄更改？",
+  "discardChangesDialogDescription": "您確定要拋棄所有更改嗎？",
   "about": "關於",
+  "connectionLog": "連線記錄",
+  "excludedRoutes": "排除路由",
   "github": "GitHub",
+  "typeSomething": "輸入內容",
+  "deleteServerDialogTitle": "刪除伺服器？",
+  "deleteServerDescription": "伺服器 <b>{serverName}</b> 將被刪除",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "伺服器 <b>{serverName}</b> 已刪除",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "描述檔 <b>{profileName}</b> 已刪除",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
   "changesSavedSnackbar": "更改已儲存",
+  "serverCreatedSnackbar": "伺服器 <b>{serverName}</b> 已建立",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "描述檔 <b>{profileName}</b> 已建立",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "所有規則已刪除",
   "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "繞過",
+  "vpn": "VPN",
+  "profileNameLabel": "描述檔名稱",
+  "customSniLabel": "自訂的 SNI",
   "customSniHint": "example.com",
+  "customSniWrongFieldError": "使用格式 example.com",
+  "tlsAuthenticationType": "TLS 身分驗證類型",
+  "tlsAuthenticationClientRandom": "Client Random",
+  "tlsAuthenticationClientRandomAuthKey": "Client Random 驗證金鑰",
+  "clientRandomAuthKeyLabel": "Client Random 驗證金鑰，十六進位序列",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "最大長度：64 個字元",
+  "clientRandomAuthKeySlashError": "驗證金鑰不支援包含「/」的值",
+  "clientRandomLabel": "Client Random，十六進位序列",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "最大長度：64 個字元",
+  "pemLabel": "自簽憑證，PEM 檔案",
   "importHint": "匯入",
+  "ipv6Label": "允許透過伺服器進行 IPv6 連線",
+  "tlsOutOfBoundsError": "遮罩和值的長度應相同",
+  "tlsWrongFieldError": "十六進位序列僅允許 0-9、a-f 字元",
+  "tlsWrongValueError": "值的字元數應為偶數",
+  "tlsWrongMaskError": "遮罩和值的字元數均應為偶數",
+  "somethingWentWrongSnackbar": "發生錯誤，請稍後再試一次",
+  "appLogging": "應用程式正在記錄",
+  "downloadAppLogs": "匯出應用程式記錄與系統資訊",
   "loggingLevel": "記錄等級",
   "loggingLevelBasic": "預設",
   "loggingLevelDetailed": "偵錯",
-  "confirm": "確認",
+  "loggingLevelDetailedDescription": "紀錄額外的事件。用於診斷問題",
+  "sensitiveData": "敏感資料",
+  "sensitiveDataExcluded": "已移除",
+  "sensitiveDataExcludedDescription": "不記錄敏感資料",
+  "sensitiveDataIncluded": "包含",
+  "sensitiveDataIncludedDescription": "紀錄可能包含敏感資料。密碼和伺服器存取連結絕不會被記錄",
+  "changeSensitiveDataLoggingDialogTitle": "您的記錄可能包含敏感資料",
+  "changeSensitiveDataLoggingDialogDescription": "我們建議在切換到「已移除」之前刪除應用程式記錄，以移除任何敏感資料",
+  "continueAnyway": "仍然繼續",
+  "deleteLogs": "刪除記錄",
   "share": "分享",
+  "exportCanceledSnackbar": "匯出已取消",
+  "deleteAppLogs": "刪除應用程式記錄",
+  "deleteAppLogsDialogTitle": "刪除應用程式記錄？",
+  "deleteAppLogsDialogDescription": "應用程式記錄將被清除。這不會刪除您的應用程式設定或連線記錄",
+  "appLogsDeletedSnackbar": "應用程式記錄已刪除",
+  "appLogsExportedSnackbar": "應用程式記錄已匯出",
   "exportingLogs": "正在匯出記錄…",
+  "connectionLogEmptyTitle": "尚無連線記錄",
+  "connectionLogEmptyDescription": "連線記錄會顯示您的流量去向，以及它是如何被路由的。連線至伺服器並開啟網站，即可新增第一筆記錄。",
+  "exitDialogTitle": "退出 TrustTunnel？",
+  "exitDialogDescription": "這將中斷與目前伺服器的連線",
   "quit": "退出",
+  "dontQuit": "不退出",
+  "trayStatus": "狀態：{status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "trayStatusConnected": "已連線",
   "trayStatusConnecting": "正在連線…",
   "trayStatusDisconnected": "已斷線",
@@ -46,16 +203,94 @@
   "disconnect": "斷線",
   "connectTo": "連線至",
   "logging": "正在記錄",
+  "otherServers": "其他伺服器",
+  "trayOpenApp": "開啟 {appName}",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "退出 {appName}",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "啟動與連線",
+  "launch": "啟動",
   "launchAppAtSystemLogin": "系統登入時啟動應用",
   "openHomeScreenAutomatically": "自動開啟主頁",
   "connection": "連線",
   "autoConnectOnAppLaunch": "啟動應用程式時自動連線",
+  "autoConnectNoServersAdded": "尚未新增伺服器。若要套用此設定，請新增伺服器。",
   "copyLink": "複製連結",
+  "duplicate": "建立副本",
+  "serverLinkCopied": "伺服器連結已複製",
+  "serverDuplicated": "已建立伺服器副本",
   "edit": "編輯",
+  "serverCopyNumberedName": "{name} {number, plural, =0{（複製）} other{（複製 {number}）}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "應用程式版本",
   "checkForUpdates": "檢查更新",
   "checkingForUpdates": "正在檢查更新…",
   "upToDate": "已是最新",
+  "updateVersionAvailable": "版本 {version} 已可使用",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel 將中斷與目前伺服器的連線並重新啟動以安裝更新",
   "updateAction": "更新",
+  "downloadingUpdate": "版本 {version} 下載中…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "無法檢查更新",
+  "updateDownloadError": "無法下載更新",
+  "updateDownloadErrorDescription": "請檢查您的互聯網連線並再試一次",
+  "updateDamagedError": "更新檔案已損毀",
+  "updatePermissionError": "Windows 需要權限才能安裝更新",
+  "updatePermissionErrorDescription": "在詢問是否允許變更時，請點選「是」",
+  "updateInstallError": "無法安裝更新",
+  "updatedToVersion": "已更新至版本 {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "updateAvailable": "有可用更新",
   "tryAgain": "再次嘗試",
   "general": "General"

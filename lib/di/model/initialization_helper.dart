@@ -117,6 +117,8 @@ class InitializationHelperIo extends InitializationHelper {
       installedFromGooglePlay: installedFromGooglePlay,
     );
 
+    final initialSelectedLocaleType = await repositoryFactory.localeRepository.getSelectedLocaleType();
+
     if (defaultTargetPlatform == TargetPlatform.windows) {
       final appWindowController = dependenciesFactory.appWindowController as WindowsAppWindowController;
       // Setup can request exit even when launched outside the app.
@@ -136,6 +138,7 @@ class InitializationHelperIo extends InitializationHelper {
       repositoryFactory: repositoryFactory,
       initialVpnState: initialVpnState,
       savedVpnProfileServerId: savedVpnProfileServerId,
+      initialSelectedLocaleType: initialSelectedLocaleType,
       appUpdateSupport: appUpdateSupport,
     );
   }
