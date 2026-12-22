@@ -108,7 +108,7 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
                       ),
                       RoutingDetailsSubmitButtonSection(
                         editing: _isEditing,
-                        onPressed: !_hasErrors && _hasChanges ? () => _onSubmitPressed(context) : null,
+                        onPressed: !_hasErrors && (!_isEditing || _hasChanges) ? () => _onSubmitPressed(context) : null,
                       ),
                     ],
                   ),

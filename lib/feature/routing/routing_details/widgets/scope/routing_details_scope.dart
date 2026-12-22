@@ -157,7 +157,7 @@ class _InheritedRoutingDetailsScope extends InheritedModel<RoutingDetailsScopeAs
   bool get updatingPartOfProfile => _state.updatingPartOfProfile;
 
   @override
-  bool get hasChanges => data != null && (id == null || data != _state.initialData);
+  bool get hasChanges => data != _state.initialData;
 
   @override
   bool updateShouldNotify(_InheritedRoutingDetailsScope oldWidget) => _state != oldWidget._state;

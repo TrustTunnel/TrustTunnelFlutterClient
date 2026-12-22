@@ -55,8 +55,8 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
               formatName: formatNewProfileName,
             ),
           );
-          final data =
-              state.data?.copyWith(name: name) ??
+          final initialData =
+              state.initialData?.copyWith(name: name) ??
               RoutingProfileData(
                 name: name,
                 defaultMode: RoutingMode.vpn,
@@ -65,8 +65,8 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
               );
           setState(
             RoutingDetailsState.idle(
-              data: data,
-              initialData: state.initialData,
+              data: state.data?.copyWith(name: name) ?? initialData,
+              initialData: initialData,
               hasInvalidRules: state.hasInvalidRules,
             ),
           );
