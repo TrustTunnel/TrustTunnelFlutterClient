@@ -71,10 +71,8 @@ jobs:
         include:
           - name: android-old
             version: '0.0.1'
-            build-number: '1'
           - name: android-new
             version: '1.4.0'
-            build-number: '2'
     uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-android.yml@master
     secrets: inherit
     with:
@@ -83,7 +81,7 @@ jobs:
       vault-role: trusttunnel-app
       build-command: make gha-prepare-android && make gha-build-android-apk
       version: ${{ matrix.version }}
-      build-number: ${{ matrix.build-number }}
+      build-number: ${{ github.run_number }}
       artifact-name: trusttunnel-${{ matrix.name }}-pr
       artifact-path: build/app/outputs/flutter-apk/app-standalone-release.apk
 
@@ -142,10 +140,8 @@ jobs:
         include:
           - name: windows-old
             version: '0.0.1'
-            build-number: '1'
           - name: windows-new
             version: '1.4.0'
-            build-number: '2'
     uses: AdGuardSoftwareLimited/flutter-actions/.github/workflows/build-windows-installer.yml@master
     secrets: inherit
     with:
@@ -179,4 +175,4 @@ jobs:
       installer-path: build/windows/installer/TrustTunnelSetup.exe
       artifact-name: trusttunnel-${{ matrix.name }}-pr
       version: ${{ matrix.version }}
-      build-number: ${{ matrix.build-number }}
+      build-number: ${{ github.run_number }}
