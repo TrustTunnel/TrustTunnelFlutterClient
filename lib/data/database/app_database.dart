@@ -7,8 +7,6 @@ import 'package:trusttunnel/data/database/migrations/migrations_v4.dart';
 import 'package:trusttunnel/data/database/migrations/migrations_v5.dart';
 import 'package:trusttunnel/data/database/migrations/migrations_v6.dart';
 import 'package:trusttunnel/data/database/migrations/migrations_v7.dart';
-import 'package:trusttunnel/data/database/subscription_url_converter.dart';
-import 'package:trusttunnel/data/model/subscription_url.dart';
 import 'package:trusttunnel/feature/routing/routing_details/model/routing_profile_name.dart';
 
 import 'connection.dart' as impl;
