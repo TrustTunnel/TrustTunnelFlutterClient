@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trusttunnel/common/constants/app_constants.dart';
+import 'package:trusttunnel/common/constants/app_update_constants.dart';
 import 'package:trusttunnel/common/controller/controller/controller.dart';
 import 'package:trusttunnel/common/logging/app_logger.dart';
 import 'package:trusttunnel/common/logging/enum/logging_level.dart';
@@ -16,6 +17,7 @@ import 'package:trusttunnel/common/logging/enum/logging_security_type.dart';
 import 'package:trusttunnel/common/logging/observers/logging_controller_observer.dart';
 import 'package:trusttunnel/common/logging/sanitizer/log_sanitizer.dart';
 import 'package:trusttunnel/common/logging/utils/containment_file_util.dart';
+import 'package:trusttunnel/common/models/app_update_support.dart';
 import 'package:trusttunnel/common/platform/windows/protocol_command_builder.dart';
 import 'package:trusttunnel/common/platform/windows/win32_protocol_registration_store.dart';
 import 'package:trusttunnel/common/platform/windows/windows_protocol_handler.dart';
@@ -109,6 +111,11 @@ class InitializationHelperIo extends InitializationHelper {
     final savedVpnProfileServerId = initialVpnState == VpnState.connected
         ? await repositoryFactory.vpnRepository.getSavedVpnProfileServerId()
         : null;
+    final bool installedFromGooglePlay = await _isInstalledFromGooglePlay(dependenciesFactory);
+    final AppUpdateSupport appUpdateSupport = AppUpdateSupport(
+      platform: AppUpdatePlatform.current,
+      installedFromGooglePlay: installedFromGooglePlay,
+    );
 
     final initialSelectedLocaleType = await repositoryFactory.localeRepository.getSelectedLocaleType();
 
@@ -132,7 +139,34 @@ class InitializationHelperIo extends InitializationHelper {
       initialVpnState: initialVpnState,
       savedVpnProfileServerId: savedVpnProfileServerId,
       initialSelectedLocaleType: initialSelectedLocaleType,
+      appUpdateSupport: appUpdateSupport,
     );
+  }
+
+  /// Resolves whether Google Play owns updates for this installation.
+  ///
+  /// In-app updates are implemented only for Windows and Android, and only
+  /// Android can be distributed through Google Play, so other platforms skip
+  /// the asynchronous install-source check.
+  Future<bool> _isInstalledFromGooglePlay(DependencyFactory dependenciesFactory) async {
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      return false;
+    }
+
+    try {
+      final String? installSource = await dependenciesFactory.appUpdateInstallationDataSource.readInstallSource();
+
+      return installSource == AppUpdateConstants.googlePlayPackageName;
+    } catch (error, stackTrace) {
+      logger.logWarning(
+        'Unable to determine the application install source',
+        error: error,
+        stackTrace: stackTrace,
+        additionalTags: ['app', 'initialization', 'update'],
+      );
+
+      return false;
+    }
   }
 
   Future<void> _configureLogging(

@@ -15,6 +15,8 @@ import 'package:trusttunnel/feature/settings/locale/widgets/locale_screen.dart';
 import 'package:trusttunnel/feature/settings/locale/widgets/scope/locale_scope.dart';
 import 'package:trusttunnel/feature/settings/query_log/widgets/query_log_screen.dart';
 import 'package:trusttunnel/feature/settings/settings/widgets/download_app_logs_tile.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/snack_bar_messenger.dart';
 import 'package:trusttunnel/widgets/common/custom_arrow_list_tile.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
@@ -24,7 +26,11 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ScaffoldWrapper(
-    child: ScaffoldMessenger(
+    child: CustomScaffoldMessenger.multi(
+      messengerAspects: {
+        AppMessengerAspects.settings,
+        AppMessengerAspects.navigation,
+      },
       child: Scaffold(
         appBar: CustomAppBar(
           title: context.ln.settings,

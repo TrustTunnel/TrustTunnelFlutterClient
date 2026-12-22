@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:adguard_logger/adguard_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:trusttunnel/common/constants/app_update_constants.dart';
 import 'package:trusttunnel/common/models/app_version.dart';
 import 'package:trusttunnel/common/utils/file_utils.dart';
 import 'package:trusttunnel/data/converter/app_update_installation_attempt_metadata_codec.dart';
@@ -15,11 +16,16 @@ import 'package:trusttunnel/data/model/available_app_update_data.dart';
 import 'package:trusttunnel/data/model/downloaded_installer_bundle_data.dart';
 
 final class AppUpdatesLocalDataSourceImpl implements AppUpdatesLocalDataSource {
+  final AppUpdatePlatform? platform;
   final String _repositoryName;
 
   AppUpdatesLocalDataSourceImpl({
     required this._repositoryName,
+    required this.platform,
   });
+
+  AppUpdatePlatform get _updatePlatform =>
+      platform ?? (throw UnsupportedError('App updates are not supported on this platform'));
 
   @override
   Future<File> createTemporaryInstallerBundleFile(AvailableAppUpdateData update) async {
@@ -59,20 +65,36 @@ final class AppUpdatesLocalDataSourceImpl implements AppUpdatesLocalDataSource {
 
   @override
   Future<DownloadedInstallerBundleData?> readInstallerBundle() async {
-    final Map<String, dynamic>? json = await _readMetadata('bundle.json');
+    try {
+      final Map<String, dynamic>? json = await _readMetadata('bundle.json');
 
-    if (json == null) {
+      if (json == null) {
+        return null;
+      }
+
+      final AvailableAppUpdateData update = AvailableAppUpdateMetadataCodec(
+        platform: _updatePlatform,
+      ).decode(json);
+      _validateUpdateSource(update);
+      final File installerBundleFile = await _getInstallerBundleFile(update);
+
+      return DownloadedInstallerBundleData(
+        update: update,
+        path: installerBundleFile.path,
+      );
+    } catch (error, stackTrace) {
+      // A bundle from another platform or a corrupt metadata file must not
+      // disable update checks forever.
+      logger.logWarning(
+        'Discarding invalid installer cache',
+        error: error,
+        stackTrace: stackTrace,
+        additionalTags: const ['app', 'update'],
+      );
+      await _removeInstallerCacheSafely();
+
       return null;
     }
-
-    final AvailableAppUpdateData update = const AvailableAppUpdateMetadataCodec().decode(json);
-    _validateUpdateSource(update);
-    final File installerBundleFile = await _getInstallerBundleFile(update);
-
-    return DownloadedInstallerBundleData(
-      update: update,
-      path: installerBundleFile.path,
-    );
   }
 
   @override
@@ -86,7 +108,10 @@ final class AppUpdatesLocalDataSourceImpl implements AppUpdatesLocalDataSource {
     try {
       await temporaryFile.rename(destinationFile.path);
       renamed = true;
-      await _writeMetadata('bundle.json', const AvailableAppUpdateMetadataCodec().encode(update));
+      await _writeMetadata(
+        'bundle.json',
+        AvailableAppUpdateMetadataCodec(platform: _updatePlatform).encode(update),
+      );
 
       return DownloadedInstallerBundleData(update: update, path: destinationFile.path);
     } catch (error, stackTrace) {
@@ -106,11 +131,12 @@ final class AppUpdatesLocalDataSourceImpl implements AppUpdatesLocalDataSource {
   @override
   Future<void> removeInstallerBundle() async {
     final Directory updatesDirectory = await _ensureUpdatesDirectory();
+    final String fileSuffix = _updatePlatform.fileSuffix;
     await for (final FileSystemEntity file in updatesDirectory.list()) {
-      final bool isBundleFile = file is File && (file.path.endsWith('.exe') || file.path.endsWith('bundle.json'));
+      final bool isBundleFile = file is File && (file.path.endsWith(fileSuffix) || file.path.endsWith('bundle.json'));
 
       if (isBundleFile) {
-        await file.delete();
+        await FileUtils.deleteIfExists(file);
       }
     }
   }
@@ -144,16 +170,19 @@ final class AppUpdatesLocalDataSourceImpl implements AppUpdatesLocalDataSource {
       return null;
     }
 
-    final AppUpdateInstallationAttemptData installationAttempt = const AppUpdateInstallationAttemptMetadataCodec()
-        .decode(json);
+    final AppUpdateInstallationAttemptData installationAttempt = AppUpdateInstallationAttemptMetadataCodec(
+      platform: _updatePlatform,
+    ).decode(json);
     _validateUpdateSource(installationAttempt.update);
 
     return installationAttempt;
   }
 
   @override
-  Future<void> saveInstallationAttempt(AppUpdateInstallationAttemptData attempt) =>
-      _writeMetadata('attempt.json', const AppUpdateInstallationAttemptMetadataCodec().encode(attempt));
+  Future<void> saveInstallationAttempt(AppUpdateInstallationAttemptData attempt) => _writeMetadata(
+    'attempt.json',
+    AppUpdateInstallationAttemptMetadataCodec(platform: _updatePlatform).encode(attempt),
+  );
 
   @override
   Future<void> removeInstallationAttempt() async {
@@ -172,12 +201,25 @@ final class AppUpdatesLocalDataSourceImpl implements AppUpdatesLocalDataSource {
     return Directory('${supportDirectory.path}/updates').create(recursive: true);
   }
 
-  Future<File> _getInstallerBundleFile(AvailableAppUpdateData update) async =>
-      File('${(await _ensureUpdatesDirectory()).path}/${update.assetId}-${update.sha256}.exe');
+  Future<File> _getInstallerBundleFile(AvailableAppUpdateData update) async => File(
+    '${(await _ensureUpdatesDirectory()).path}/${update.assetId}-${update.sha256}${_updatePlatform.fileSuffix}',
+  );
 
   void _validateUpdateSource(AvailableAppUpdateData update) {
     if (update.source != _repositoryName) {
       throw const FormatException('Invalid update source');
+    }
+  }
+
+  Future<void> _removeInstallerCacheSafely() async {
+    try {
+      await removeInstallerBundle();
+    } catch (error, stackTrace) {
+      logger.logError(
+        'Unable to remove invalid installer cache',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 

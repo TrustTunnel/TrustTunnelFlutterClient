@@ -34,6 +34,7 @@ import 'package:trusttunnel/data/datasources/locale_name_datasource.dart';
 import 'package:trusttunnel/data/datasources/locale_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/logging_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/logs_local_source.dart';
+import 'package:trusttunnel/data/datasources/native_sources/android_app_update_installation_datasource.dart';
 import 'package:trusttunnel/data/datasources/native_sources/launch_at_login_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/locale_name_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/open_main_window_on_login_datasource_impl.dart';
@@ -133,6 +134,7 @@ class DependencyFactoryImpl implements DependencyFactory {
 
   final AppUpdatesLocalDataSource _appUpdatesLocalDataSource = AppUpdatesLocalDataSourceImpl(
     repositoryName: AppUpdateConstants.repositoryName,
+    platform: AppUpdatePlatform.current,
   );
 
   AppUpdateInstallationDataSource? _appUpdateInstallationDataSource;
@@ -186,7 +188,11 @@ class DependencyFactoryImpl implements DependencyFactory {
 
   @override
   AppUpdateInstallationDataSource get appUpdateInstallationDataSource =>
-      _appUpdateInstallationDataSource ??= WindowsAppUpdateInstallationDataSource();
+      _appUpdateInstallationDataSource ??= switch (defaultTargetPlatform) {
+        TargetPlatform.windows => WindowsAppUpdateInstallationDataSource(),
+        TargetPlatform.android => AndroidAppUpdateInstallationDataSource(),
+        _ => throw UnsupportedError('App updates are not supported on ${defaultTargetPlatform.name}'),
+      };
 
   @override
   ReleasesDataSource get releasesDataSource => _releasesDataSource ??= ReleasesDataSourceImpl(
@@ -194,6 +200,7 @@ class DependencyFactoryImpl implements DependencyFactory {
     downloadsClient: fileDownloadClient,
     baseUrl: AppUpdateConstants.releasesUrl,
     repositoryName: AppUpdateConstants.repositoryName,
+    platform: AppUpdatePlatform.current,
   );
 
   @override

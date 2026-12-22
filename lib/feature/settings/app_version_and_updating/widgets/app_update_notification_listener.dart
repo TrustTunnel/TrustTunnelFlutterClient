@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/scope/app_version_and_updating_scope.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/scope/app_version_and_updating_scope_aspect.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/scope/app_version_and_updating_scope_controller.dart';
-import 'package:trusttunnel/widgets/custom_snack_bar.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 
 class AppUpdateNotificationListener extends StatefulWidget {
   final Widget child;
@@ -59,16 +60,10 @@ class _AppUpdateNotificationListenerState extends State<AppUpdateNotificationLis
       return;
     }
 
-    ScaffoldMessenger.of(context)
-      ..removeCurrentSnackBar()
-      ..showSnackBar(
-        CustomSnackBar(
-          content: Text(context.ln.updatedToVersion(updatedVersion)),
-          showCloseIcon: true,
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-        ),
-      );
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.navigation,
+      message: context.ln.updatedToVersion(updatedVersion),
+    );
     _updatesController.removeUpdateNotification();
   }
 }

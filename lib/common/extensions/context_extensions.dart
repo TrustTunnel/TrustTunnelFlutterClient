@@ -8,8 +8,9 @@ import 'package:trusttunnel/data/model/breakpoint.dart';
 import 'package:trusttunnel/di/model/dependency_factory.dart';
 import 'package:trusttunnel/di/model/repository_factory.dart';
 import 'package:trusttunnel/di/widgets/dependency_scope.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/messenger_action.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/snack_bar_messenger_scope.dart';
 import 'package:trusttunnel/widgets/arb_parser/arb_parser.dart';
-import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
 import 'package:trusttunnel/widgets/custom_snack_bar.dart';
 
 extension ScreenTypeExtension on BuildContext {
@@ -37,44 +38,54 @@ extension ThemeContext on BuildContext {
 }
 
 extension SnackBarExtension on BuildContext {
-  void showInfoSnackBar({
+  /// Shows an informational snack bar in the messenger with [messengerAspect].
+  ///
+  /// Returns the id of the displayed snack bar. Pass [snackBarId] to hide it
+  /// later with [hideSnackBar].
+  SnackBarId showInfoSnackBar({
+    required MessengerAspect messengerAspect,
     required String message,
     bool showCloseIcon = true,
     SnackBarBehavior behavior = SnackBarBehavior.fixed,
+    EdgeInsetsGeometry? margin,
     List<Widget> trailingActions = const [],
     Duration? duration,
     SnackBarAction? action,
+    SnackBarId? snackBarId,
   }) {
-    var scaffoldMessenger = ScaffoldMessenger.of(this);
+    final host = SnackBarMessengerScope.of(this);
+    final id = snackBarId ?? UniqueKey().toString();
 
-    if (scaffoldMessenger is ScaffoldMessengerProviderState) {
-      scaffoldMessenger = scaffoldMessenger.value;
-    }
+    final snackBar = CustomSnackBar(
+      key: UniqueKey(),
+      content: ArbParser(
+        data: message,
+      ),
+      behavior: behavior,
+      margin: margin,
+      duration: duration ?? const Duration(milliseconds: 4000),
+      showCloseIcon: showCloseIcon,
+      trailingActions: trailingActions,
+      action: action,
+    );
 
-    scaffoldMessenger
-      ..removeCurrentSnackBar()
-      ..showSnackBar(
-        CustomSnackBar(
-          content: ArbParser(
-            data: message,
-          ),
-          behavior: behavior,
-          showCloseIcon: showCloseIcon,
-          trailingActions: trailingActions,
-          action: action,
-        ),
-      );
+    host.showSnackBar(
+      aspect: messengerAspect,
+      snackBar: snackBar,
+      snackBarId: id,
+    );
+
+    return id;
   }
 
-  void closeCurrentSnackBar() {
-    var scaffoldMessenger = ScaffoldMessenger.of(this);
-
-    if (scaffoldMessenger is ScaffoldMessengerProviderState) {
-      scaffoldMessenger = scaffoldMessenger.value;
-    }
-
-    scaffoldMessenger.removeCurrentSnackBar();
-  }
+  /// Hides the snack bar with [snackBarId] from the messenger with [messengerAspect].
+  void hideSnackBar({
+    required MessengerAspect messengerAspect,
+    required SnackBarId snackBarId,
+  }) => SnackBarMessengerScope.of(this).hideSnackBar(
+    aspect: messengerAspect,
+    snackBarId: snackBarId,
+  );
 }
 
 /// Fallback route name for screens that are not registered in [AppRoutes]
@@ -83,22 +94,13 @@ String _routeNameFor(Widget widget) => widget.runtimeType.toString();
 extension NavigatorExtension on BuildContext {
   void pop<T>({T? result}) => Navigator.of(this).pop(result);
 
-  WidgetBuilder _getWidgetBuilder(BuildContext context, Widget widget) {
-    final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
-
-    return (innerContext) => ScaffoldMessengerProvider(
-      value: parentScaffoldMessenger ?? ScaffoldMessenger.of(innerContext),
-      child: widget,
-    );
-  }
-
   Future<T?> push<T extends Object?>(
     Widget widget, {
     AppRoute? route,
   }) => Navigator.of(this).push(
     MaterialPageRoute<T>(
       settings: route?.settings ?? RouteSettings(name: _routeNameFor(widget)),
-      builder: (innerContext) => _getWidgetBuilder(this, widget).call(innerContext),
+      builder: (_) => widget,
     ),
   );
 }

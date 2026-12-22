@@ -1,4 +1,5 @@
 import 'package:meta/meta.dart';
+import 'package:trusttunnel/common/models/app_update_support.dart';
 import 'package:trusttunnel/data/model/locale_type.dart';
 import 'package:trusttunnel/data/model/vpn_state.dart';
 import 'package:trusttunnel/di/model/dependency_factory.dart';
@@ -37,6 +38,12 @@ class InitializationResult {
   /// Locale selected by the user at startup.
   final LocaleType initialSelectedLocaleType;
 
+  /// Whether the application can update itself on this device.
+  ///
+  /// Google Play owns updates for Play-distributed builds, so such
+  /// installations never update in-app.
+  final AppUpdateSupport appUpdateSupport;
+
   /// Creates a new initialization result.
   const InitializationResult({
     required this.dependenciesFactory,
@@ -44,6 +51,7 @@ class InitializationResult {
     required this.initialVpnState,
     required this.initialSelectedLocaleType,
     this.savedVpnProfileServerId,
+    required this.appUpdateSupport,
   });
 
   @override
@@ -52,6 +60,7 @@ class InitializationResult {
     repositoryFactory,
     initialVpnState,
     savedVpnProfileServerId,
+    appUpdateSupport,
     initialSelectedLocaleType,
   ]);
 
@@ -62,7 +71,8 @@ class InitializationResult {
       'repositoryFactory: $repositoryFactory, '
       'initialVpnState: $initialVpnState, '
       'savedVpnProfileServerId: $savedVpnProfileServerId, '
-      'initialSelectedLocaleType: $initialSelectedLocaleType'
+      'initialSelectedLocaleType: $initialSelectedLocaleType, '
+      'appUpdateSupport: $appUpdateSupport'
       ')';
 
   @override
@@ -74,7 +84,8 @@ class InitializationResult {
         other.repositoryFactory == repositoryFactory &&
         other.initialVpnState == initialVpnState &&
         other.savedVpnProfileServerId == savedVpnProfileServerId &&
-        other.initialSelectedLocaleType == initialSelectedLocaleType;
+        other.initialSelectedLocaleType == initialSelectedLocaleType &&
+        other.appUpdateSupport == appUpdateSupport;
   }
 
   /// Creates a copy of this result with the given fields replaced.
@@ -86,11 +97,13 @@ class InitializationResult {
     VpnState? initialVpnState,
     String? savedVpnProfileServerId,
     LocaleType? initialSelectedLocaleType,
+    AppUpdateSupport? appUpdateSupport,
   }) => InitializationResult(
     dependenciesFactory: dependenciesFactory ?? this.dependenciesFactory,
     repositoryFactory: repositoryFactory ?? this.repositoryFactory,
     initialVpnState: initialVpnState ?? this.initialVpnState,
     savedVpnProfileServerId: savedVpnProfileServerId ?? this.savedVpnProfileServerId,
     initialSelectedLocaleType: initialSelectedLocaleType ?? this.initialSelectedLocaleType,
+    appUpdateSupport: appUpdateSupport ?? this.appUpdateSupport,
   );
 }

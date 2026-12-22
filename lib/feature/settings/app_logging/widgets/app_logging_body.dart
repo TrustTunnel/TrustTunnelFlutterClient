@@ -10,6 +10,7 @@ import 'package:trusttunnel/feature/settings/app_logging/widgets/stripped_loggin
 import 'package:trusttunnel/feature/settings/logs_manager/widgets/scope/logs_manager_scope.dart';
 import 'package:trusttunnel/feature/settings/logs_manager/widgets/scope/logs_manager_scope_aspect.dart';
 import 'package:trusttunnel/feature/settings/logs_manager/widgets/scope/logs_manager_scope_controller.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 import 'package:trusttunnel/widgets/common/custom_radio_list_tile.dart';
 
 class AppLoggingBody extends StatefulWidget {
@@ -152,6 +153,9 @@ class _AppLoggingBodyState extends State<AppLoggingBody> {
       return;
     }
 
-    context.showInfoSnackBar(message: context.ln.appLogsDeletedSnackbar);
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.appLogging,
+      message: context.ln.appLogsDeletedSnackbar,
+    );
   }
 }

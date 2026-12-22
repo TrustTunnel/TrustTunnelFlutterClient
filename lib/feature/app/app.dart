@@ -8,6 +8,7 @@ import 'package:trusttunnel/feature/app/widgets/app_system_actions_handler.dart'
 import 'package:trusttunnel/feature/app/widgets/app_system_ui_shell.dart';
 import 'package:trusttunnel/feature/navigation/navigation_screen.dart';
 import 'package:trusttunnel/feature/settings/locale/widgets/scope/locale_scope.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/snack_bar_messenger_scope.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -37,7 +38,9 @@ class _AppState extends State<App> {
   Widget build(BuildContext context) => MaterialApp(
     theme: context.dependencyFactory.lightThemeData,
     builder: (context, child) => AppSystemActionsHandler(
-      child: child!,
+      child: SnackBarMessengerScope(
+        child: child!,
+      ),
     ),
     navigatorObservers: [
       LoggingNavigatorObserver(
