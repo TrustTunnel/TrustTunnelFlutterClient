@@ -58,7 +58,7 @@ Future<void> main() async {
                         savedVpnProfileServerId: initializationHelper.savedVpnProfileServerId,
                         child: AppVersionAndUpdatingScope(
                           appUpdateSupport: initializationHelper.appUpdateSupport,
-                        child: const AutoConnectOnLaunchSettingsScope(
+                          child: const AutoConnectOnLaunchSettingsScope(
                             child: DeepLinkScope(
                               child: App(),
                             ),
