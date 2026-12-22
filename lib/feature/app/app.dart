@@ -7,6 +7,7 @@ import 'package:trusttunnel/common/logging/observers/logging_navigator_observer.
 import 'package:trusttunnel/feature/app/widgets/app_system_actions_handler.dart';
 import 'package:trusttunnel/feature/app/widgets/app_system_ui_shell.dart';
 import 'package:trusttunnel/feature/navigation/navigation_screen.dart';
+import 'package:trusttunnel/feature/settings/locale/widgets/scope/locale_scope.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -47,7 +48,7 @@ class _AppState extends State<App> {
       child: NavigationScreen(),
     ),
     title: AppConstants.appName,
-    locale: Localization.defaultLocale,
+    locale: LocaleScope.of(context).locale,
     localizationsDelegates: Localization.localizationDelegates,
     supportedLocales: Localization.supportedLocales,
   );

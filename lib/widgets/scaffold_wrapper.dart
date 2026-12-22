@@ -13,7 +13,13 @@ class ScaffoldWrapper extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(
     color: context.colors.backgroundSystem,
     child: Padding(
-      padding: EdgeInsets.all(context.isMobileBreakpoint ? 0 : 16),
+      padding: context.isMobileBreakpoint
+          ? EdgeInsets.zero
+          : const EdgeInsets.only(
+              top: 16,
+              right: 16,
+              bottom: 16,
+            ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(context.isMobileBreakpoint ? 0 : 16),
         child: ColoredBox(

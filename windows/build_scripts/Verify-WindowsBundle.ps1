@@ -39,6 +39,7 @@ $requiredItems = @(
     'cleanup_user_data_helper.exe',
     'app_links_plugin.dll',
     'flutter_windows.dll',
+    'locale_names_plugin.dll',
     'screen_retriever_windows_plugin.dll',
     'sqlite3.dll',
     'tray_manager_plugin.dll',

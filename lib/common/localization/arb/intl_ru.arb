@@ -1,10 +1,13 @@
 {
   "@@locale": "ru",
   "windowMinimize": "Свернуть",
+  "windowMaximize": "Развернуть",
   "windowRestore": "Восстановить",
   "windowClose": "Закрыть",
   "servers": "Серверы",
+  "routing": "Маршрутизация",
   "settings": "Настройки",
+  "addServer": "Добавить сервер",
   "add": "Добавить",
   "editServer": "Изменить DNS-сервер",
   "serverName": "Имя сервера",
@@ -14,31 +17,185 @@
   "enterPassword": "Введите пароль",
   "protocol": "Протокол",
   "advanced": "Расширенные",
+  "tlsFingerprint": "Отпечаток TLS",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
   "tlsFingerprintSafari": "Safari",
   "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "Профиль маршрутизации",
   "enterDnsServerLabel": "Адреса DNS-серверов, по одному в строке",
+  "enterDnsServerHint": "IP-адрес, tls://, https://, quic://, h3:// или sdns://",
+  "enterDnsServerHelper": "Если не указано иное, используется адрес 46.243.231.30 (AdGuard DNS без фильтрации)",
   "enterIpAddressLabel": "Адрес",
+  "enterIpAddressHint": "IPv4/IPv6 или домен",
+  "enterIpAddressHelper": "Если порт не указан, используется порт 443",
+  "enterDomainLabel": "Имя домена из сертификата сервера",
   "enterDomainHint": "Домен или IP-адрес",
+  "defaultProfile": "Профиль по умолчанию",
+  "newRoutingProfileName": "{number, plural, one {Профиль {number}} few {Профиль {number}} many {Профиль {number}} =0{Профиль} other{Профиль {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "Создайте свой первый сервер",
+  "serversEmptyDescription": "Создайте сервер для безопасной и анонимной передачи данных",
   "create": "Создать",
   "save": "Сохранить",
+  "unknownError": "Неизвестная ошибка",
   "nameAlreadyExistError": "Это название уже используется",
+  "ipAddressWrongFieldError": "Используйте формат x.x.x.x или x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "Используйте доменное имя или IP-адрес",
+  "dnsServersWrongFieldError": "Используйте IP-адреса, tls://, https://, quic://, h3:// или sdns://",
+  "urlWrongFieldError": "Проверьте ещё раз: URL выглядит неправильным",
   "pleaseFillField": "Это поле нужно заполнить",
+  "editProfileName": "Редактировать имя",
+  "deleteProfile": "Удалить профиль",
+  "deleteProfileDialogTitle": "Удалить профиль?",
+  "addProfile": "Добавить профиль",
+  "enterRulesHint": "Правила маршрутизации могут быть следующих типов:\n- Домены любого уровня\n- IP-адрес\n- IP-адрес с портом\n- IP-адрес с маской",
+  "changeDefaultRoutingMode": "Изменить маршрутизацию по умолчанию",
+  "deleteAllRules": "Удалить все правила",
+  "deleteAllRulesDialogTitle": "Удалить все правила?",
   "cancel": "Отмена",
   "delete": "Удалить",
+  "deleteAllRulesDialogDescription": "Все правила из {profileName} будут удалены",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} будет удалён",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "Весь трафик по умолчанию будет маршрутизироваться в соответствии с этим правилом",
   "discardChanges": "Отменить правки",
+  "discardChangesDialogTitle": "Отменить изменения?",
+  "discardChangesDialogDescription": "Вы уверены, что хотите отменить все изменения?",
   "about": "О программе",
+  "connectionLog": "Журнал подключений",
+  "excludedRoutes": "Исключённые маршруты",
   "github": "GitHub",
+  "typeSomething": "Напишите что-нибудь",
+  "deleteServerDialogTitle": "Удалить сервер?",
+  "deleteServerDescription": "Сервер <b>{serverName}</b> будет удалён",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "Сервер <b>{serverName}</b> удалён",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "Профиль <b>{profileName}</b> удалён",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
   "changesSavedSnackbar": "Изменения сохранены",
+  "serverCreatedSnackbar": "Сервер <b>{serverName}</b> создан",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "Профиль <b>{profileName}</b> создан",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "Все правила удалены",
   "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "Обход",
+  "vpn": "VPN",
+  "profileNameLabel": "Имя профиля",
+  "customSniLabel": "Пользовательский SNI",
   "customSniHint": "example.com",
+  "customSniWrongFieldError": "Используйте формат example.com",
+  "tlsAuthenticationType": "Тип аутентификации TLS",
+  "tlsAuthenticationClientRandom": "Client Random",
+  "tlsAuthenticationClientRandomAuthKey": "Ключ аутентификации Client Random",
+  "clientRandomAuthKeyLabel": "Ключ аутентификации Client Random, шестнадцатеричная последовательность",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Не более 64 символов",
+  "clientRandomAuthKeySlashError": "Ключ аутентификации не поддерживает значения с символом «/»",
+  "clientRandomLabel": "Client Random, шестнадцатеричная последовательность",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Не более 64 символов",
+  "pemLabel": "Самоподписанный сертификат, файл PEM",
   "importHint": "Импорт",
+  "ipv6Label": "Разрешить IPv6-соединения через сервер",
+  "tlsOutOfBoundsError": "Длина маски и значения должна быть одинаковой",
+  "tlsWrongFieldError": "Шестнадцатеричная последовательность может содержать только символы 0-9, a-f",
+  "tlsWrongValueError": "Значение должно состоять из чётного числа символов",
+  "tlsWrongMaskError": "Маска и значение должны состоять из чётного числа символов",
+  "somethingWentWrongSnackbar": "Что-то пошло не так. Пожалуйста, попробуйте ещё раз",
+  "appLogging": "Логирование приложения",
+  "downloadAppLogs": "Экспортировать логи приложения и информацию о системе",
   "loggingLevel": "Уровень логирования",
   "loggingLevelBasic": "Стандартный",
   "loggingLevelDetailed": "Подробный",
-  "confirm": "Подтвердить",
+  "loggingLevelDetailedDescription": "Записывает дополнительные события. Используется для диагностики проблем",
+  "sensitiveData": "Конфиденциальные данные",
+  "sensitiveDataExcluded": "Удалены",
+  "sensitiveDataExcludedDescription": "Конфиденциальные данные не записываются",
+  "sensitiveDataIncluded": "Включены",
+  "sensitiveDataIncludedDescription": "Логи могут содержать конфиденциальные данные. Пароли и ссылки для доступа к серверу никогда не записываются",
+  "changeSensitiveDataLoggingDialogTitle": "Ваши логи могут содержать конфиденциальные данные",
+  "changeSensitiveDataLoggingDialogDescription": "Рекомендуем удалить логи приложения, чтобы убрать любые конфиденциальные данные перед переключением в другой режим",
+  "continueAnyway": "Всё равно продолжить",
+  "deleteLogs": "Удалить логи",
   "share": "Поделиться",
+  "exportCanceledSnackbar": "Экспорт отменён",
+  "deleteAppLogs": "Удалить логи приложения",
+  "deleteAppLogsDialogTitle": "Удалить логи приложения?",
+  "deleteAppLogsDialogDescription": "Логи приложения будут очищены. Это не приведёт к удалению настроек приложения или журнала подключений",
+  "appLogsDeletedSnackbar": "Логи приложения удалены",
+  "appLogsExportedSnackbar": "Логи приложения экспортированы",
   "exportingLogs": "Экспортируем…",
+  "connectionLogEmptyTitle": "Пока нет подключений",
+  "connectionLogEmptyDescription": "Журнал подключений показывает, куда направляется ваш трафик и как он маршрутизируется. Подключитесь к серверу и откройте сайт, чтобы добавить первую запись",
+  "exitDialogTitle": "Выйти из TrustTunnel?",
+  "exitDialogDescription": "Это отключит вас от активного сервера",
   "quit": "Выход",
+  "dontQuit": "Не выходить",
+  "trayStatus": "Статус: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "trayStatusConnected": "Подключён",
   "trayStatusConnecting": "Соединение…",
   "trayStatusDisconnected": "Отключён",
@@ -46,16 +203,95 @@
   "disconnect": "Отключить",
   "connectTo": "Подключиться к",
   "logging": "Логирование",
+  "otherServers": "Другие серверы",
+  "trayOpenApp": "Открыть {appName}",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "Выйти из {appName}",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "Запуск и подключение",
+  "launch": "Запуск",
   "launchAppAtSystemLogin": "Запускать приложение при входе в систему",
   "openHomeScreenAutomatically": "Автоматически открывать главный экран",
   "connection": "Соединение",
   "autoConnectOnAppLaunch": "Автоподключение при запуске приложения",
+  "autoConnectNoServersAdded": "Серверы не добавлены. Чтобы применить настройку, добавьте сервер",
   "copyLink": "Скопировать ссылку",
+  "duplicate": "Дубликат",
+  "serverLinkCopied": "Ссылка на сервер скопирована",
+  "serverDuplicated": "Сервер дублирован",
   "edit": "Редактировать",
+  "serverCopyNumberedName": "{name} {number, plural, =0{(копия)} one{(копия {number})} few{(копия {number})} many{(копия {number})} other{(копия {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "Версия приложения",
   "checkForUpdates": "Проверить обновления",
   "checkingForUpdates": "Проверка обновлений…",
   "upToDate": "У вас последняя версия",
+  "updateVersionAvailable": "Доступна версия {version}",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel отключится от активного сервера и перезапустится, чтобы установить обновление",
   "updateAction": "Обновить",
+  "downloadingUpdate": "Загрузка версии {version}…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "Не удалось проверить наличие обновлений",
+  "updateDownloadError": "Не удалось скачать обновление",
+  "updateDownloadErrorDescription": "Проверьте интернет и попробуйте ещё раз",
+  "updateDamagedError": "Файл обновления повреждён",
+  "updatePermissionError": "Windows требуется разрешение, чтобы установить обновление",
+  "updatePermissionErrorDescription": "Нажмите «Да», когда появится запрос на разрешение изменений",
+  "updateInstallError": "Не удалось установить обновление",
+  "updatedToVersion": "Обновлён до версии {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "updateAvailable": "Доступно обновление",
-  "tryAgain": "Попробовать снова"
+  "tryAgain": "Попробовать снова",
+  "general": "Основные"
 }

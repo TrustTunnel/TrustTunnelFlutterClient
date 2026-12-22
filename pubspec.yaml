@@ -5,6 +5,7 @@ publish_to: 'none'
 
 workspace:
   - packages/adg_share
+  - packages/locale_names
   - packages/tray_manager
   - packages/window_manager
 
@@ -33,6 +34,8 @@ dependencies:
   html: 0.15.6
   intl: 0.20.3
   intl_utils: 2.8.17
+  locale_names:
+    path: packages/locale_names
   package_info_plus: 9.0.0
   path_provider: 2.1.6
   punycoder: 0.2.2
