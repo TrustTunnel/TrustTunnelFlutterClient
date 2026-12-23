@@ -1,0 +1,297 @@
+{
+  "@@locale": "ga_IE",
+  "windowMinimize": "Íoslaghdaigh",
+  "windowMaximize": "Uasmhéadaigh",
+  "windowRestore": "Athchóirigh",
+  "windowClose": "Dún",
+  "servers": "Freastalaithe",
+  "routing": "Ródú",
+  "settings": "Socruithe",
+  "addServer": "Cuir freastalaí leis",
+  "add": "Cuir leis",
+  "editServer": "Cuir an freastalaí in eagar",
+  "serverName": "Ainm an fhreastalaí",
+  "username": "Ainm úsáideora",
+  "enterUsername": "Cuir isteach ainm úsáideora",
+  "password": "Pasfhocal",
+  "enterPassword": "Cuir isteach focal faire",
+  "protocol": "Prótacal",
+  "advanced": "Ardleibhéil",
+  "tlsFingerprint": "Méarlorg TLS",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
+  "tlsFingerprintSafari": "Safari",
+  "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "Próifíl ródaithe",
+  "enterDnsServerLabel": "Seoltaí freastalaí DNS, ceann amháin in aghaidh na líne",
+  "enterDnsServerHint": "Seoladh IP, tls://, https://, quic://, h3://, nó sdns://",
+  "enterDnsServerHelper": "Mura sonraítear a mhalairt, úsáidtear 46.243.231.30 (AdGuard DNS gan scagadh)",
+  "enterIpAddressLabel": "Seoladh",
+  "enterIpAddressHint": "IPv4/IPv6 nó fearann",
+  "enterIpAddressHelper": "Mura sonraítear port, úsáidtear 443",
+  "enterDomainLabel": "Ainm fearainn ó dheimhniú freastalaí",
+  "enterDomainHint": "Seoladh fearainn nó IP",
+  "defaultProfile": "Próifíl réamhshocraithe",
+  "newRoutingProfileName": "{number, plural, one {Próifíl {number}} two {Próifíl {number}} few {Próifíl {number}} many {Próifíl {number}} =0{Próifíl} other{Próifíl {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "Cruthaigh do chéad fhreastalaí",
+  "serversEmptyDescription": "Cruthaigh freastalaí le haghaidh aistriú sonraí slán agus gan ainm",
+  "create": "Cruthaigh",
+  "save": "Sábháil",
+  "unknownError": "Earráid Anaithnid",
+  "nameAlreadyExistError": "Tá an t-ainm seo in úsáid cheana féin",
+  "ipAddressWrongFieldError": "Úsáid an fhormáid x.x.x.x nó x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "Úsáid ainm fearainn nó seoladh IP",
+  "dnsServersWrongFieldError": "Úsáid seoltaí IP, tls://, https://, quic://, h3:// nó sdns://",
+  "urlWrongFieldError": "Seiceáil an URL, le do thoil: tá an chuma air nach bhfuil sé ceart",
+  "pleaseFillField": "Líon isteach an réimse seo le do thoil",
+  "editProfileName": "Cuir ainm in eagar",
+  "deleteProfile": "Scrios próifíl",
+  "deleteProfileDialogTitle": "Scrios próifíl?",
+  "addProfile": "Cuir próifíl leis",
+  "enterRulesHint": "Is féidir leis na cineálacha seo a leanas a bheith i gceist le rialacha ródaithe:\n- Fearainn de leibhéal ar bith\n- Seoladh IP\n- Seoladh IP le port\n- Seoladh IP le masc",
+  "changeDefaultRoutingMode": "Athraigh an ródú réamhshocraithe",
+  "deleteAllRules": "Scrios gach riail",
+  "deleteAllRulesDialogTitle": "Scrios na rialacha go léir?",
+  "cancel": "Cealaigh",
+  "delete": "Scrios",
+  "deleteAllRulesDialogDescription": "Scriosfar na rialacha go léir ó {profileName}",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "Scriosfar {profileName}",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "Déanfar an trácht ar fad a ródú de réir réamhshocraithe de réir an riail seo",
+  "discardChanges": "Scrios athruithe",
+  "discardChangesDialogTitle": "Athruithe a chaitheamh i leataobh?",
+  "discardChangesDialogDescription": "An bhfuil tú cinnte gur mian leat gach athrú a chaitheamh i leataobh?",
+  "about": "Maidir",
+  "connectionLog": "Loga naisc",
+  "excludedRoutes": "Bealaí eisiaite",
+  "github": "GitHub",
+  "typeSomething": "Clóscríobh rud éigin",
+  "deleteServerDialogTitle": "Scrios an freastalaí?",
+  "deleteServerDescription": "Scriosfar an freastalaí <b>{serverName}</b>",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "Freastalaí <b>{serverName}</b> scriosta",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "Próifíl <b>{profileName}</b> scriosta",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changesSavedSnackbar": "Athruithe sábháilte",
+  "serverCreatedSnackbar": "Freastalaí <b>{serverName}</b> cruthaithe",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "Próifíl <b>{profileName}</b> cruthaithe",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "Gach riail scriosta",
+  "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "Seachbhealach",
+  "vpn": "VPN",
+  "profileNameLabel": "Ainm próifíle",
+  "customSniLabel": "SNI Saincheaptha",
+  "customSniHint": "example.com",
+  "customSniWrongFieldError": "Úsáid an fhormáid example.com",
+  "tlsAuthenticationType": "Cineál fíordheimhnithe TLS",
+  "tlsAuthenticationClientRandom": "Cliant Randamach",
+  "tlsAuthenticationClientRandomAuthKey": "Eochair fhíordheimhnithe randamach an chliaint",
+  "clientRandomAuthKeyLabel": "Eochair fhíordheimhnithe randamach an chliaint, seicheamh heicsidheachúil",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Uasfhad — 64 carachtar",
+  "clientRandomAuthKeySlashError": "Ní thacaíonn an eochair údaraithe le luachanna ina bhfuil “/”",
+  "clientRandomLabel": "Seicheamh heicsa-dheachúil randamach an chliaint",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Uasfhad — 64 carachtar",
+  "pemLabel": "Teastas féinsínithe, comhad PEM",
+  "importHint": "Iompórtáil",
+  "ipv6Label": "Ceadaigh naisc IPv6 tríd an bhfreastalaí",
+  "tlsOutOfBoundsError": "Ba cheart go mbeadh an fad céanna ag an masc agus ag an luach",
+  "tlsWrongFieldError": "Ní cheadaítear ach na carachtair 0-9 agus a-f i seicheamh heicsidheachúil",
+  "tlsWrongValueError": "Ba cheart go mbeadh líon cothrom carachtar sa luach",
+  "tlsWrongMaskError": "Ba cheart go mbeadh líon cothrom carachtar sa masc agus sa luach",
+  "somethingWentWrongSnackbar": "Chuaigh rud éigin mícheart. Bain triail as arís níos déanaí, le do thoil",
+  "appLogging": "Logáil aipe",
+  "downloadAppLogs": "Easpórtáil logaí aipe agus faisnéis chórais",
+  "loggingLevel": "Leibhéal logála",
+  "loggingLevelBasic": "Réamhshocrú",
+  "loggingLevelDetailed": "Dífhabhtú",
+  "loggingLevelDetailedDescription": "Logálann sé imeachtaí breise. Úsáidtear é chun fadhbanna a dhiagnóisiú",
+  "sensitiveData": "Sonraí íogaire",
+  "sensitiveDataExcluded": "Struipeáilte",
+  "sensitiveDataExcludedDescription": "Ní dhéantar sonraí íogaire a logáil",
+  "sensitiveDataIncluded": "San áireamh",
+  "sensitiveDataIncludedDescription": "D’fhéadfadh sonraí íogaire a bheith i gcomhaid loga. Ní dhéantar logáil riamh ar phasfhocail ná ar naisc rochtana freastalaí",
+  "changeSensitiveDataLoggingDialogTitle": "D’fhéadfadh sonraí íogaire a bheith i do logaí",
+  "changeSensitiveDataLoggingDialogDescription": "Molaimid logaí an aip a scriosadh chun aon sonraí íogaire a bhaint amach sula n-aistríonn tú go Struipeáilte",
+  "continueAnyway": "Lean ar aghaidh ar aon nós",
+  "deleteLogs": "Scrios logaí",
+  "share": "Comhroinn",
+  "exportCanceledSnackbar": "Cealaíodh an onnmhairiú",
+  "deleteAppLogs": "Scrios logaí an aip",
+  "deleteAppLogsDialogTitle": "Scrios logaí an aip?",
+  "deleteAppLogsDialogDescription": "Glanfar logaí an aip. Ní scriosfaidh sé seo socruithe d’aip ná an loga ceangail",
+  "appLogsDeletedSnackbar": "Logaí aipe scriosta",
+  "appLogsExportedSnackbar": "Logaí aipe onnmhairithe",
+  "exportingLogs": "Ag easpórtáil logaí…",
+  "connectionLogEmptyTitle": "Níl aon naisc ann go fóill",
+  "connectionLogEmptyDescription": "Léiríonn an loga naisc cá dtéann do thrácht agus an chaoi a ndéantar é a ródú. Ceangail le do fhreastalaí agus oscail suíomh gréasáin chun an chéad taifead a chur leis",
+  "exitDialogTitle": "Scoir de TrustTunnel?",
+  "exitDialogDescription": "Dícheanglóidh sé seo tú ón bhfreastalaí gníomhach",
+  "quit": "Scoir",
+  "dontQuit": "Ná éirigh as",
+  "trayStatus": "Stádas: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "trayStatusConnected": "Ceangailte",
+  "trayStatusConnecting": "Ag ceangal…",
+  "trayStatusDisconnected": "Dícheangailte",
+  "connect": "Ceangail",
+  "disconnect": "Dícheangail",
+  "connectTo": "Ceangail le",
+  "logging": "Logáil",
+  "otherServers": "Freastalaithe eile",
+  "trayOpenApp": "Oscail {appName}",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "Scoir de {appName}",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "Lainseáil agus nascadh",
+  "launch": "Lainseáil",
+  "launchAppAtSystemLogin": "Lainseáil an aip ag logáil isteach an chórais",
+  "openHomeScreenAutomatically": "Oscail an scáileán baile go huathoibríoch",
+  "connection": "Ceangal",
+  "autoConnectOnAppLaunch": "Ceangail go huathoibríoch nuair a sheoltar an aip",
+  "autoConnectNoServersAdded": "Níor cuireadh freastalaithe ar bith leis. Chun an socrú a chur i bhfeidhm, cuir freastalaí leis",
+  "copyLink": "Cóipeáil nasc",
+  "duplicate": "Dúblach",
+  "serverLinkCopied": "Nasc an fhreastalaí cóipeáilte",
+  "serverDuplicated": "Freastalaí dúblaithe",
+  "edit": "Cuir in Eagar",
+  "serverCopyNumberedName": "{name} {number, plural, one {(cóip {number})} two {(cóip {number})} few {(cóip {number})} many {(cóip {number})} =0{(cóip)} other{(cóip {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "Leagan den aip",
+  "checkForUpdates": "Seiceáil le haghaidh nuashonruithe",
+  "checkingForUpdates": "Ag seiceáil le haghaidh nuashonruithe…",
+  "upToDate": "Tá tú cothrom le dáta",
+  "updateVersionAvailable": "Tá leagan {version} ar fáil",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "Déanfaidh TrustTunnel dícheangal ón bhfreastalaí gníomhach agus atosóidh sé chun an nuashonrú a shuiteáil",
+  "updateAction": "Nuashonrú",
+  "downloadingUpdate": "Ag íoslódáil leagan {version}…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "Níorbh fhéidir nuashonruithe a sheiceáil",
+  "updateDownloadError": "Níorbh fhéidir an nuashonrú a íoslódáil",
+  "updateDownloadErrorDescription": "Seiceáil do nasc Idirlín agus bain triail as arís",
+  "updateDamagedError": "Tá an comhad nuashonraithe damáistithe",
+  "updatePermissionError": "Teastaíonn cead ó Windows chun an nuashonrú a shuiteáil",
+  "updatePermissionErrorDescription": "Cliceáil Tá nuair a iarrtar ort athruithe a cheadú",
+  "updateInstallError": "Níorbh fhéidir an nuashonrú a shuiteáil",
+  "updatedToVersion": "Nuashonraithe go leagan {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Nuashonrú ar fáil",
+  "tryAgain": "Déan iarracht arís",
+  "general": "Ginearálta"
+}

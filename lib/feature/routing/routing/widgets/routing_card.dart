@@ -9,7 +9,6 @@ import 'package:trusttunnel/feature/routing/routing/widgets/routing_edit_name_di
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/routing_details_screen.dart';
 import 'package:trusttunnel/widgets/common/custom_list_tile_separated.dart';
-import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
 import 'package:trusttunnel/widgets/custom_icon.dart';
 
 class RoutingCard extends StatelessWidget {
@@ -73,18 +72,13 @@ class RoutingCard extends StatelessWidget {
     final controller = RoutingScope.controllerOf(context, listen: false);
     controller.pickProfileToChangeName();
 
-    final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
-
     showDialog(
       context: context,
-      builder: (innerContext) => ScaffoldMessengerProvider(
-        value: parentScaffoldMessenger ?? ScaffoldMessenger.of(innerContext),
-        child: RoutingScopeValue.fromContext(
-          context: context,
-          child: RoutingEditNameDialog(
-            currentRoutingName: _displayName(innerContext),
-            id: routingProfile.id,
-          ),
+      builder: (innerContext) => RoutingScopeValue.fromContext(
+        context: context,
+        child: RoutingEditNameDialog(
+          currentRoutingName: _displayName(innerContext),
+          id: routingProfile.id,
         ),
       ),
     );
@@ -96,18 +90,13 @@ class RoutingCard extends StatelessWidget {
   );
 
   void _onDeleteProfile(BuildContext context) async {
-    final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
-
     await showDialog(
       context: context,
-      builder: (innerContext) => ScaffoldMessengerProvider(
-        value: parentScaffoldMessenger ?? ScaffoldMessenger.of(innerContext),
-        child: RoutingScopeValue.fromContext(
-          context: context,
-          child: RoutingDeleteProfileDialog(
-            profileName: _displayName(innerContext),
-            profileId: routingProfile.id,
-          ),
+      builder: (innerContext) => RoutingScopeValue.fromContext(
+        context: context,
+        child: RoutingDeleteProfileDialog(
+          profileName: _displayName(innerContext),
+          profileId: routingProfile.id,
         ),
       ),
     );

@@ -12,6 +12,8 @@ import 'package:trusttunnel/feature/routing/routing_details/widgets/routing_deta
 import 'package:trusttunnel/feature/routing/routing_details/widgets/scope/routing_details_aspect.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/scope/routing_details_controller.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/scope/routing_details_scope.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/snack_bar_messenger.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 import 'package:trusttunnel/widgets/discard_changes_dialog.dart';
 import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
@@ -68,7 +70,8 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
     child: ScaffoldWrapper(
       child: DefaultTabController(
         length: RoutingMode.values.length,
-        child: ScaffoldMessenger(
+        child: CustomScaffoldMessenger(
+          messengerAspect: AppMessengerAspects.routingDetails,
           child: Scaffold(
             appBar: CustomAppBar(
               leadingIconType: AppBarLeadingIconType.back,
@@ -130,7 +133,10 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
         fetchProfiles();
 
         if (context.mounted) {
-          context.showInfoSnackBar(message: context.ln.changesSavedSnackbar);
+          context.showInfoSnackBar(
+            messengerAspect: AppMessengerAspects.routingDetails,
+            message: context.ln.changesSavedSnackbar,
+          );
         }
       },
     );
@@ -146,7 +152,10 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
       fetchProfiles();
 
       if (context.mounted) {
-        context.showInfoSnackBar(message: context.ln.allRulesDeleted);
+        context.showInfoSnackBar(
+          messengerAspect: AppMessengerAspects.routingDetails,
+          message: context.ln.allRulesDeleted,
+        );
       }
     });
   }
@@ -169,11 +178,17 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
     }
 
     if (!_isEditing) {
-      context.showInfoSnackBar(message: context.ln.profileCreatedSnackbar(_name));
+      context.showInfoSnackBar(
+        messengerAspect: AppMessengerAspects.routing,
+        message: context.ln.profileCreatedSnackbar(_name),
+      );
 
       return;
     }
 
-    context.showInfoSnackBar(message: context.ln.changesSavedSnackbar);
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.routing,
+      message: context.ln.changesSavedSnackbar,
+    );
   }
 }

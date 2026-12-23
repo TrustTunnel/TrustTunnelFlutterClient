@@ -1,10 +1,13 @@
 {
   "@@locale": "es",
   "windowMinimize": "Minimizar",
+  "windowMaximize": "Maximizar",
   "windowRestore": "Restaurar",
   "windowClose": "Cerrar",
   "servers": "Servidores",
+  "routing": "Enrutamiento",
   "settings": "Configuración",
+  "addServer": "Añadir servidor",
   "add": "Añadir",
   "editServer": "Editar servidor",
   "serverName": "Nombre del servidor",
@@ -14,31 +17,185 @@
   "enterPassword": "Ingresa tu contraseña",
   "protocol": "Protocolo",
   "advanced": "Avanzado",
+  "tlsFingerprint": "Huella TLS",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
   "tlsFingerprintSafari": "Safari",
   "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "Perfil de enrutamiento",
   "enterDnsServerLabel": "Direcciones de servidores DNS, una por línea",
+  "enterDnsServerHint": "Dirección IP, tls://, https://, quic://, h3:// o sdns://",
+  "enterDnsServerHelper": "Si no hay ninguno especificado, se utiliza 46.243.231.30 (AdGuard DNS sin filtrado)",
   "enterIpAddressLabel": "Dirección",
+  "enterIpAddressHint": "IPv4/IPv6 o dominio",
+  "enterIpAddressHelper": "Si el puerto no está especificado, se utiliza el 443",
+  "enterDomainLabel": "Nombre de dominio del certificado del servidor",
   "enterDomainHint": "Dominio o dirección IP",
+  "defaultProfile": "Perfil predeterminado",
+  "newRoutingProfileName": "{number, plural, =0{Perfil} other{Perfil {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "Crea tu primer servidor",
+  "serversEmptyDescription": "Crea un servidor para transferir datos de forma segura y anónima",
   "create": "Crear",
   "save": "Guardar",
+  "unknownError": "Error desconocido",
   "nameAlreadyExistError": "Este nombre ya está en uso",
+  "ipAddressWrongFieldError": "Usa el formato x.x.x.x o x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "Usa un nombre de dominio o una dirección IP",
+  "dnsServersWrongFieldError": "Usa direcciones IP, tls://, https://, quic://, h3:// o sdns://",
+  "urlWrongFieldError": "Comprueba la URL: parece incorrecta",
   "pleaseFillField": "Por favor, completa este campo",
+  "editProfileName": "Editar nombre",
+  "deleteProfile": "Eliminar perfil",
+  "deleteProfileDialogTitle": "¿Eliminar perfil?",
+  "addProfile": "Añadir perfil",
+  "enterRulesHint": "Las reglas de enrutamiento pueden ser de los siguientes tipos:\n- Dominios de cualquier nivel\n- Dirección IP\n- Dirección IP con puerto\n- Dirección IP con máscara",
+  "changeDefaultRoutingMode": "Cambiar el enrutamiento predeterminado",
+  "deleteAllRules": "Eliminar todas las reglas",
+  "deleteAllRulesDialogTitle": "¿Eliminar todas las reglas?",
   "cancel": "Cancelar",
   "delete": "Eliminar",
+  "deleteAllRulesDialogDescription": "Se eliminarán todas las reglas de {profileName}",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "Se eliminará {profileName}",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "Todo el tráfico estará enrutado de forma predeterminada según esta regla",
   "discardChanges": "Descartar cambios",
+  "discardChangesDialogTitle": "¿Descartar los cambios?",
+  "discardChangesDialogDescription": "¿Seguro que quieres descartar todos los cambios?",
   "about": "Acerca de",
+  "connectionLog": "Registro de conexiones",
+  "excludedRoutes": "Rutas para excluir del enrutamiento",
   "github": "GitHub",
+  "typeSomething": "Escribe algo",
+  "deleteServerDialogTitle": "¿Eliminar servidor?",
+  "deleteServerDescription": "Se eliminará el servidor <b>{serverName}</b>",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "Servidor <b>{serverName}</b> eliminado",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "Perfil <b>{profileName}</b> eliminado",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
   "changesSavedSnackbar": "Cambios guardados",
+  "serverCreatedSnackbar": "Servidor <b>{serverName}</b> creado",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "Perfil <b>{profileName}</b> creado",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "Todas las reglas eliminadas",
   "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "Omitir",
+  "vpn": "VPN",
+  "profileNameLabel": "Nombre del perfil",
+  "customSniLabel": "SNI personalizado",
   "customSniHint": "ejemplo.com",
+  "customSniWrongFieldError": "Usa el formato ejemplo.com",
+  "tlsAuthenticationType": "Tipo de autenticación TLS",
+  "tlsAuthenticationClientRandom": "Client Random",
+  "tlsAuthenticationClientRandomAuthKey": "Clave de autenticación Client Random",
+  "clientRandomAuthKeyLabel": "Clave de autenticación Client Random, secuencia hexadecimal",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Longitud máxima — 64 caracteres",
+  "clientRandomAuthKeySlashError": "La clave de autenticación no admite valores con “/”",
+  "clientRandomLabel": "Client Random, secuencia hexadecimal",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Longitud máxima — 64 caracteres",
+  "pemLabel": "Certificado autofirmado, archivo PEM",
   "importHint": "Importar",
+  "ipv6Label": "Permitir conexiones IPv6 a través del servidor",
+  "tlsOutOfBoundsError": "La máscara y el valor deben tener la misma longitud",
+  "tlsWrongFieldError": "La secuencia hexadecimal solo admite los caracteres 0-9 y a-f",
+  "tlsWrongValueError": "El valor debe tener un número par de caracteres",
+  "tlsWrongMaskError": "La máscara y el valor deben tener un número par de caracteres",
+  "somethingWentWrongSnackbar": "Algo salió mal. Inténtalo de nuevo más tarde",
+  "appLogging": "Registro de la aplicación",
+  "downloadAppLogs": "Exportar los registros de la aplicación y la información del sistema",
   "loggingLevel": "Nivel de registro",
   "loggingLevelBasic": "Predeterminado",
   "loggingLevelDetailed": "Depurar",
-  "confirm": "Confirmar",
+  "loggingLevelDetailedDescription": "Registra eventos adicionales. Se usa para diagnosticar problemas",
+  "sensitiveData": "Datos confidenciales",
+  "sensitiveDataExcluded": "Excluidos",
+  "sensitiveDataExcludedDescription": "Los datos confidenciales no se registran",
+  "sensitiveDataIncluded": "Incluidos",
+  "sensitiveDataIncludedDescription": "Los registros pueden incluir datos confidenciales. Las contraseñas y los enlaces de acceso al servidor nunca se registran",
+  "changeSensitiveDataLoggingDialogTitle": "Tus registros pueden incluir datos confidenciales",
+  "changeSensitiveDataLoggingDialogDescription": "Recomendamos eliminar los registros de la aplicación para borrar cualquier dato confidencial antes de cambiar a Excluidos",
+  "continueAnyway": "Continuar de todos modos",
+  "deleteLogs": "Eliminar registros",
   "share": "Compartir",
+  "exportCanceledSnackbar": "Exportación cancelada",
+  "deleteAppLogs": "Eliminar los registros de la aplicación",
+  "deleteAppLogsDialogTitle": "¿Eliminar los registros de la aplicación?",
+  "deleteAppLogsDialogDescription": "Se borrarán los registros de la aplicación. Esto no eliminará la configuración de la aplicación ni el registro de conexiones",
+  "appLogsDeletedSnackbar": "Registros de la aplicación eliminados",
+  "appLogsExportedSnackbar": "Registros de la aplicación exportados",
   "exportingLogs": "Exportando registros…",
+  "connectionLogEmptyTitle": "Aún no hay conexiones",
+  "connectionLogEmptyDescription": "El registro de conexiones muestra adónde va tu tráfico y cómo se enruta. Conéctate a tu servidor y abre un sitio web para añadir el primer registro",
+  "exitDialogTitle": "¿Salir de TrustTunnel?",
+  "exitDialogDescription": "Esto te desconectará del servidor activo",
   "quit": "Salir",
+  "dontQuit": "No salir",
+  "trayStatus": "Estado: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "trayStatusConnected": "Conectado",
   "trayStatusConnecting": "Conectando…",
   "trayStatusDisconnected": "Desconectado",
@@ -46,16 +203,94 @@
   "disconnect": "Desconectar",
   "connectTo": "Conectar a",
   "logging": "Registro",
+  "otherServers": "Otros servidores",
+  "trayOpenApp": "Abrir {appName}",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "Salir de {appName}",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "Inicio y conexión",
+  "launch": "Iniciar",
   "launchAppAtSystemLogin": "Iniciar la aplicación al acceder al sistema",
   "openHomeScreenAutomatically": "Abrir automáticamente la pantalla de inicio",
   "connection": "Conexión",
   "autoConnectOnAppLaunch": "Conexión automática al iniciar la aplicación",
+  "autoConnectNoServersAdded": "No se han añadido servidores. Para aplicar la configuración, añade un servidor",
   "copyLink": "Copiar enlace",
+  "duplicate": "Duplicar",
+  "serverLinkCopied": "Enlace del servidor copiado",
+  "serverDuplicated": "Servidor duplicado",
   "edit": "Editar",
+  "serverCopyNumberedName": "{name} {number, plural, =0{(copia)} other{(copia {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "Versión de la aplicación",
   "checkForUpdates": "Buscar actualizaciones",
   "checkingForUpdates": "Comprobando si hay actualizaciones…",
   "upToDate": "Estás al día",
+  "updateVersionAvailable": "La versión {version} está disponible",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel se desconectará del servidor activo y se reiniciará para instalar la actualización",
   "updateAction": "Actualizar",
+  "downloadingUpdate": "Descargando la versión {version}…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "No se pudieron buscar actualizaciones",
+  "updateDownloadError": "No se pudo descargar la actualización",
+  "updateDownloadErrorDescription": "Comprueba tu conexión a Internet e inténtalo de nuevo",
+  "updateDamagedError": "El archivo de actualización está dañado",
+  "updatePermissionError": "Windows necesita permiso para instalar la actualización",
+  "updatePermissionErrorDescription": "Haz clic en Sí cuando se te pida permitir cambios",
+  "updateInstallError": "No se pudo instalar la actualización",
+  "updatedToVersion": "Actualizado a la versión {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "updateAvailable": "Actualización disponible",
   "tryAgain": "Volver a intentar",
   "general": "General"

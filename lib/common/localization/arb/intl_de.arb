@@ -1,10 +1,13 @@
 {
   "@@locale": "de",
   "windowMinimize": "Minimieren",
+  "windowMaximize": "Maximieren",
   "windowRestore": "Wiederherstellen",
   "windowClose": "Schließen",
   "servers": "Server",
+  "routing": "Routing",
   "settings": "Einstellungen",
+  "addServer": "Server hinzufügen",
   "add": "Hinzufügen",
   "editServer": "Server bearbeiten",
   "serverName": "Servername",
@@ -14,48 +17,280 @@
   "enterPassword": "Passwort eingeben",
   "protocol": "Protokoll",
   "advanced": "Erweitert",
+  "tlsFingerprint": "TLS-Fingerabdruck",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
   "tlsFingerprintSafari": "Safari",
   "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "Routing-Profil",
   "enterDnsServerLabel": "DNS-Serveradressen, eine pro Zeile",
+  "enterDnsServerHint": "IP-Adresse, tls://, https://, quic://, h3:// oder sdns://",
+  "enterDnsServerHelper": "Sofern nicht anders angegeben, wird 46.243.231.30 (AdGuard DNS ohne Filterung) verwendet",
   "enterIpAddressLabel": "Adresse",
+  "enterIpAddressHint": "IPv4/IPv6 oder Domain",
+  "enterIpAddressHelper": "Sofern nicht angegeben, wird Port 443 verwendet",
+  "enterDomainLabel": "Domainname aus dem Serverzertifikat",
   "enterDomainHint": "Domain oder IP-Adresse",
+  "defaultProfile": "Standardprofil",
+  "newRoutingProfileName": "{number, plural, one {Profil {number}} =0{Profil} other{Profil {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "Erstelle deinen ersten Server",
+  "serversEmptyDescription": "Server für sicheren, anonymen Datentransfer anlegen",
   "create": "Erstellen",
   "save": "Speichern",
+  "unknownError": "Unbekannter Fehler",
   "nameAlreadyExistError": "Dieser Name wird bereits verwendet",
+  "ipAddressWrongFieldError": "Format x.x.x.x oder x:x:x:x:x:x:x:x verwenden",
+  "domainWrongFieldError": "Domainname oder IP-Adresse verwenden",
+  "dnsServersWrongFieldError": "IP-Adressen, tls://, https://, quic://, h3:// oder sdns:// verwenden",
+  "urlWrongFieldError": "Bitte URL prüfen: Sie scheint ungültig",
   "pleaseFillField": "Bitte dieses Feld ausfüllen",
+  "editProfileName": "Name bearbeiten",
+  "deleteProfile": "Profil löschen",
+  "deleteProfileDialogTitle": "Profil löschen?",
+  "addProfile": "Profil hinzufügen",
+  "enterRulesHint": "Routing-Regeln können folgende Typen haben:\n- Domains beliebiger Ebene\n- IP-Adresse\n- IP-Adresse mit Port\n- IP-Adresse mit Maske",
+  "changeDefaultRoutingMode": "Standard-Routing ändern",
+  "deleteAllRules": "Alle Regeln löschen",
+  "deleteAllRulesDialogTitle": "Alle Regeln löschen?",
   "cancel": "Abbrechen",
   "delete": "Löschen",
+  "deleteAllRulesDialogDescription": "Alle in {profileName} enthaltenen Regeln werden gelöscht",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} wird gelöscht",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "Der gesamte Datenverkehr wird standardmäßig gemäß dieser Regel weitergeleitet",
   "discardChanges": "Änderungen verwerfen",
+  "discardChangesDialogTitle": "Änderungen verwerfen?",
+  "discardChangesDialogDescription": "Alle Änderungen wirklich verwerfen?",
   "about": "Über",
+  "connectionLog": "Verbindungsprotokoll",
+  "excludedRoutes": "Ausgeschlossene Routen",
   "github": "GitHub",
+  "typeSomething": "Tippe etwas ein",
+  "deleteServerDialogTitle": "Server löschen?",
+  "deleteServerDescription": "Server <b>{serverName}</b> wird gelöscht",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "Server <b>{serverName}</b> gelöscht",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "Profil <b>{profileName}</b> gelöscht",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
   "changesSavedSnackbar": "Änderungen gespeichert",
+  "serverCreatedSnackbar": "Server <b>{serverName}</b> erstellt",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "Profil <b>{profileName}</b> erstellt",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "Alle Regeln gelöscht",
   "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "Bypass",
+  "vpn": "VPN",
+  "profileNameLabel": "Profilname",
+  "customSniLabel": "Benutzerdefiniertes SNI",
   "customSniHint": "example.com",
+  "customSniWrongFieldError": "Format example.com verwenden",
+  "tlsAuthenticationType": "TLS-Authentifizierungstyp",
+  "tlsAuthenticationClientRandom": "Client Random",
+  "tlsAuthenticationClientRandomAuthKey": "Client-Random-Auth-Key",
+  "clientRandomAuthKeyLabel": "Client-Random-Auth-Key, Hex-Sequenz",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Maximale Länge: 64 Zeichen",
+  "clientRandomAuthKeySlashError": "Auth-Key unterstützt keine Werte mit „/“",
+  "clientRandomLabel": "Client Random, Hex-Sequenz",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Maximale Länge: 64 Zeichen",
+  "pemLabel": "Selbstsigniertes Zertifikat, PEM-Datei",
   "importHint": "Importieren",
+  "ipv6Label": "IPv6-Verbindungen über den Server zulassen",
+  "tlsOutOfBoundsError": "Maske und Wert sollten dieselbe Länge haben",
+  "tlsWrongFieldError": "Hex-Sequenz erlaubt nur Zeichen 0-9 und a-f",
+  "tlsWrongValueError": "Wert sollte eine gerade Anzahl von Zeichen haben",
+  "tlsWrongMaskError": "Maske und Wert sollten eine gerade Anzahl von Zeichen enthalten",
+  "somethingWentWrongSnackbar": "Etwas ist schiefgelaufen. Bitte versuche es später erneut",
+  "appLogging": "App-Protokollierung",
+  "downloadAppLogs": "App-Protokolle und Systeminfo exportieren",
   "loggingLevel": "Protokollierungsstufe",
   "loggingLevelBasic": "Standard",
   "loggingLevelDetailed": "Fehlersuche",
-  "confirm": "Bestätigen",
+  "loggingLevelDetailedDescription": "Protokolliert zusätzliche Ereignisse. Dient zur Fehlerdiagnose",
+  "sensitiveData": "Vertrauliche Daten",
+  "sensitiveDataExcluded": "Bereinigt",
+  "sensitiveDataExcludedDescription": "Vertrauliche Daten werden nicht protokolliert",
+  "sensitiveDataIncluded": "Enthalten",
+  "sensitiveDataIncludedDescription": "Protokolle können sensible Daten enthalten. Passwörter und Server-Links werden nie erfasst",
+  "changeSensitiveDataLoggingDialogTitle": "Deine Protokolle könnten vertrauliche Daten enthalten",
+  "changeSensitiveDataLoggingDialogDescription": "Wir empfehlen, die App-Protokolle vor dem Wechsel zu „Bereinigt“ zu löschen, um sensible Daten zu entfernen",
+  "continueAnyway": "Trotzdem fortfahren",
+  "deleteLogs": "Protokolle löschen",
   "share": "Teilen",
+  "exportCanceledSnackbar": "Export abgebrochen",
+  "deleteAppLogs": "App-Protokolle löschen",
+  "deleteAppLogsDialogTitle": "App-Protokolle löschen?",
+  "deleteAppLogsDialogDescription": "Die App-Protokolle werden gelöscht. Deine App-Einstellungen und das Verbindungsprotokoll bleiben dabei erhalten",
+  "appLogsDeletedSnackbar": "App-Protokolle gelöscht",
+  "appLogsExportedSnackbar": "App-Protokolle exportiert",
   "exportingLogs": "Protokolle werden exportiert …",
+  "connectionLogEmptyTitle": "Noch keine Verbindungen",
+  "connectionLogEmptyDescription": "Das Verbindungsprotokoll zeigt, wohin dein Traffic geht und wie er weitergeleitet wird. Für den ersten Eintrag verbinden und eine Website öffnen",
+  "exitDialogTitle": "TrustTunnel beenden?",
+  "exitDialogDescription": "Dadurch wird die Verbindung zum aktiven Server getrennt",
   "quit": "Beenden",
+  "dontQuit": "Nicht beenden",
+  "trayStatus": "Status: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "trayStatusConnected": "Verbunden",
-  "trayStatusConnecting": "Verbindung wird hergestellt …",
+  "trayStatusConnecting": "Verbinden…",
   "trayStatusDisconnected": "Getrennt",
   "connect": "Verbinden",
   "disconnect": "Deaktivieren",
   "connectTo": "Verbinden mit",
   "logging": "Protokollierung",
+  "otherServers": "Weitere Server",
+  "trayOpenApp": "{appName} öffnen",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "{appName} beenden",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "Start und Verbindung",
+  "launch": "Start",
   "launchAppAtSystemLogin": "App bei Systemanmeldung ausführen",
   "openHomeScreenAutomatically": "Startbildschirm automatisch öffnen",
   "connection": "Verbindung",
   "autoConnectOnAppLaunch": "Automatisch beim App-Start verbinden",
+  "autoConnectNoServersAdded": "Keine Server hinzugefügt. Um die Einstellung zu übernehmen, füge einen Server hinzu",
   "copyLink": "Link kopieren",
+  "duplicate": "Duplizieren",
+  "serverLinkCopied": "Server-Link kopiert",
+  "serverDuplicated": "Server dupliziert",
   "edit": "Bearbeiten",
+  "serverCopyNumberedName": "{name} {number, plural, one {(Kopie{number})} =0{(Kopie)} other{(Kopie {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "App-Version",
   "checkForUpdates": "Nach Updates suchen",
   "checkingForUpdates": "Suche nach Updates…",
   "upToDate": "Du bist auf dem neuesten Stand",
+  "updateVersionAvailable": "Version {version} ist verfügbar",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel trennt die Verbindung zum aktiven Server und startet neu, um das Update zu installieren",
   "updateAction": "Aktualisieren",
+  "downloadingUpdate": "Version {version} lädt…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "Update-Suche fehlgeschlagen",
+  "updateDownloadError": "Update-Download gescheitert",
+  "updateDownloadErrorDescription": "Überprüfe deine Verbindung und versuche es erneut",
+  "updateDamagedError": "Die Update-Datei ist beschädigt",
+  "updatePermissionError": "Windows benötigt die Berechtigung, das Update zu installieren",
+  "updatePermissionErrorDescription": "Bei Abfrage Änderungen mit „Ja“ erlauben",
+  "updateInstallError": "Update nicht installiert",
+  "updatedToVersion": "Auf Version {version} aktualisiert",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "updateAvailable": "Update verfügbar",
   "tryAgain": "Erneut versuchen",
   "general": "Allgemein"

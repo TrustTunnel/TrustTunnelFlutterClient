@@ -71,7 +71,7 @@ final class AppUpdateCheckController extends BaseStateController<AppUpdateCheckS
   }
 
   Future<void> _loadInitialData() async {
-    final AppVersion version = await _appUpdatingRepository.installedVersion;
+    final AppVersion version = await _appUpdatingRepository.fetchInstalledVersion();
 
     // Restore the cache and installation result before the first release check.
     final AvailableAppUpdate? cachedUpdate = await _loadSavedUpdateData(version);

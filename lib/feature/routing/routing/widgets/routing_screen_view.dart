@@ -7,6 +7,8 @@ import 'package:trusttunnel/feature/routing/routing/widgets/routing_card.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope_aspect.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/routing_details_screen.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/snack_bar_messenger.dart';
 import 'package:trusttunnel/widgets/buttons/custom_floating_action_button.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
@@ -38,7 +40,11 @@ class _RoutingScreenViewState extends State<RoutingScreenView> {
 
   @override
   Widget build(BuildContext context) => ScaffoldWrapper(
-    child: ScaffoldMessenger(
+    child: CustomScaffoldMessenger.multi(
+      messengerAspects: {
+        AppMessengerAspects.routing,
+        AppMessengerAspects.navigation,
+      },
       child: Scaffold(
         appBar: CustomAppBar(
           title: context.ln.routing,

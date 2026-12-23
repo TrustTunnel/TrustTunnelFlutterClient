@@ -18,7 +18,6 @@ class DeepLinkScope extends StatefulWidget {
     super.key,
   });
 
-  /// The widget below this widget in the tree.
   final Widget child;
 
   @override

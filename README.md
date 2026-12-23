@@ -15,6 +15,7 @@
 <p align="center">
   <b>Download:</b>
   <a href="https://agrd.io/android_trusttunnel">Android</a>
+  · <a href="https://github.com/TrustTunnel/TrustTunnelFlutterClient/releases/latest">Android (standalone)</a>
   · <a href="https://agrd.io/ios_trusttunnel">iOS</a>
   · <a href="https://agrd.io/macos_trusttunnel">macOS</a>
   · <a href="https://agrd.io/trusttunnel_windows">Windows</a>
@@ -83,7 +84,8 @@ A TrustTunnel setup includes two components: a server and a client application.
    into a `tt://?…` link: the server address, your credentials, and the connection settings.
    See the [server documentation](https://github.com/TrustTunnel/TrustTunnel#export-client-configuration)
    for how to generate it.
-3. **Install the client app.** Download a ready-made build for [Android](https://agrd.io/android_trusttunnel),
+3. **Install the client app.** Download a ready-made build for [Android](https://agrd.io/android_trusttunnel)
+   (Google Play) or the [standalone APK](https://github.com/TrustTunnel/TrustTunnelFlutterClient/releases/latest),
    [iOS](https://agrd.io/ios_trusttunnel), [macOS](https://agrd.io/macos_trusttunnel),
    or [Windows](https://agrd.io/trusttunnel_windows), or [build it from source](#building-from-source).
 4. **Add the server to the app.** Paste the link at [trusttunnel.org/qr.html](https://trusttunnel.org/qr.html),
@@ -202,7 +204,7 @@ export GPR_KEY=<your_personal_access_token>
 As an alternative to exporting the variable in your shell, you can pass the token inline when running Flutter:
 
 ```shell
-GPR_KEY=<your_personal_access_token> flutter run
+GPR_KEY=<your_personal_access_token> flutter run --flavor standalone
 ```
 
 Without this variable, builds will fail when resolving GitHub Packages dependencies.
@@ -285,12 +287,23 @@ It supports x64 Windows 10 (22H2 or newer) and ARM64 Windows 11 devices.
 
 #### 8. Build or run the application
 
-After initialization, the application can be built or launched using standard Flutter tooling:
+After initialization, the application can be built or launched using standard Flutter tooling.
+
+The Android app has two product flavors:
+
+- `standalone` — builds distributed from GitHub Releases. These include in-app updates and ask for the
+  "install unknown apps" permission on the first update.
+- `googlePlay` — builds distributed by Google Play. Play owns updates, so this variant does not request
+  the restricted `REQUEST_INSTALL_PACKAGES` permission or declare the update `FileProvider`.
+
+Pass the flavor explicitly for Android builds and runs:
 ```shell
-flutter build
+flutter run --flavor standalone
+flutter build apk --release --flavor standalone
+flutter build appbundle --release --flavor googlePlay
 ```
 
-or:
+For the other platforms, use the standard Flutter tooling:
 ```shell
 flutter run
 ```

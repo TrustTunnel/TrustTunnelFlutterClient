@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/common/extensions/theme_extensions.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
-import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
 import 'package:trusttunnel/widgets/custom_alert_dialog.dart';
 
 /// Asks whether to close the form that contains [context].
@@ -18,7 +17,6 @@ void showDiscardChangesDialog(BuildContext context) {
   }
 
   final dialogNavigator = Navigator.of(context, rootNavigator: true);
-  final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
   final dialogRoute = DialogRoute<void>(
     context: context,
     themes: InheritedTheme.capture(
@@ -27,15 +25,12 @@ void showDiscardChangesDialog(BuildContext context) {
     ),
     barrierColor: DialogTheme.of(context).barrierColor ?? Theme.of(context).dialogTheme.barrierColor ?? Colors.black54,
     traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
-    builder: (dialogContext) => ScaffoldMessengerProvider(
-      value: parentScaffoldMessenger ?? ScaffoldMessenger.of(dialogContext),
-      child: DiscardChangesDialog(
-        onDiscardPressed: () {
-          if (formRoute.isCurrent) {
-            formRoute.navigator?.pop();
-          }
-        },
-      ),
+    builder: (_) => DiscardChangesDialog(
+      onDiscardPressed: () {
+        if (formRoute.isCurrent) {
+          formRoute.navigator?.pop();
+        }
+      },
     ),
   );
 

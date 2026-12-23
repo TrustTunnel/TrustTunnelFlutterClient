@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:trusttunnel/data/converter/windows_app_update_installation_result_converter.dart';
 import 'package:trusttunnel/data/datasources/app_update_installation_datasource.dart';
+import 'package:trusttunnel/data/model/app_update_installation_mode.dart';
 import 'package:trusttunnel/data/model/app_update_installation_result_data.dart';
 import 'package:trusttunnel/data/model/downloaded_installer_bundle_data.dart';
 
@@ -13,6 +14,9 @@ final class WindowsAppUpdateInstallationDataSource implements AppUpdateInstallat
         defaultTargetPlatform == TargetPlatform.windows,
         'App updates are currently supported only on Windows',
       );
+
+  @override
+  Future<AppUpdateInstallationMode> readInstallationMode() async => AppUpdateInstallationMode.nativeResult;
 
   @override
   Future<String> createOperationId() async => (await _channel.invokeMethod<String>('createOperation'))!;
@@ -37,4 +41,7 @@ final class WindowsAppUpdateInstallationDataSource implements AppUpdateInstallat
 
     return const WindowsAppUpdateInstallationResultDecoder().convert(resultData);
   }
+
+  @override
+  Future<String?> readInstallSource() async => null;
 }

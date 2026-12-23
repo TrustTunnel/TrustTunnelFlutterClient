@@ -4,6 +4,7 @@ import 'package:adguard_logger/adguard_logger.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:locale_names/locale_names.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trusttunnel/common/constants/app_constants.dart';
 import 'package:trusttunnel/common/constants/app_update_constants.dart';
@@ -22,15 +23,20 @@ import 'package:trusttunnel/data/datasources/local_sources/app_state_logging_dat
 import 'package:trusttunnel/data/datasources/local_sources/app_updates_local_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/auto_connect_on_launch_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/certificate_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/local_sources/locale_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/logging_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/logs_local_source_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/routing_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/server_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/vpn_profile_server_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/locale_name_datasource.dart';
+import 'package:trusttunnel/data/datasources/locale_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/logging_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/logs_local_source.dart';
+import 'package:trusttunnel/data/datasources/native_sources/android_app_update_installation_datasource.dart';
 import 'package:trusttunnel/data/datasources/native_sources/launch_at_login_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/native_sources/locale_name_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/open_main_window_on_login_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/vpn_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/windows_app_update_installation_datasource.dart';
@@ -85,6 +91,10 @@ abstract class DependencyFactory {
 
   CertificateDataSource get certificateDataSource;
 
+  LocaleNameDataSource get localeNameDataSource;
+
+  LocaleSettingsDataSource get localeSettingsDataSource;
+
   LoggingSettingsDataSource get loggingSettingsDataSource;
 
   AppStateLoggingDataSource get appStateLoggingDataSource;
@@ -124,6 +134,7 @@ class DependencyFactoryImpl implements DependencyFactory {
 
   final AppUpdatesLocalDataSource _appUpdatesLocalDataSource = AppUpdatesLocalDataSourceImpl(
     repositoryName: AppUpdateConstants.repositoryName,
+    platform: AppUpdatePlatform.current,
   );
 
   AppUpdateInstallationDataSource? _appUpdateInstallationDataSource;
@@ -150,6 +161,10 @@ class DependencyFactoryImpl implements DependencyFactory {
 
   CertificateDataSource? _certificateDataSource;
 
+  LocaleNameDataSource? _localeNameDataSource;
+
+  LocaleSettingsDataSource? _localeSettingsDataSource;
+
   LoggingSettingsDataSource? _loggingSettingsDataSource;
 
   AppStateLoggingDataSource? _appStateLoggingDataSource;
@@ -173,7 +188,11 @@ class DependencyFactoryImpl implements DependencyFactory {
 
   @override
   AppUpdateInstallationDataSource get appUpdateInstallationDataSource =>
-      _appUpdateInstallationDataSource ??= WindowsAppUpdateInstallationDataSource();
+      _appUpdateInstallationDataSource ??= switch (defaultTargetPlatform) {
+        TargetPlatform.windows => WindowsAppUpdateInstallationDataSource(),
+        TargetPlatform.android => AndroidAppUpdateInstallationDataSource(),
+        _ => throw UnsupportedError('App updates are not supported on ${defaultTargetPlatform.name}'),
+      };
 
   @override
   ReleasesDataSource get releasesDataSource => _releasesDataSource ??= ReleasesDataSourceImpl(
@@ -181,6 +200,7 @@ class DependencyFactoryImpl implements DependencyFactory {
     downloadsClient: fileDownloadClient,
     baseUrl: AppUpdateConstants.releasesUrl,
     repositoryName: AppUpdateConstants.repositoryName,
+    platform: AppUpdatePlatform.current,
   );
 
   @override
@@ -246,6 +266,15 @@ class DependencyFactoryImpl implements DependencyFactory {
   CertificateDataSource get certificateDataSource => _certificateDataSource ??= CertificateDataSourceImpl(
     filePicker: FilePicker.platform,
     decoder: const RawCertificateDecoder(),
+  );
+
+  @override
+  LocaleNameDataSource get localeNameDataSource =>
+      _localeNameDataSource ??= LocaleNameDataSourceImpl(localeNames: const LocaleNames());
+
+  @override
+  LocaleSettingsDataSource get localeSettingsDataSource => _localeSettingsDataSource ??= LocaleSettingsDataSourceImpl(
+    preferences: sharedPreferences,
   );
 
   @override

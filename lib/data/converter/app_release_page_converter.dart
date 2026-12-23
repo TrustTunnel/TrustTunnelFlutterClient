@@ -11,11 +11,13 @@ final class AppReleasePageDecoder extends Converter<Uint8List, AppReleasePageDat
   final AppVersion _installedVersion;
   final String _repositoryName;
   final bool _singleRelease;
+  final AppUpdatePlatform _platform;
 
   const AppReleasePageDecoder({
     required this._installedVersion,
     required this._repositoryName,
     required this._singleRelease,
+    required this._platform,
   });
 
   @override
@@ -60,7 +62,7 @@ final class AppReleasePageDecoder extends Converter<Uint8List, AppReleasePageDat
 
     final List<Map<String, dynamic>> installerAssets = (release['assets'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
-        .where((asset) => asset['name'] == AppUpdateConstants.installerBundleName)
+        .where((asset) => asset['name'] == _platform.assetFileName)
         .toList();
 
     if (installerAssets.isEmpty) {
@@ -68,7 +70,7 @@ final class AppReleasePageDecoder extends Converter<Uint8List, AppReleasePageDat
     }
 
     if (installerAssets.length != 1) {
-      throw const FormatException('Ambiguous Windows assets');
+      throw const FormatException('Ambiguous installer assets');
     }
 
     final Map<String, dynamic> asset = installerAssets.single;
@@ -77,10 +79,10 @@ final class AppReleasePageDecoder extends Converter<Uint8List, AppReleasePageDat
         asset['state'] == 'uploaded' && digest != null && RegExp(r'^sha256:[a-fA-F0-9]{64}$').hasMatch(digest);
 
     if (!validAsset) {
-      throw const FormatException('Invalid Windows asset state or digest');
+      throw const FormatException('Invalid installer asset state or digest');
     }
 
-    return const AppUpdateMetadataValidator().convert(
+    return AppUpdateMetadataValidator(platform: _platform).convert(
       AvailableAppUpdateData(
         source: _repositoryName,
         releaseId: release['id'] as int,

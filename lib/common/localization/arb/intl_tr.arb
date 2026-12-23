@@ -4,7 +4,6 @@
   "windowMaximize": "Büyüt",
   "windowRestore": "Geri yükle",
   "windowClose": "Kapat",
-  "appTitle": "VPN",
   "servers": "Sunucular",
   "routing": "Yönlendirme",
   "settings": "Ayarlar",
@@ -29,11 +28,22 @@
   "routingProfile": "Yönlendirme profili",
   "enterDnsServerLabel": "DNS sunucu adresleri, her satıra bir tane",
   "enterDnsServerHint": "IP adresi, tls://, https://, quic://, h3:// veya sdns://",
+  "enterDnsServerHelper": "Belirtilmezse, 46.243.231.30 (AdGuard DNS Filtrelemesiz) kullanılır",
   "enterIpAddressLabel": "Adres",
   "enterIpAddressHint": "IPv4/IPv6 veya alan adı",
+  "enterIpAddressHelper": "Bağlantı noktası belirtilmezse, 443 kullanılır",
   "enterDomainLabel": "Sunucu sertifikasından alınan alan adı",
   "enterDomainHint": "Alan adı veya IP adresi",
   "defaultProfile": "Varsayılan profil",
+  "newRoutingProfileName": "{number, plural, =0{Profil} other{Profil {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "serversEmptyTitle": "İlk sunucunu oluştur",
   "serversEmptyDescription": "Güvenli ve anonim veri aktarımı için bir sunucu oluşturun",
   "create": "Oluştur",
@@ -49,6 +59,7 @@
   "deleteProfile": "Profili sil",
   "deleteProfileDialogTitle": "Profil silinsin mi?",
   "addProfile": "Profil ekle",
+  "enterRulesHint": "Yönlendirme kuralları aşağıdaki türlerde olabilir:\n- Her düzeydeki alan adları\n- IP adresi\n- Bağlantı noktası içeren IP adresi\n- Maskeli IP adresi",
   "changeDefaultRoutingMode": "Varsayılan yönlendirmeyi değiştir",
   "deleteAllRules": "Tüm kuralları sil",
   "deleteAllRulesDialogTitle": "Tüm kurallar silinsin mi?",
@@ -70,16 +81,57 @@
       }
     }
   },
+  "changeDefaultRoutingModeDialogDescription": "Tüm trafik varsayılan olarak bu kurala göre yönlendirilecektir",
   "discardChanges": "Değişiklikleri yoksay",
   "discardChangesDialogTitle": "Değişiklikler iptal edilsin mi?",
   "discardChangesDialogDescription": "Tüm değişiklikleri iptal etmek istediğinizden emin misiniz?",
   "about": "Hakkında",
   "connectionLog": "Bağlantı günlüğü",
+  "excludedRoutes": "Hariç tutulan rotalar",
   "github": "GitHub",
   "typeSomething": "Bir şey yazın",
-  "deleteServer": "Sunucuyu sil",
   "deleteServerDialogTitle": "Sunucu silinsin mi?",
+  "deleteServerDescription": "<b>{serverName}</b> sunucusu silinecektir",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "<b>{serverName}</b> sunucusu silindi",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "<b>{profileName}</b> profili silindi",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
   "changesSavedSnackbar": "Değişiklikler kaydedildi",
+  "serverCreatedSnackbar": "<b>{serverName}</b> sunucusu oluşturuldu",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "<b>{profileName}</b> profili oluşturuldu",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
   "allRulesDeleted": "Tüm kurallar silindi",
   "quic": "QUIC",
   "http2": "HTTP/2",
@@ -90,14 +142,52 @@
   "customSniHint": "example.com",
   "customSniWrongFieldError": "example.com biçimini kullanın",
   "tlsAuthenticationType": "TLS kimlik doğrulama türü",
+  "tlsAuthenticationClientRandom": "Client Random",
+  "tlsAuthenticationClientRandomAuthKey": "Client Random kimlik doğrulama anahtarı",
+  "clientRandomAuthKeyLabel": "Client Random kimlik doğrulama anahtarı, onaltılık dizi",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Maksimum uzunluk — 64 karakter",
+  "clientRandomAuthKeySlashError": "Kimlik doğrulama anahtarı “/” içeren değerleri desteklemiyor",
+  "clientRandomLabel": "Client Random, onaltılık dizi",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Maksimum uzunluk — 64 karakter",
+  "pemLabel": "Kendinden imzalı sertifika, PEM dosyası",
   "importHint": "İçe aktar",
+  "ipv6Label": "Sunucu üzerinden IPv6 bağlantılarına izin ver",
+  "tlsOutOfBoundsError": "Maske ve değer aynı uzunlukta olmalıdır",
+  "tlsWrongFieldError": "Onaltılık dizi yalnızca 0-9, a-f karakterlerine izin verir",
+  "tlsWrongValueError": "Değer çift sayıda karaktere sahip olmalıdır",
+  "tlsWrongMaskError": "Maske ve değer çift sayıda karaktere sahip olmalıdır",
+  "somethingWentWrongSnackbar": "Bir şeyler ters gitti. Lütfen daha sonra tekrar deneyin",
+  "appLogging": "Uygulama günlüğü",
+  "downloadAppLogs": "Uygulama günlüklerini ve sistem bilgilerini dışa aktar",
   "loggingLevel": "Günlük kayıt düzeyi",
   "loggingLevelBasic": "Varsayılan",
   "loggingLevelDetailed": "Hata ayıklama",
-  "confirm": "Doğrula",
+  "loggingLevelDetailedDescription": "Ek olayları günlüğe kaydeder. Sorunları tanılamak için kullanılır",
+  "sensitiveData": "Hassas veriler",
+  "sensitiveDataExcluded": "Çıkarıldı",
+  "sensitiveDataExcludedDescription": "Hassas veriler günlüğe kaydedilmez",
+  "sensitiveDataIncluded": "Dahil edildi",
+  "sensitiveDataIncludedDescription": "Günlükler hassas veriler içerebilir. Parolalar ve sunucu erişim bağlantıları asla günlüğe kaydedilmez",
+  "changeSensitiveDataLoggingDialogTitle": "Günlükleriniz hassas veriler içerebilir",
+  "changeSensitiveDataLoggingDialogDescription": "Çıkarıldı seçeneğine geçmeden önce hassas verileri kaldırmak için uygulama günlüklerini silmenizi öneririz",
+  "continueAnyway": "Yine de devam et",
+  "deleteLogs": "Günlükleri sil",
   "share": "Paylaş",
+  "exportCanceledSnackbar": "Dışa aktarma iptal edildi",
+  "deleteAppLogs": "Uygulama günlüklerini sil",
+  "deleteAppLogsDialogTitle": "Uygulama günlükleri silinsin mi?",
+  "deleteAppLogsDialogDescription": "Uygulama günlükleri temizlenecektir. Bu, uygulama ayarlarınızı veya bağlantı günlüğünü silmez",
+  "appLogsDeletedSnackbar": "Uygulama günlükleri silindi",
+  "appLogsExportedSnackbar": "Uygulama günlükleri dışa aktarıldı",
   "exportingLogs": "Günlükler dışa aktarılıyor…",
+  "connectionLogEmptyTitle": "Henüz bağlantı yok",
+  "connectionLogEmptyDescription": "Bağlantı günlüğü, trafiğinizin nereye gittiğini ve nasıl yönlendirildiğini gösterir. İlk kaydı eklemek için sunucunuza bağlanın ve bir web sitesi açın",
+  "exitDialogTitle": "TrustTunnel'den çıkılsın mı?",
+  "exitDialogDescription": "Bu işlem, etkin sunucuyla bağlantınızı kesecektir",
   "quit": "Çıkış",
+  "dontQuit": "Çıkış yapma",
   "trayStatus": "Durum: {status}",
   "@trayStatus": {
     "placeholders": {
@@ -114,6 +204,22 @@
   "connectTo": "Bağlan",
   "logging": "Günlük kayıt",
   "otherServers": "Diğer sunucular",
+  "trayOpenApp": "{appName} uygulamasını aç",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "{appName} uygulamasından çık",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
   "launchAndConnection": "Başlatma ve bağlantı",
   "launch": "Başlat",
   "launchAppAtSystemLogin": "Sistem oturum açılışında uygulamayı başlat",
@@ -122,8 +228,21 @@
   "autoConnectOnAppLaunch": "Uygulama başlatıldığında otomatik bağlan",
   "autoConnectNoServersAdded": "Hiçbir sunucu eklenmedi. Ayarı uygulamak için bir sunucu ekleyin",
   "copyLink": "Bağlantıyı kopyala",
+  "duplicate": "Çoğalt",
   "serverLinkCopied": "Sunucu bağlantısı kopyalandı",
+  "serverDuplicated": "Sunucu çoğaltıldı",
   "edit": "Düzenle",
+  "serverCopyNumberedName": "{name} {number, plural, =0{(kopya)} other{(kopya {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "serverNumberedName": "{name} {number}",
   "@serverNumberedName": {
     "placeholders": {
@@ -147,6 +266,7 @@
       }
     }
   },
+  "updateConnectionWarning": "TrustTunnel, güncellemeyi yüklemek için etkin sunucuyla bağlantısını kesecek ve yeniden başlatılacaktır",
   "updateAction": "Güncelle",
   "downloadingUpdate": "{version} sürümü indiriliyor…",
   "@downloadingUpdate": {
@@ -156,7 +276,6 @@
       }
     }
   },
-  "verifyingUpdate": "Güncelleme doğrulanıyor…",
   "updateCheckError": "Güncellemeler denetlenemedi",
   "updateDownloadError": "Güncelleme indirilemedi",
   "updateDownloadErrorDescription": "İnternet bağlantınızı kontrol edin ve tekrar deneyin",

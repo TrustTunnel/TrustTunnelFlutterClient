@@ -73,7 +73,7 @@ jobs:
       version: ${{ needs.prepare.outputs.version }}
       build-number: ${{ github.run_number }}
       artifact-name: trusttunnel-android-pr
-      artifact-path: build/app/outputs/flutter-apk/app-release.apk
+      artifact-path: build/app/outputs/flutter-apk/app-standalone-release.apk
 
   build-ios:
     needs: [prepare, toolchain-pins]
@@ -137,7 +137,6 @@ jobs:
         trusttunnel_service_installer.exe
         wintun.dll
       build-metadata-path: build/windows/metadata/build.json
-      # Wintun keeps its upstream signature, so it is not signed here.
       sign-bundle-files: |
         TrustTunnel.exe
         cleanup_user_data_helper.exe

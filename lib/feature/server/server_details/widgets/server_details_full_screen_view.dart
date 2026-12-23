@@ -12,10 +12,10 @@ import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_d
 import 'package:trusttunnel/feature/server/server_details/widgets/server_details_delete_dialog.dart';
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.dart';
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope_controller.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope_controller.dart';
 import 'package:trusttunnel/widgets/buttons/custom_icon_button.dart';
-import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 
 class ServerDetailsFullScreenView extends StatefulWidget {
@@ -115,17 +115,12 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
   }
 
   void _showDeleteDialog(BuildContext context) {
-    final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
-
     unawaited(
       showDialog<void>(
         context: context,
-        builder: (innerContext) => ScaffoldMessengerProvider(
-          value: parentScaffoldMessenger ?? ScaffoldMessenger.of(innerContext),
-          child: ServerDetailsDeleteDialog(
-            serverName: _data.name,
-            onDeletePressed: () => _delete(context),
-          ),
+        builder: (_) => ServerDetailsDeleteDialog(
+          serverName: _data.name,
+          onDeletePressed: () => _delete(context),
         ),
       ),
     );
@@ -136,32 +131,40 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
       return;
     }
 
-    _detailsController.delete((name) => _onDeleted(context, name));
-  }
-
-  void _onDeleted(BuildContext context, String name) {
-    if (!context.mounted) {
+    final serverId = _detailsController.id;
+    if (serverId == null) {
       return;
     }
 
-    _vpnController.disconnect();
+    _detailsController.delete((name) => _onDeleted(context, name, serverId: serverId));
+  }
+
+  void _onDeleted(BuildContext context, String name, {required String serverId}) {
+    final isFormCurrent = context.mounted && ModalRoute.isCurrentOf(context) == true;
+    if (isFormCurrent || _vpnController.activeServerId == serverId) {
+      _vpnController.disconnect();
+    }
+
     _serversController.fetchServers();
 
-    if (_serversController.selectedServer?.id == _detailsController.id) {
+    if (_serversController.selectedServer?.id == serverId) {
       final replacement = _serversController.servers.firstWhereOrNull(
-        (server) => server.id != _detailsController.id,
+        (server) => server.id != serverId,
       );
       _serversController.selectServer(replacement?.id);
     }
 
-    if (ModalRoute.isCurrentOf(context) != true) {
+    if (!isFormCurrent) {
       return;
     }
 
     if (Navigator.canPop(context)) {
       context.pop();
     }
-    context.showInfoSnackBar(message: context.ln.serverDeletedSnackbar(name));
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.servers,
+      message: context.ln.serverDeletedSnackbar(name),
+    );
   }
 
   void _onSubmitted(BuildContext context, String name) {
@@ -177,6 +180,9 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
       context.pop();
     }
 
-    context.showInfoSnackBar(message: snackbarText);
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.servers,
+      message: snackbarText,
+    );
   }
 }

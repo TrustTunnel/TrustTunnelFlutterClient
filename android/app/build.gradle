@@ -64,6 +64,22 @@ android {
         versionName = flutterVersionName
     }
 
+    flavorDimensions = ["distribution"]
+
+    productFlavors {
+        // Builds distributed from GitHub Releases: self-update via the
+        // downloaded APK and the system package installer.
+        standalone {
+            dimension = "distribution"
+        }
+
+        // Builds distributed by Google Play: Play owns updates, so the
+        // install-packages permission and the update FileProvider are absent.
+        googlePlay {
+            dimension = "distribution"
+        }
+    }
+
     signingConfigs {
         release {
             keyAlias = getSigningProp("signingConfigKeyAlias")

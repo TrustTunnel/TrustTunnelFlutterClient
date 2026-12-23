@@ -26,10 +26,10 @@ gha-prepare-android: init
 	flutter precache --android
 
 gha-build-android-apk:
-	flutter build apk --release $(GHA_BUILD_NAME_ARG) $(GHA_BUILD_NUMBER_ARG) --no-pub
+	flutter build apk --release --flavor standalone $(GHA_BUILD_NAME_ARG) $(GHA_BUILD_NUMBER_ARG) --no-pub
 
 gha-build-android-aab:
-	flutter build appbundle --release $(GHA_BUILD_NAME_ARG) $(GHA_BUILD_NUMBER_ARG) --no-pub
+	flutter build appbundle --release --flavor googlePlay $(GHA_BUILD_NAME_ARG) $(GHA_BUILD_NUMBER_ARG) --no-pub
 
 ### Apple platforms
 # Configuration and the Fastlane build are separate targets because the shared

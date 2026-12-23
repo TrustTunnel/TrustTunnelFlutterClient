@@ -11,6 +11,7 @@ import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.da
 import 'package:trusttunnel/feature/settings/app_logging/widgets/scope/app_logging_scope.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/scope/app_version_and_updating_scope.dart';
 import 'package:trusttunnel/feature/settings/logs_manager/widgets/scope/logs_manager_scope.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 import 'package:trusttunnel/feature/tray_menu/controller/tray_menu_controller.dart';
 import 'package:trusttunnel/feature/tray_menu/model/tray_menu_data.dart';
 import 'package:trusttunnel/feature/tray_menu/model/tray_menu_labels.dart';
@@ -125,6 +126,7 @@ class _TrayMenuScopeState extends State<TrayMenuScope> {
     }
 
     context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.navigation,
       message: canceled ? context.ln.exportCanceledSnackbar : context.ln.somethingWentWrongSnackbar,
     );
   }
