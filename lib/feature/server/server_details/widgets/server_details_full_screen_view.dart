@@ -8,9 +8,9 @@ import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_d
 import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_details_scope_aspect.dart';
 import 'package:trusttunnel/feature/server/server_details/widgets/server_details_delete_dialog.dart';
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope.dart';
 import 'package:trusttunnel/widgets/buttons/custom_icon_button.dart';
-import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 
 class ServerDetailsFullScreenView extends StatefulWidget {
@@ -104,16 +104,11 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
   void _submit(BuildContext context) => ServerDetailsScope.controllerOf(context, listen: false).submit(_onSubmitted);
 
   void _onDelete(BuildContext context) {
-    final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
-
     showDialog(
       context: context,
-      builder: (innerContext) => ScaffoldMessengerProvider(
-        value: parentScaffoldMessenger ?? ScaffoldMessenger.of(innerContext),
-        child: ServerDetailsDeleteDialog(
-          serverName: _data.name,
-          onDeletePressed: () => ServerDetailsScope.controllerOf(context, listen: false).delete(_onDeleted),
-        ),
+      builder: (innerContext) => ServerDetailsDeleteDialog(
+        serverName: _data.name,
+        onDeletePressed: () => ServerDetailsScope.controllerOf(context, listen: false).delete(_onDeleted),
       ),
     );
   }
@@ -139,7 +134,10 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
     if (Navigator.of(context).canPop()) {
       context.pop();
     }
-    context.showInfoSnackBar(message: context.ln.serverDeletedSnackbar(name));
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.servers,
+      message: context.ln.serverDeletedSnackbar(name),
+    );
   }
 
   void _onSubmitted(String name) {
@@ -161,6 +159,9 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
       context.pop();
     }
 
-    context.showInfoSnackBar(message: snackbarText);
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.servers,
+      message: snackbarText,
+    );
   }
 }

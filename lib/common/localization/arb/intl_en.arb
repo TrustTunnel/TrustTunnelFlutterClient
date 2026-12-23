@@ -235,15 +235,23 @@
   "serverCopyNumberedName": "{name} {number, plural, =0{(copy)} other{(copy {number})}}",
   "@serverCopyNumberedName": {
     "placeholders": {
-      "name": {"type": "String"},
-      "number": {"type": "int"}
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
     }
   },
   "serverNumberedName": "{name} {number}",
   "@serverNumberedName": {
     "placeholders": {
-      "name": {"type": "String"},
-      "number": {"type": "int"}
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
     }
   },
   "appVersion": "App version",
@@ -272,7 +280,7 @@
   "updateDownloadError": "Couldn’t download the update",
   "updateDownloadErrorDescription": "Check your Internet connection and try again",
   "updateDamagedError": "The update file is damaged",
-  "updatePermissionError": "Windows needs permission to install the update",
+  "updatePermissionError": "Allow the app to install the update",
   "updatePermissionErrorDescription": "Click Yes when asked to allow changes",
   "updateInstallError": "Couldn’t install the update",
   "updatedToVersion": "Updated to version {version}",
@@ -286,6 +294,104 @@
   "updateAvailable": "Update available",
   "tryAgain": "Try again",
   "general": "General",
+  "language": "Language",
+  "systemLanguage": "System ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "The app is in English because it isn’t translated into your language",
   "killSwitch": "Kill Switch",
-  "killSwitchDescription": "Blocks Internet access if the server connection drops"
+  "killSwitchDescription": "Blocks Internet access if the server connection drops",
+  "serverAddFromLink": "From link",
+  "serverAddManually": "Manually",
+  "serverLinkLabel": "Server link",
+  "serverLinkFormats": "tt:// or https://",
+  "serverLinkInvalid": "Use a tt:// or https:// link",
+  "serverLinkContinue": "Continue",
+  "serverLinkAddFailed": "Couldn’t add a server. Make sure the link is correct and try again",
+  "serverLinkUnreachable": "Couldn’t reach the server. Check your Internet connection and make sure the link is correct",
+  "serverLinkInvalidCredentials": "The username or password for the link is incorrect",
+  "serverLinkHelpTitle": "What’s a server link?",
+  "serverLinkHelpText": "A tt:// link contains encoded server details. The details don’t update automatically, but you can edit them manually\n\nAn https:// link loads the server details from the link’s host. TrustTunnel can refresh them automatically to keep the details up to date",
+  "serverLinkHelpDismiss": "Got it",
+  "serverLinkCredentialsPrompt": "Enter the username and password you got with the link",
+  "serverLinkUsername": "Link username",
+  "serverLinkPassword": "Link password",
+  "serverLinkHidePassword": "Hide password",
+  "serverLinkShowPassword": "Show password",
+  "subscriptionServerAdded": "Server <b>{serverName}</b> added",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Server details refresh automatically",
+  "subscriptionRefresh": "Refresh server details",
+  "subscriptionRefreshing": "Refreshing…",
+  "subscriptionRefreshFailed": "Failed to refresh. Try again later",
+  "subscriptionNeverRefreshed": "Never refreshed",
+  "subscriptionRefreshedNow": "Last refreshed just now",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Last refreshed {count} minute ago} two{Last refreshed {count} minutes ago} few{Last refreshed {count} minutes ago} many{Last refreshed {count} minutes ago} other{Last refreshed {count} minutes ago}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Last refreshed {count} hour ago} two{Last refreshed {count} hours ago} few{Last refreshed {count} hours ago} many{Last refreshed {count} hours ago} other{Last refreshed {count} hours ago}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Last refreshed {count} day ago} two{Last refreshed {count} days ago} few{Last refreshed {count} days ago} many{Last refreshed {count} days ago} other{Last refreshed {count} days ago}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Last refreshed {count} month ago} two{Last refreshed {count} months ago} few{Last refreshed {count} months ago} many{Last refreshed {count} months ago} other{Last refreshed {count} months ago}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Last refreshed {count} year ago} two{Last refreshed {count} years ago} few{Last refreshed {count} years ago} many{Last refreshed {count} years ago} other{Last refreshed {count} years ago}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Server details updated",
+  "subscriptionExpandLink": "Expand",
+  "subscriptionCollapseLink": "Collapse",
+  "subscriptionCopyLink": "Copy",
+  "subscriptionManagedDetails": "The link provides some of the details. They update automatically and can’t be edited here",
+  "subscriptionAutomaticRefresh": "Auto-refresh server details",
+  "subscriptionIntervalHourly": "{count, plural, one{Every hour} two{Every {count} hours} few{Every {count} hours} many{Every {count} hours} other{Every {count} hours}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Never",
+  "subscriptionIntervalDefault": "Default",
+  "subscriptionIntervalManualOnly": "Automatic refresh is off. You can refresh server details manually"
 }

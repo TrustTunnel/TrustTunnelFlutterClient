@@ -4,6 +4,8 @@ import 'package:trusttunnel/data/repository/deep_link_repository.dart';
 import 'package:trusttunnel/data/repository/export_logs_repository.dart';
 import 'package:trusttunnel/data/repository/kill_switch_settings_repository.dart';
 import 'package:trusttunnel/data/repository/launch_at_login_repository.dart';
+import 'package:trusttunnel/data/repository/locale_name_repository.dart';
+import 'package:trusttunnel/data/repository/locale_repository.dart';
 import 'package:trusttunnel/data/repository/logging_settings_repository.dart';
 import 'package:trusttunnel/data/repository/open_main_window_on_login_repository.dart';
 import 'package:trusttunnel/data/repository/routing_repository.dart';
@@ -24,6 +26,10 @@ abstract class RepositoryFactory {
   VpnRepository get vpnRepository;
 
   DeepLinkRepository get deepLinkRepository;
+
+  LocaleRepository get localeRepository;
+
+  LocaleNameRepository get localeNameRepository;
 
   LoggingSettingsRepository get loggingSettingsRepository;
 
@@ -56,6 +62,10 @@ class RepositoryFactoryImpl implements RepositoryFactory {
   VpnRepository? _vpnRepository;
 
   DeepLinkRepository? _deepLinkRepository;
+
+  LocaleRepository? _localeRepository;
+
+  LocaleNameRepository? _localeNameRepository;
 
   LoggingSettingsRepository? _loggingSettingsRepository;
 
@@ -101,6 +111,16 @@ class RepositoryFactoryImpl implements RepositoryFactory {
   @override
   DeepLinkRepository get deepLinkRepository => _deepLinkRepository ??= DeepLinkRepositoryImpl(
     serverDataSource: _dependencyFactory.serverDataSource,
+  );
+
+  @override
+  LocaleRepository get localeRepository => _localeRepository ??= LocaleRepositoryImpl(
+    settingsDataSource: _dependencyFactory.localeSettingsDataSource,
+  );
+
+  @override
+  LocaleNameRepository get localeNameRepository => _localeNameRepository ??= LocaleNameRepositoryImpl(
+    dataSource: _dependencyFactory.localeNameDataSource,
   );
 
   @override

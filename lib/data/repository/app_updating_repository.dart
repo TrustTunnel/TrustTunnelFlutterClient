@@ -13,6 +13,7 @@ import 'package:trusttunnel/data/datasources/app_update_installation_datasource.
 import 'package:trusttunnel/data/datasources/app_updates_local_datasource.dart';
 import 'package:trusttunnel/data/datasources/releases_datasource.dart';
 import 'package:trusttunnel/data/model/app_update_failure.dart';
+import 'package:trusttunnel/data/model/app_update_installation_mode.dart';
 import 'package:trusttunnel/data/model/available_app_update_data.dart';
 import 'package:trusttunnel/data/model/downloaded_installer_bundle_data.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/models/app_update_installation_attempt.dart';
@@ -22,7 +23,9 @@ import 'package:trusttunnel/feature/settings/app_version_and_updating/models/dow
 import 'package:trusttunnel/feature/settings/app_version_and_updating/models/installer_bundle_preparation_status.dart';
 
 abstract class AppUpdatingRepository {
-  Future<AppVersion> get installedVersion;
+  Future<AppVersion> fetchInstalledVersion();
+
+  Future<AppUpdateInstallationMode> readInstallationMode();
 
   Future<AvailableAppUpdate?> findAvailableUpdate(AppVersion installedVersion);
 
@@ -66,11 +69,15 @@ final class AppUpdatingRepositoryImpl implements AppUpdatingRepository {
   Future<AppVersion>? _installedVersionFuture;
 
   @override
-  Future<AppVersion> get installedVersion => _installedVersionFuture ??= PackageInfo.fromPlatform().then(
+  @override
+  Future<AppVersion> fetchInstalledVersion() => _installedVersionFuture ??= PackageInfo.fromPlatform().then(
     (info) => AppVersion.parse(
       info.version.split('+').first,
     ),
   );
+
+  @override
+  Future<AppUpdateInstallationMode> readInstallationMode() => _installationDataSourceProvider().readInstallationMode();
 
   @override
   Future<AvailableAppUpdate?> findAvailableUpdate(AppVersion installedVersion) async {

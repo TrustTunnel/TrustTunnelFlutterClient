@@ -4,7 +4,6 @@ import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_d
 import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_details_scope_aspect.dart';
 import 'package:trusttunnel/feature/server/server_details/widgets/server_details_form.dart';
 import 'package:trusttunnel/feature/server/server_details/widgets/server_details_full_screen_view.dart';
-import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
 import 'package:trusttunnel/widgets/discard_changes_dialog.dart';
 
 class ServerDetailsView extends StatefulWidget {
@@ -44,15 +43,10 @@ class _ServerDetailsViewState extends State<ServerDetailsView> {
   );
 
   void _showNotSavedChangesWarning(BuildContext context) {
-    final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
-
     showDialog(
       context: context,
-      builder: (innerContext) => ScaffoldMessengerProvider(
-        value: parentScaffoldMessenger ?? ScaffoldMessenger.of(innerContext),
-        child: DiscardChangesDialog(
-          onDiscardPressed: context.pop,
-        ),
+      builder: (innerContext) => DiscardChangesDialog(
+        onDiscardPressed: context.pop,
       ),
     );
   }

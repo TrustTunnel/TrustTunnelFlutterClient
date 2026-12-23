@@ -1,10 +1,13 @@
 {
   "@@locale": "ja",
   "windowMinimize": "最小化",
+  "windowMaximize": "最大化",
   "windowRestore": "復元する",
   "windowClose": "閉じる",
   "servers": "サーバー",
+  "routing": "ルーティング",
   "settings": "設定",
+  "addServer": "サーバーを追加する",
   "add": "追加する",
   "editServer": "サーバーを編集",
   "serverName": "サーバー名",
@@ -14,31 +17,185 @@
   "enterPassword": "パスワードを入力してください",
   "protocol": "暗号化プロトコル",
   "advanced": "詳細設定",
+  "tlsFingerprint": "TLS フィンガープリント",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
   "tlsFingerprintSafari": "Safari",
   "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "ルーティングプロファイル",
   "enterDnsServerLabel": "DNSサーバーのアドレス（1行に1つずつ）",
+  "enterDnsServerHint": "IPアドレス、tls://、https://、quic://、h3://、または sdns://",
+  "enterDnsServerHelper": "指定されていない場合、46.243.231.30 (AdGuard DNS ノンフィルタリング) が使用されます",
   "enterIpAddressLabel": "アドレス",
+  "enterIpAddressHint": "IPv4/IPv6またはドメイン",
+  "enterIpAddressHelper": "ポートが指定されていない場合、443が使用されます",
+  "enterDomainLabel": "サーバー証明書のドメイン名",
   "enterDomainHint": "ドメインまたはIPアドレス",
+  "defaultProfile": "デフォルトのプロファイル",
+  "newRoutingProfileName": "{number, plural, =0{プロファイル} other{プロファイル {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "最初のサーバーを作成しよう",
+  "serversEmptyDescription": "安全かつ匿名のデータ転送のためのサーバーを作成します。",
   "create": "作成する",
   "save": "保存",
+  "unknownError": "不明なエラーが発生しました",
   "nameAlreadyExistError": "この名称は既に使用されています",
+  "ipAddressWrongFieldError": "x.x.x.x または x:x:x:x:x:x:x:x の形式を使用してください",
+  "domainWrongFieldError": "ドメイン名またはIPアドレスを使用してください",
+  "dnsServersWrongFieldError": "IPアドレス, tls://, https://, quic://, h3:// または sdns:// を使用してください",
+  "urlWrongFieldError": "URLが間違っているようです",
   "pleaseFillField": "この欄に記入してください",
+  "editProfileName": "名前を編集",
+  "deleteProfile": "プロファイルを削除",
+  "deleteProfileDialogTitle": "プロファイルを削除しますか？",
+  "addProfile": "プロファイルを追加",
+  "enterRulesHint": "ルーティングルールには次の種類を使えます:\n- 任意のレベルのドメイン\n- IPアドレス\n- ポート付きIPアドレス\n- マスク付きIPアドレス",
+  "changeDefaultRoutingMode": "デフォルトのルーティングを変更",
+  "deleteAllRules": "すべてのルールを削除する",
+  "deleteAllRulesDialogTitle": "すべてのルールを削除しますか？",
   "cancel": "キャンセル ",
   "delete": "削除する",
+  "deleteAllRulesDialogDescription": "{profileName}のすべてのルールが削除されます。",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} が削除されます。",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "トラフィックはすべてデフォルトでこのルールに従ってルーティングされます。",
   "discardChanges": "変更を破棄する",
+  "discardChangesDialogTitle": "変更を破棄しますか？",
+  "discardChangesDialogDescription": "すべての変更を破棄してもよろしいですか？",
   "about": "AdGuard について",
+  "connectionLog": "接続ログ",
+  "excludedRoutes": "除外ルート",
   "github": "GitHub",
+  "typeSomething": "何か入力してください",
+  "deleteServerDialogTitle": "サーバーを削除しますか？",
+  "deleteServerDescription": "サーバー <b>{serverName}</b> が削除されます。",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "サーバー「<b>{serverName}</b>」を削除しました。",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "プロファイル「<b>{profileName}</b>」を削除しました。",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
   "changesSavedSnackbar": "変更内容が保存されました。",
+  "serverCreatedSnackbar": "サーバー「<b>{serverName}</b>」を作成しました。",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "プロファイル <b>{profileName}</b> が作成されました",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "すべてのルールが削除されました。",
   "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "バイパス",
+  "vpn": "VPN",
+  "profileNameLabel": "プロファイル名",
+  "customSniLabel": "カスタムSNI",
   "customSniHint": "jahoo.co.jp",
+  "customSniWrongFieldError": "example.com という形式を使用してください",
+  "tlsAuthenticationType": "TLS認証タイプ",
+  "tlsAuthenticationClientRandom": "Client Random",
+  "tlsAuthenticationClientRandomAuthKey": "Client Random auth key",
+  "clientRandomAuthKeyLabel": "Client Random auth key, hex sequence",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "最大文字数：64文字",
+  "clientRandomAuthKeySlashError": "認証キーは「/」を含む値をサポートしていません",
+  "clientRandomLabel": "Client Random, hex sequence",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "最大文字数：64文字",
+  "pemLabel": "自己署名証明書、PEMファイル",
   "importHint": "インポート",
+  "ipv6Label": "サーバー経由のIPv6接続を許可する",
+  "tlsOutOfBoundsError": "マスクと値は同じ長さである必要があります",
+  "tlsWrongFieldError": "hex（16進）シーケンスには 0-9、a-f の文字のみ使用できます",
+  "tlsWrongValueError": "値の文字数は偶数である必要があります",
+  "tlsWrongMaskError": "マスクと値の文字数は偶数である必要があります",
+  "somethingWentWrongSnackbar": "なにか不具合が生じたようです。もう一度お試しください。",
+  "appLogging": "アプリのログ記録",
+  "downloadAppLogs": "アプリログとシステム情報をエクスポートする",
   "loggingLevel": "ログ・レベル",
   "loggingLevelBasic": "デフォルト",
   "loggingLevelDetailed": "デバッグ",
-  "confirm": "確認",
+  "loggingLevelDetailedDescription": "追加のイベントをログに記録します。問題の診断に使用されます。",
+  "sensitiveData": "機密データ",
+  "sensitiveDataExcluded": "除外",
+  "sensitiveDataExcludedDescription": "機密データはログに記録されません。",
+  "sensitiveDataIncluded": "含まれている",
+  "sensitiveDataIncludedDescription": "ログに機密データが含まれる場合があります。パスワードやサーバーアクセスリンクがログに記録されることはありません。",
+  "changeSensitiveDataLoggingDialogTitle": "ログに機密データが含まれる可能性があります",
+  "changeSensitiveDataLoggingDialogDescription": "「除外」に切り替える前に、機密データを削除するためにアプリのログを削除することをお勧めします。",
+  "continueAnyway": "このまま続行",
+  "deleteLogs": "ログを削除",
   "share": "シェアする",
+  "exportCanceledSnackbar": "エクスポートがキャンセルされました",
+  "deleteAppLogs": "アプリのログを削除",
+  "deleteAppLogsDialogTitle": "アプリのログを削除しますか？",
+  "deleteAppLogsDialogDescription": "アプリのログが削除されます。アプリの設定や接続ログは削除されません。",
+  "appLogsDeletedSnackbar": "アプリログを削除しました。",
+  "appLogsExportedSnackbar": "アプリのログがエクスポートされました。",
   "exportingLogs": "ログをエクスポート中…",
+  "connectionLogEmptyTitle": "接続がまだ行われていません",
+  "connectionLogEmptyDescription": "接続ログには、トラフィックの送信先やルーティング方法が表示されます。サーバーに接続してウェブサイトを開き、最初のレコードを追加してください。",
+  "exitDialogTitle": "TrustTunnelを終了しますか？",
+  "exitDialogDescription": "これにより、アクティブなサーバーから切断されます。",
   "quit": "終了",
+  "dontQuit": "終了しない",
+  "trayStatus": "ステータス: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "trayStatusConnected": "接続されています。",
   "trayStatusConnecting": "接続中…",
   "trayStatusDisconnected": "切断されています。",
@@ -46,16 +203,94 @@
   "disconnect": "切断する",
   "connectTo": "ロケーション (接続先サーバー)",
   "logging": "ログ",
+  "otherServers": "その他のサーバー",
+  "trayOpenApp": "{appName} を開く",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "{appName} を終了",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "起動と接続",
+  "launch": "起動",
   "launchAppAtSystemLogin": "システムログイン時に AdGuard VPN を起動する",
   "openHomeScreenAutomatically": "ホーム画面を自動的に開く",
   "connection": "コネクション",
   "autoConnectOnAppLaunch": "AdGuard VPN起動時に自動接続する",
+  "autoConnectNoServersAdded": "サーバーが追加されていません。設定を適用するには、サーバーを追加してください",
   "copyLink": "リンクをコピー",
+  "duplicate": "複製",
+  "serverLinkCopied": "サーバーのリンクをコピーしました",
+  "serverDuplicated": "サーバーを複製しました",
   "edit": "編集",
+  "serverCopyNumberedName": "{name} {number, plural, =0{(コピー)} other{(コピー {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "アプリのバージョン",
   "checkForUpdates": "アップデートを確認する",
   "checkingForUpdates": "更新の有無を確認しています…",
   "upToDate": "最新バージョンをご利用中です。",
+  "updateVersionAvailable": "バージョン {version} が利用可能です。",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnelはアクティブなサーバーから切断し、アップデートをインストールするために再起動します。",
   "updateAction": "更新する",
+  "downloadingUpdate": "バージョン {version} をダウンロード中…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "アップデートをチェックできませんでした",
+  "updateDownloadError": "アップデートをダウンロードできませんでした",
+  "updateDownloadErrorDescription": "インターネット接続を確認して、再度お試しください",
+  "updateDamagedError": "アップデートファイルが破損しています",
+  "updatePermissionError": "Windows でアップデートをインストールするにはアクセス許可が必要です",
+  "updatePermissionErrorDescription": "変更の許可を求められたら「はい」をクリックしてください。",
+  "updateInstallError": "アップデートをインストールできませんでした",
+  "updatedToVersion": "バージョン {version} にアップデートしました。",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "updateAvailable": "利用可能なアップデートがあります",
   "tryAgain": "再試行する",
   "general": "General"

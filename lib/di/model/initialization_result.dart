@@ -1,4 +1,6 @@
 import 'package:meta/meta.dart';
+import 'package:trusttunnel/common/models/app_update_support.dart';
+import 'package:trusttunnel/data/model/locale_type.dart';
 import 'package:trusttunnel/data/model/vpn_state.dart';
 import 'package:trusttunnel/di/model/dependency_factory.dart';
 import 'package:trusttunnel/di/model/repository_factory.dart';
@@ -11,7 +13,9 @@ import 'package:trusttunnel/di/model/repository_factory.dart';
 /// - repository layer ([repositoryFactory]),
 /// - the initial VPN engine state ([initialVpnState]),
 /// - the initial Kill Switch setting ([initialKillSwitchEnabled]),
-/// - the server of the saved system profile ([savedVpnProfileServerId]).
+/// - the server of the saved system profile ([savedVpnProfileServerId]),
+/// - the persisted locale selection ([initialSelectedLocaleType]),
+/// - in-app update support for this installation ([appUpdateSupport]).
 ///
 /// This object is typically created once during app startup and then passed
 /// to the root of the application tree.
@@ -38,23 +42,36 @@ class InitializationResult {
   /// Lets a session started outside the app restore its server on the first frame.
   final String? savedVpnProfileServerId;
 
+  /// Locale selected by the user at startup.
+  final LocaleType initialSelectedLocaleType;
+
+  /// Whether the application can update itself on this device.
+  ///
+  /// Google Play owns updates for Play-distributed builds, so such
+  /// installations never update in-app.
+  final AppUpdateSupport appUpdateSupport;
+
   /// Creates a new initialization result.
   const InitializationResult({
     required this.dependenciesFactory,
     required this.repositoryFactory,
     required this.initialVpnState,
     required this.initialKillSwitchEnabled,
+    required this.initialSelectedLocaleType,
     this.savedVpnProfileServerId,
+    required this.appUpdateSupport,
   });
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     dependenciesFactory,
     repositoryFactory,
     initialVpnState,
     initialKillSwitchEnabled,
     savedVpnProfileServerId,
-  );
+    initialSelectedLocaleType,
+    appUpdateSupport,
+  ]);
 
   @override
   String toString() =>
@@ -63,7 +80,9 @@ class InitializationResult {
       'repositoryFactory: $repositoryFactory, '
       'initialVpnState: $initialVpnState, '
       'initialKillSwitchEnabled: $initialKillSwitchEnabled, '
-      'savedVpnProfileServerId: $savedVpnProfileServerId'
+      'savedVpnProfileServerId: $savedVpnProfileServerId, '
+      'initialSelectedLocaleType: $initialSelectedLocaleType, '
+      'appUpdateSupport: $appUpdateSupport'
       ')';
 
   @override
@@ -75,7 +94,9 @@ class InitializationResult {
         other.repositoryFactory == repositoryFactory &&
         other.initialVpnState == initialVpnState &&
         other.initialKillSwitchEnabled == initialKillSwitchEnabled &&
-        other.savedVpnProfileServerId == savedVpnProfileServerId;
+        other.savedVpnProfileServerId == savedVpnProfileServerId &&
+        other.initialSelectedLocaleType == initialSelectedLocaleType &&
+        other.appUpdateSupport == appUpdateSupport;
   }
 
   /// Creates a copy of this result with the given fields replaced.
@@ -87,11 +108,15 @@ class InitializationResult {
     VpnState? initialVpnState,
     bool? initialKillSwitchEnabled,
     String? savedVpnProfileServerId,
+    LocaleType? initialSelectedLocaleType,
+    AppUpdateSupport? appUpdateSupport,
   }) => InitializationResult(
     dependenciesFactory: dependenciesFactory ?? this.dependenciesFactory,
     repositoryFactory: repositoryFactory ?? this.repositoryFactory,
     initialVpnState: initialVpnState ?? this.initialVpnState,
     initialKillSwitchEnabled: initialKillSwitchEnabled ?? this.initialKillSwitchEnabled,
     savedVpnProfileServerId: savedVpnProfileServerId ?? this.savedVpnProfileServerId,
+    initialSelectedLocaleType: initialSelectedLocaleType ?? this.initialSelectedLocaleType,
+    appUpdateSupport: appUpdateSupport ?? this.appUpdateSupport,
   );
 }

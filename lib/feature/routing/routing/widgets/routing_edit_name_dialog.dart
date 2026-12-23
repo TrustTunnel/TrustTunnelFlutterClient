@@ -7,6 +7,7 @@ import 'package:trusttunnel/common/extensions/theme_extensions.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope_aspect.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 import 'package:trusttunnel/widgets/custom_alert_dialog.dart';
 import 'package:trusttunnel/widgets/inputs/custom_text_field.dart';
 
@@ -101,7 +102,10 @@ class _RoutingEditNameDialogState extends State<RoutingEditNameDialog> {
         context.pop();
       }
 
-      context.showInfoSnackBar(message: context.ln.changesSavedSnackbar);
+      context.showInfoSnackBar(
+        messengerAspect: AppMessengerAspects.routing,
+        message: context.ln.changesSavedSnackbar,
+      );
     },
   );
 }

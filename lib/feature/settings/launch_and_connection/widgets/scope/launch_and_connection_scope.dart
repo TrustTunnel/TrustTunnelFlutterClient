@@ -6,6 +6,7 @@ import 'package:trusttunnel/feature/settings/launch_and_connection/controller/la
 import 'package:trusttunnel/feature/settings/launch_and_connection/controller/open_main_window_on_login_controller.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/scope/launch_and_connection_scope_aspect.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/scope/launch_and_connection_scope_controller.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 
 class LaunchAndConnectionScope extends StatefulWidget {
   final Widget child;
@@ -104,7 +105,10 @@ class _LaunchAndConnectionScopeState extends State<LaunchAndConnectionScope> {
       return;
     }
 
-    context.showInfoSnackBar(message: context.ln.somethingWentWrongSnackbar);
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.launchAndConnection,
+      message: context.ln.somethingWentWrongSnackbar,
+    );
   }
 
   void _setLaunchAtLoginEnabled(bool enabled) {
