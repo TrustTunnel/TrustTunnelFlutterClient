@@ -39,13 +39,7 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
   }) {
     handle(
       () async {
-        setState(
-          RoutingDetailsState.loading(
-            data: state.data,
-            initialData: state.initialData,
-            hasInvalidRules: state.hasInvalidRules,
-          ),
-        );
+        _startLoading(updatingPartOfProfile: false);
 
         if (_profileId == null) {
           final profiles = await _repository.getAllProfiles();
@@ -61,8 +55,8 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
               formatName: formatNewProfileName,
             ),
           );
-          final data =
-              state.data?.copyWith(name: name) ??
+          final initialData =
+              state.initialData?.copyWith(name: name) ??
               RoutingProfileData(
                 name: name,
                 defaultMode: RoutingMode.vpn,
@@ -71,8 +65,8 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
               );
           setState(
             RoutingDetailsState.idle(
-              data: data,
-              initialData: state.initialData,
+              data: state.data?.copyWith(name: name) ?? initialData,
+              initialData: initialData,
               hasInvalidRules: state.hasInvalidRules,
             ),
           );
@@ -117,12 +111,15 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
     completionHandler: _onCompleted,
   );
 
+  /// Saves the profile and calls [onSaved] on success.
   void submit(VoidCallback onSaved) => handle(
     () async {
       final data = state.data;
       if (data == null) {
         return;
       }
+
+      _startLoading(updatingPartOfProfile: false);
 
       final profileId = _profileId;
       if (profileId == null) {
@@ -151,9 +148,8 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
     completionHandler: _onCompleted,
   );
 
-  void clearRules(
-    VoidCallback onCleared,
-  ) => handle(
+  /// Deletes all rules for the profile and calls [onCleared] on success.
+  void clearRules(VoidCallback onCleared) => handle(
     () async {
       final data = state.data;
       final profileId = _profileId;
@@ -161,13 +157,7 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
         return;
       }
 
-      setState(
-        RoutingDetailsState.loading(
-          data: state.data,
-          initialData: state.initialData,
-          hasInvalidRules: state.hasInvalidRules,
-        ),
-      );
+      _startLoading(updatingPartOfProfile: true);
 
       await Future.wait([
         _repository.setRules(
@@ -202,7 +192,11 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
     completionHandler: _onCompleted,
   );
 
-  void changeDefaultRoutingMode(RoutingMode mode, VoidCallback onChanged) => handle(
+  /// Saves [mode] as the profile's default and calls [onChanged] on success.
+  void changeDefaultRoutingMode({
+    required RoutingMode mode,
+    required VoidCallback onChanged,
+  }) => handle(
     () async {
       final data = state.data;
       final profileId = _profileId;
@@ -210,13 +204,7 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
         return;
       }
 
-      setState(
-        RoutingDetailsState.loading(
-          data: state.data,
-          initialData: state.initialData,
-          hasInvalidRules: state.hasInvalidRules,
-        ),
-      );
+      _startLoading(updatingPartOfProfile: true);
 
       await _repository.setDefaultRoutingMode(id: profileId, mode: mode);
 
@@ -232,6 +220,15 @@ final class RoutingDetailsController extends BaseStateController<RoutingDetailsS
     },
     errorHandler: _onError,
     completionHandler: _onCompleted,
+  );
+
+  void _startLoading({required bool updatingPartOfProfile}) => setState(
+    RoutingDetailsState.loading(
+      data: state.data,
+      initialData: state.initialData,
+      hasInvalidRules: state.hasInvalidRules,
+      updatingPartOfProfile: updatingPartOfProfile,
+    ),
   );
 
   PresentationException _parseException(Object? exception) =>

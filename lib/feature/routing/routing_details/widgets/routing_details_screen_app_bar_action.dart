@@ -14,16 +14,21 @@ class RoutingDetailsScreenAppBarAction extends StatelessWidget {
   final String profileName;
   final RoutingMode pickedRoutingMode;
 
+  /// Whether the menu can open.
+  final bool enabled;
+
   const RoutingDetailsScreenAppBarAction({
     required this.onClearRulesPressed,
     required this.onDefaultModePicked,
     required this.profileName,
     required this.pickedRoutingMode,
+    required this.enabled,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) => PopupMenuButton(
+    enabled: enabled,
     icon: CustomIcon.medium(
       icon: AssetIcons.moreVert,
     ),

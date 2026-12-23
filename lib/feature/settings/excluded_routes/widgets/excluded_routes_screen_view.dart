@@ -5,6 +5,7 @@ import 'package:trusttunnel/feature/settings/excluded_routes/widgets/excluded_ro
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/excluded_routes_form.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/scope/excluded_routes_aspect.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/scope/excluded_routes_scope.dart';
+import 'package:trusttunnel/feature/settings/excluded_routes/widgets/scope/excluded_routes_scope_controller.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 import 'package:trusttunnel/widgets/discard_changes_dialog.dart';
 import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
@@ -19,23 +20,27 @@ class ExcludedRoutesScreenView extends StatefulWidget {
 }
 
 class _ExcludedRoutesScreenViewState extends State<ExcludedRoutesScreenView> {
-  late bool hasChanges;
+  late ExcludedRoutesScopeController _controller;
+  late bool _hasChanges;
+  late bool _loading;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    hasChanges = ExcludedRoutesScope.controllerOf(
+    _controller = ExcludedRoutesScope.controllerOf(
       context,
       aspect: ExcludedRoutesAspect.data,
-    ).hasChanges;
+    );
+    _hasChanges = _controller.hasChanges;
+    _loading = ExcludedRoutesScope.controllerOf(context, aspect: ExcludedRoutesAspect.loading).loading;
   }
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: !hasChanges,
+    canPop: !_hasChanges || _loading,
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) {
-        _showNotSavedChangesWarning(context);
+        showDiscardChangesDialog(context);
       }
     },
     child: ScaffoldWrapper(
@@ -43,24 +48,23 @@ class _ExcludedRoutesScreenViewState extends State<ExcludedRoutesScreenView> {
         appBar: CustomAppBar(
           title: context.ln.excludedRoutes,
         ),
-        body: const Column(
+        body: Column(
           children: [
-            Expanded(
+            const Expanded(
               child: ExcludedRoutesForm(),
             ),
-            ExcludedRoutesButtonSection(),
+            ExcludedRoutesButtonSection(onSavePressed: _loading ? null : () => _saveExcludedRoutes(context)),
           ],
         ),
       ),
     ),
   );
 
-  void _showNotSavedChangesWarning(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (innerContext) => DiscardChangesDialog(
-        onDiscardPressed: context.pop,
-      ),
-    );
+  void _saveExcludedRoutes(BuildContext context) {
+    _controller.submit(() {
+      if (context.mounted && ModalRoute.isCurrentOf(context) == true && Navigator.canPop(context)) {
+        context.pop();
+      }
+    });
   }
 }

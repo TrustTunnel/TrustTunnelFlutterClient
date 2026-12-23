@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/common/logging/observers/logging_navigator_observer.dart';
@@ -75,15 +74,15 @@ class _NavigationScreenState extends State<NavigationScreen> {
     final fetchedDeepLink = DeepLinkScope.of(context).deepLinkData;
     if (_deepLinkData != fetchedDeepLink) {
       _deepLinkData = fetchedDeepLink;
-      if (_deepLinkData != null) {
-        _navigatorKey.currentState?.popUntil((f) => f.isFirst);
-        unawaited(
-          _setTabRoute(
-            0,
-            deepLinkData: _deepLinkData,
-            force: true,
-          ),
-        );
+      if (fetchedDeepLink != null) {
+        // A stack reset can change the root navigator above this widget.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _deepLinkData != fetchedDeepLink) {
+            return;
+          }
+
+          unawaited(_setTabRoute(0, deepLinkData: fetchedDeepLink));
+        });
       }
     }
   }
@@ -218,6 +217,10 @@ class _NavigationScreenState extends State<NavigationScreen> {
   }
 
   Future<void> _setRoute(AppRoute route) async {
+    if (!mounted) {
+      return;
+    }
+
     switch (route) {
       case AppRoutes.servers:
         await _setTabRoute(
@@ -280,19 +283,24 @@ class _NavigationScreenState extends State<NavigationScreen> {
     ServerData? deepLinkData,
     bool force = false,
   }) async {
-    final shouldNavigate = force || _selectedTabNotifier.value != selectedIndex || deepLinkData != null;
-    if (!shouldNavigate) {
+    final NavigatorState? navigatorState = _navigatorKey.currentState;
+    if (navigatorState == null) {
       return;
     }
 
-    final navigatorState = _navigatorKey.currentState;
-    if (navigatorState == null) {
+    final bool shouldReplaceRootRoute = force || _selectedTabNotifier.value != selectedIndex || deepLinkData != null;
+    if (!shouldReplaceRootRoute) {
+      if (navigatorState.canPop()) {
+        await navigatorState.maybePop();
+      }
+
       return;
     }
 
     _selectedTabNotifier.value = selectedIndex;
     unawaited(
-      navigatorState.pushAndRemoveUntil(
+      _replaceInnerStack(
+        navigatorState,
         PageRouteBuilder(
           settings: AppRoutes.byNavigationIndex(selectedIndex).settings,
           pageBuilder:
@@ -307,11 +315,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
           transitionDuration: Duration.zero,
           reverseTransitionDuration: Duration.zero,
         ),
-        (_) => false,
       ),
     );
-
-    await SchedulerBinding.instance.endOfFrame;
   }
 
   Future<T?> _pushOnInnerNavigator<T extends Object?>({
@@ -329,9 +334,13 @@ class _NavigationScreenState extends State<NavigationScreen> {
       builder: (_) => widget,
     );
 
-    return clearStack
-        ? navigatorState.pushAndRemoveUntil<T>(pageRoute, (_) => false)
-        : navigatorState.push<T>(pageRoute);
+    return clearStack ? _replaceInnerStack(navigatorState, pageRoute) : navigatorState.push<T>(pageRoute);
+  }
+
+  Future<T?> _replaceInnerStack<T extends Object?>(NavigatorState navigator, Route<T> route) {
+    Navigator.of(context, rootNavigator: true).popUntil((route) => route is! PopupRoute);
+
+    return navigator.pushAndRemoveUntil(route, (_) => false);
   }
 
   @override
