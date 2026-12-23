@@ -15,6 +15,10 @@ abstract class RoutingDetailsScopeController {
   abstract final RoutingProfileData? data;
 
   abstract final bool loading;
+
+  /// Whether the controller is clearing rules or changing the default mode.
+  abstract final bool updatingPartOfProfile;
+
   abstract final bool editing;
   abstract final bool hasChanges;
 
@@ -29,9 +33,9 @@ abstract class RoutingDetailsScopeController {
 
   abstract final void Function(VoidCallback onCleared) clearRules;
 
-  abstract final void Function(
-    RoutingMode mode,
-    VoidCallback onChanged,
-  )
+  abstract final void Function({
+    required RoutingMode mode,
+    required VoidCallback onChanged,
+  })
   changeDefaultRoutingMode;
 }

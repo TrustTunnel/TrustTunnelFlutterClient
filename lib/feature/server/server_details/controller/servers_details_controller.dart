@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/common/controller/concurrency/sequential_controller_handler.dart';
 import 'package:trusttunnel/common/controller/controller/state_controller.dart';
 import 'package:trusttunnel/common/error/exception_utils.dart';
@@ -196,7 +197,8 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
     completionHandler: _onCompleted,
   );
 
-  void submit(void Function(String name) onSaved) => handle(
+  /// Saves the server and passes its name to [onSaved] after a successful write.
+  void submit(ValueChanged<String> onSaved) => handle(
     () async {
       setState(
         ServerDetailsState.loading(
@@ -260,9 +262,8 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
     completionHandler: _onCompleted,
   );
 
-  void delete(
-    void Function(String name) onDeleted,
-  ) => handle(
+  /// Deletes the server and passes its name to [onDeleted] after a successful write.
+  void delete(ValueChanged<String> onDeleted) => handle(
     () async {
       setState(
         ServerDetailsState.loading(

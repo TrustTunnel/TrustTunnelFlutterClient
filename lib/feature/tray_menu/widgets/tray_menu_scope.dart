@@ -74,7 +74,6 @@ class _TrayMenuScopeState extends State<TrayMenuScope> {
       labels: _getLabels(),
       onRouteRequested: (route) async {
         if (mounted) {
-          await context.dependencyFactory.appWindowController.showMainWindow();
           await widget.onRouteRequested(route);
         }
       },

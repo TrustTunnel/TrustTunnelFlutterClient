@@ -5,10 +5,12 @@ import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/common/utils/routing_profile_utils.dart';
 import 'package:trusttunnel/data/model/routing_mode.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope.dart';
+import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope_controller.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/routing_details_form.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/routing_details_screen_app_bar_action.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/routing_details_submit_button_section.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/scope/routing_details_aspect.dart';
+import 'package:trusttunnel/feature/routing/routing_details/widgets/scope/routing_details_controller.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/scope/routing_details_scope.dart';
 import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 import 'package:trusttunnel/feature/snack_bar_messenger/snack_bar_messenger.dart';
@@ -24,40 +26,45 @@ class RoutingDetailsScreenView extends StatefulWidget {
 }
 
 class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
+  late RoutingScopeController _routingController;
+  late RoutingDetailsScopeController _detailsController;
   late bool _hasChanges;
   late bool _hasErrors;
   late bool _isEditing;
   late bool _loading;
+  late bool _updatingPartOfProfile;
   late String _name;
   late RoutingMode _mode;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final newData = RoutingDetailsScope.controllerOf(context, aspect: RoutingDetailsScopeAspect.data);
-    final profileData = newData.data;
+    _routingController = RoutingScope.controllerOf(context, listen: false);
+    _detailsController = RoutingDetailsScope.controllerOf(context, aspect: RoutingDetailsScopeAspect.data);
+    final profileData = _detailsController.data;
 
-    _hasErrors = newData.hasInvalidRules;
-    _hasChanges = newData.hasChanges;
+    _hasErrors = _detailsController.hasInvalidRules;
+    _hasChanges = _detailsController.hasChanges;
     _name = profileData == null
         ? ''
         : RoutingProfileUtils.displayName(
             name: profileData.name,
             defaultProfileName: context.ln.defaultProfile,
           );
-    _isEditing = newData.editing;
+    _isEditing = _detailsController.editing;
     _mode = profileData?.defaultMode ?? RoutingMode.vpn;
-    _loading =
-        RoutingDetailsScope.controllerOf(context, aspect: RoutingDetailsScopeAspect.loading).loading ||
-        profileData == null;
+
+    final loadingUpdate = RoutingDetailsScope.controllerOf(context, aspect: RoutingDetailsScopeAspect.loading);
+    _loading = loadingUpdate.loading || profileData == null;
+    _updatingPartOfProfile = loadingUpdate.updatingPartOfProfile;
   }
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: !_hasChanges,
+    canPop: !_hasChanges || (_loading && !_updatingPartOfProfile),
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) {
-        _showNotSavedChangesWarning(context);
+        showDiscardChangesDialog(context);
       }
     },
     child: ScaffoldWrapper(
@@ -75,8 +82,9 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
                 RoutingDetailsScreenAppBarAction(
                   profileName: _name,
                   pickedRoutingMode: _mode,
-                  onDefaultModePicked: (context, mode) => _onDefaultModePicked(context, mode),
-                  onClearRulesPressed: (context) => _onClearRulesPressed(context),
+                  enabled: !_loading,
+                  onDefaultModePicked: _onDefaultModePicked,
+                  onClearRulesPressed: _onClearRulesPressed,
                 ),
               ],
               bottomHeight: context.isMobileBreakpoint ? 48 : 0,
@@ -103,7 +111,7 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
                       ),
                       RoutingDetailsSubmitButtonSection(
                         editing: _isEditing,
-                        onPressed: !_hasErrors && _hasChanges ? () => _onSubmitPressed(context) : null,
+                        onPressed: !_hasErrors && (!_isEditing || _hasChanges) ? () => _onSubmitPressed(context) : null,
                       ),
                     ],
                   ),
@@ -114,56 +122,57 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
   );
 
   void _onDefaultModePicked(BuildContext context, RoutingMode mode) {
-    final routingDetailsController = RoutingDetailsScope.controllerOf(context, listen: false);
-    routingDetailsController.changeDefaultRoutingMode(
-      mode,
-      () => _onDefaultModeChanged(
-        context,
-        mode,
-      ),
-    );
-  }
-
-  void _onDefaultModeChanged(
-    BuildContext context,
-    RoutingMode mode,
-  ) {
-    RoutingScope.controllerOf(context, listen: false).fetchProfiles();
-
-    if (!context.mounted) {
+    if (!context.mounted || _loading) {
       return;
     }
-    context.showInfoSnackBar(
-      messengerAspect: AppMessengerAspects.routingDetails,
-      message: context.ln.changesSavedSnackbar,
+
+    final fetchProfiles = _routingController.fetchProfiles;
+    _detailsController.changeDefaultRoutingMode(
+      mode: mode,
+      onChanged: () {
+        fetchProfiles();
+
+        if (context.mounted) {
+          context.showInfoSnackBar(
+            messengerAspect: AppMessengerAspects.routingDetails,
+            message: context.ln.changesSavedSnackbar,
+          );
+        }
+      },
     );
   }
 
-  void _onClearRulesPressed(BuildContext context) =>
-      RoutingDetailsScope.controllerOf(context, listen: false).clearRules(
-        () => _onClearedRules(context),
-      );
+  void _onClearRulesPressed(BuildContext context) {
+    if (!context.mounted || _loading) {
+      return;
+    }
 
-  void _onClearedRules(BuildContext context) {
-    RoutingScope.controllerOf(context, listen: false).fetchProfiles();
+    final fetchProfiles = _routingController.fetchProfiles;
+    _detailsController.clearRules(() {
+      fetchProfiles();
 
-    context.showInfoSnackBar(
-      messengerAspect: AppMessengerAspects.routingDetails,
-      message: context.ln.allRulesDeleted,
-    );
+      if (context.mounted) {
+        context.showInfoSnackBar(
+          messengerAspect: AppMessengerAspects.routingDetails,
+          message: context.ln.allRulesDeleted,
+        );
+      }
+    });
   }
 
-  void _onSubmitPressed(BuildContext context) => RoutingDetailsScope.controllerOf(context, listen: false).submit(
-    () => _onSubmitted(context),
-  );
+  void _onSubmitPressed(BuildContext context) {
+    final fetchProfiles = _routingController.fetchProfiles;
+
+    _detailsController.submit(() {
+      fetchProfiles();
+
+      if (context.mounted && ModalRoute.isCurrentOf(context) == true) {
+        _onSubmitted(context);
+      }
+    });
+  }
 
   void _onSubmitted(BuildContext context) {
-    RoutingScope.controllerOf(context, listen: false).fetchProfiles();
-
-    if (!context.mounted) {
-      return;
-    }
-
     if (Navigator.of(context).canPop()) {
       context.pop();
     }
@@ -180,15 +189,6 @@ class _RoutingDetailsScreenViewState extends State<RoutingDetailsScreenView> {
     context.showInfoSnackBar(
       messengerAspect: AppMessengerAspects.routing,
       message: context.ln.changesSavedSnackbar,
-    );
-  }
-
-  void _showNotSavedChangesWarning(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (innerContext) => DiscardChangesDialog(
-        onDiscardPressed: context.pop,
-      ),
     );
   }
 }

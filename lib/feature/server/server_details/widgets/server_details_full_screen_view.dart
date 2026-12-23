@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:trusttunnel/common/assets/asset_icons.dart';
@@ -6,10 +8,13 @@ import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/data/model/server_data.dart';
 import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_details_scope.dart';
 import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_details_scope_aspect.dart';
+import 'package:trusttunnel/feature/server/server_details/widgets/scope/server_details_scope_controller.dart';
 import 'package:trusttunnel/feature/server/server_details/widgets/server_details_delete_dialog.dart';
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.dart';
+import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope_controller.dart';
 import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope.dart';
+import 'package:trusttunnel/feature/vpn/widgets/vpn_scope_controller.dart';
 import 'package:trusttunnel/widgets/buttons/custom_icon_button.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 
@@ -26,39 +31,35 @@ class ServerDetailsFullScreenView extends StatefulWidget {
 }
 
 class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenView> {
+  late ServersScopeController _serversController;
+  late ServerDetailsScopeController _detailsController;
+  late VpnScopeController _vpnController;
   late bool _hasChanges;
-  late final bool _editing;
+  late bool _editing;
   late ServerData _data;
-  late bool loading;
-
-  @override
-  void initState() {
-    super.initState();
-    final initialDataScope = ServerDetailsScope.controllerOf(context, listen: false);
-    _hasChanges = initialDataScope.hasChanges;
-    _editing = initialDataScope.editing;
-    _data = initialDataScope.data;
-    loading = initialDataScope.loading;
-  }
+  late bool _loading;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    final dataUpdate = ServerDetailsScope.controllerOf(
+    _serversController = ServersScope.controllerOf(context, listen: false);
+    _vpnController = VpnScope.vpnControllerOf(context, listen: false);
+    _detailsController = ServerDetailsScope.controllerOf(
       context,
       aspect: ServerDetailsScopeAspect.data,
     );
 
-    _hasChanges = dataUpdate.hasChanges;
-    _data = dataUpdate.data;
+    _hasChanges = _detailsController.hasChanges;
+    _editing = _detailsController.editing;
+    _data = _detailsController.data;
 
     final loadingUpdate = ServerDetailsScope.controllerOf(
       context,
       aspect: ServerDetailsScopeAspect.loading,
     );
 
-    loading = loadingUpdate.loading;
+    _loading = loadingUpdate.loading;
   }
 
   @override
@@ -72,7 +73,7 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
               icon: AssetIcons.delete,
               color: context.colors.error,
               size: 24,
-              onPressed: () => _onDelete(context),
+              onPressed: _loading ? null : () => _showDeleteDialog(context),
             ),
           ),
       ],
@@ -85,13 +86,13 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: loading ? const SizedBox.shrink() : widget.body,
+          child: _loading ? const SizedBox.shrink() : widget.body,
         ),
         const Divider(),
         Padding(
           padding: const EdgeInsets.all(16),
           child: FilledButton(
-            onPressed: _hasChanges ? () => _submit(context) : null,
+            onPressed: !_loading && _hasChanges ? () => _submit(context) : null,
             child: Text(
               _editing ? context.ln.save : context.ln.add,
             ),
@@ -101,37 +102,63 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
     ),
   );
 
-  void _submit(BuildContext context) => ServerDetailsScope.controllerOf(context, listen: false).submit(_onSubmitted);
+  void _submit(BuildContext context) {
+    final fetchServers = _serversController.fetchServers;
 
-  void _onDelete(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (innerContext) => ServerDetailsDeleteDialog(
-        serverName: _data.name,
-        onDeletePressed: () => ServerDetailsScope.controllerOf(context, listen: false).delete(_onDeleted),
+    _detailsController.submit((name) {
+      fetchServers();
+
+      if (context.mounted && ModalRoute.isCurrentOf(context) == true) {
+        _onSubmitted(context, name);
+      }
+    });
+  }
+
+  void _showDeleteDialog(BuildContext context) {
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => ServerDetailsDeleteDialog(
+          serverName: _data.name,
+          onDeletePressed: () => _delete(context),
+        ),
       ),
     );
   }
 
-  void _onDeleted(String name) {
-    if (!mounted) {
+  void _delete(BuildContext context) {
+    if (!context.mounted || _loading || ModalRoute.isCurrentOf(context) != true) {
       return;
     }
 
-    final serversScopeController = ServersScope.controllerOf(context, listen: false);
-    final serverDetailsController = ServerDetailsScope.controllerOf(context, listen: false);
-
-    VpnScope.vpnControllerOf(context, listen: false).disconnect();
-    serversScopeController.fetchServers();
-
-    if (serversScopeController.selectedServer?.id == serverDetailsController.id) {
-      final replacement = serversScopeController.servers.firstWhereOrNull(
-        (server) => server.id != serverDetailsController.id,
-      );
-      serversScopeController.selectServer(replacement?.id);
+    final serverId = _detailsController.id;
+    if (serverId == null) {
+      return;
     }
 
-    if (Navigator.of(context).canPop()) {
+    _detailsController.delete((name) => _onDeleted(context, name, serverId: serverId));
+  }
+
+  void _onDeleted(BuildContext context, String name, {required String serverId}) {
+    final isFormCurrent = context.mounted && ModalRoute.isCurrentOf(context) == true;
+    if (isFormCurrent || _vpnController.activeServerId == serverId) {
+      _vpnController.disconnect();
+    }
+
+    _serversController.fetchServers();
+
+    if (_serversController.selectedServer?.id == serverId) {
+      final replacement = _serversController.servers.firstWhereOrNull(
+        (server) => server.id != serverId,
+      );
+      _serversController.selectServer(replacement?.id);
+    }
+
+    if (!isFormCurrent) {
+      return;
+    }
+
+    if (Navigator.canPop(context)) {
       context.pop();
     }
     context.showInfoSnackBar(
@@ -140,14 +167,8 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
     );
   }
 
-  void _onSubmitted(String name) {
+  void _onSubmitted(BuildContext context, String name) {
     final String snackbarText;
-
-    ServersScope.controllerOf(context, listen: false).fetchServers();
-
-    if (!mounted) {
-      return;
-    }
 
     if (_editing) {
       snackbarText = context.ln.changesSavedSnackbar;

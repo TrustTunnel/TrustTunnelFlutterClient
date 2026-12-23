@@ -64,6 +64,7 @@ final class ExcludedRoutesController extends BaseStateController<ExcludedRoutesS
     completionHandler: _onCompleted,
   );
 
+  /// Saves the excluded routes and calls [onSaved] after a successful write.
   void submit(VoidCallback onSaved) => handle(
     () async {
       setState(
