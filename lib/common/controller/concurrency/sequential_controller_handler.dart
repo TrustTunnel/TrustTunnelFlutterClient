@@ -84,7 +84,7 @@ final class _ControllerEventQueue {
   final DoubleLinkedQueue<_SequentialTask<Object?>> _queue = DoubleLinkedQueue<_SequentialTask<Object?>>();
 
   bool _isClosed = false;
-  Future<void>? _processing;
+  Completer<void>? _processing;
 
   /// Number of pending tasks.
   int get length => _queue.length;
@@ -93,7 +93,7 @@ final class _ControllerEventQueue {
   Future<T> add<T>(Future<T> Function() function) {
     final task = _SequentialTask<T>(function);
     _queue.add(task);
-    _run();
+    unawaited(_run());
 
     return task.future;
   }
@@ -103,27 +103,36 @@ final class _ControllerEventQueue {
   /// All pending tasks complete normally, but new tasks immediately fail.
   Future<void> close() async {
     _isClosed = true;
-    await _processing;
+    await _processing?.future;
   }
 
   /// Starts processing the queue if not already running.
-  void _run() => _processing ??= Future.doWhile(() async {
-    final task = _queue.first;
-    try {
-      if (_isClosed) {
-        task.reject(StateError('Controller event queue has been closed.'), StackTrace.current);
-      } else {
-        await task();
-      }
-    } on Object catch (error, stackTrace) {
-      Future<void>.sync(() => task.reject(error, stackTrace)).ignore();
+  Future<void> _run() async {
+    if (_processing != null) {
+      return;
     }
-    _queue.removeFirst();
-    final isEmpty = _queue.isEmpty;
-    if (isEmpty) _processing = null;
 
-    return !isEmpty;
-  });
+    // A handler can synchronously enqueue another task before its first await.
+    final processing = _processing = Completer<void>();
+    try {
+      while (_queue.isNotEmpty) {
+        final task = _queue.first;
+        try {
+          if (_isClosed) {
+            task.reject(StateError('Controller event queue has been closed.'), StackTrace.current);
+          } else {
+            await task();
+          }
+        } on Object catch (error, stackTrace) {
+          Future<void>.sync(() => task.reject(error, stackTrace)).ignore();
+        }
+        _queue.removeFirst();
+      }
+    } finally {
+      _processing = null;
+      processing.complete();
+    }
+  }
 }
 
 /// {@template sequential_controller_handler}
