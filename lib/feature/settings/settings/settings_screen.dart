@@ -8,6 +8,8 @@ import 'package:trusttunnel/common/utils/url_utils.dart';
 import 'package:trusttunnel/feature/settings/app_logging/widgets/app_logging_screen.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/app_version_screen.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/excluded_routes_screen.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/domain/service/kill_switch_service.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/widgets/kill_switch_tile.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/launch_and_connection_screen.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/scope/launch_and_connection_scope.dart';
 import 'package:trusttunnel/feature/settings/locale/extensions/locale_type_display_name_extension.dart';
@@ -23,6 +25,11 @@ import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  bool get _showLaunchAndConnection => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS || TargetPlatform.windows => true,
+    _ => false,
+  };
 
   @override
   Widget build(BuildContext context) => ScaffoldWrapper(
@@ -44,11 +51,15 @@ class SettingsScreen extends StatelessWidget {
             _SettingsScreenSection(
               sectionTitle: context.ln.general,
               children: [
-                if (defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows)
+                if (_showLaunchAndConnection)
                   CustomArrowListTile(
                     title: context.ln.launchAndConnection,
                     onTap: () => _pushLaunchAndConnectionScreen(context),
                   ),
+                if (KillSwitchService.isAvailable(defaultTargetPlatform)) ...const [
+                  KillSwitchTile(),
+                  Divider(),
+                ],
                 CustomArrowListTile(
                   title: context.ln.language,
                   subtitle: _languageSubtitle(context),

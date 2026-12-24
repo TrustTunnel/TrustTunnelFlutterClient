@@ -2,6 +2,7 @@ import 'package:trusttunnel/data/repository/app_updating_repository.dart';
 import 'package:trusttunnel/data/repository/auto_connect_on_launch_settings_repository.dart';
 import 'package:trusttunnel/data/repository/deep_link_repository.dart';
 import 'package:trusttunnel/data/repository/export_logs_repository.dart';
+import 'package:trusttunnel/data/repository/kill_switch_settings_repository.dart';
 import 'package:trusttunnel/data/repository/launch_at_login_repository.dart';
 import 'package:trusttunnel/data/repository/locale_name_repository.dart';
 import 'package:trusttunnel/data/repository/locale_repository.dart';
@@ -39,6 +40,8 @@ abstract class RepositoryFactory {
   OpenMainWindowOnLoginRepository get openMainWindowOnLoginRepository;
 
   AutoConnectOnLaunchSettingsRepository get autoConnectOnLaunchSettingsRepository;
+
+  KillSwitchSettingsRepository get killSwitchSettingsRepository;
 }
 
 class RepositoryFactoryImpl implements RepositoryFactory {
@@ -73,6 +76,8 @@ class RepositoryFactoryImpl implements RepositoryFactory {
   OpenMainWindowOnLoginRepository? _openMainWindowOnLoginRepository;
 
   AutoConnectOnLaunchSettingsRepository? _autoConnectOnLaunchSettingsRepository;
+
+  KillSwitchSettingsRepository? _killSwitchSettingsRepository;
 
   @override
   AppUpdatingRepository get appUpdatingRepository => _appUpdatingRepository ??= AppUpdatingRepositoryImpl(
@@ -138,6 +143,12 @@ class RepositoryFactoryImpl implements RepositoryFactory {
   OpenMainWindowOnLoginRepository get openMainWindowOnLoginRepository =>
       _openMainWindowOnLoginRepository ??= OpenMainWindowOnLoginRepositoryImpl(
         dataSource: _dependencyFactory.openMainWindowOnLoginDataSource,
+      );
+
+  @override
+  KillSwitchSettingsRepository get killSwitchSettingsRepository =>
+      _killSwitchSettingsRepository ??= KillSwitchSettingsRepositoryImpl(
+        dataSource: _dependencyFactory.killSwitchSettingsDataSource,
       );
 
   @override

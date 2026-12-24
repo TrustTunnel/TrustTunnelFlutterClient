@@ -18,11 +18,13 @@ import 'package:trusttunnel/data/datasources/app_update_installation_datasource.
 import 'package:trusttunnel/data/datasources/app_updates_local_datasource.dart';
 import 'package:trusttunnel/data/datasources/auto_connect_on_launch_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/certificate_datasource.dart';
+import 'package:trusttunnel/data/datasources/kill_switch_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/launch_at_login_datasource.dart';
 import 'package:trusttunnel/data/datasources/local_sources/app_state_logging_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/app_updates_local_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/auto_connect_on_launch_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/certificate_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/local_sources/kill_switch_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/locale_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/logging_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/logs_local_source_impl.dart';
@@ -51,6 +53,7 @@ import 'package:trusttunnel/data/datasources/vpn_profile_server_datasource.dart'
 import 'package:trusttunnel/feature/app/controller/app_window_controller.dart';
 import 'package:trusttunnel/feature/app/controller/macos_app_window_controller.dart';
 import 'package:trusttunnel/feature/app/controller/windows_app_window_controller.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/domain/service/kill_switch_service.dart';
 import 'package:vpn_plugin/deep_link_manager.dart';
 import 'package:vpn_plugin/domain/configuration_codec.dart';
 import 'package:vpn_plugin/platform_api.g.dart' show IDeepLink;
@@ -106,6 +109,10 @@ abstract class DependencyFactory {
   OpenMainWindowOnLoginDataSource get openMainWindowOnLoginDataSource;
 
   AutoConnectOnLaunchSettingsDataSource get autoConnectOnLaunchSettingsDataSource;
+
+  /// Returns the Kill Switch settings storage on platforms that expose the setting.
+  /// Throws [UnsupportedError] on other platforms.
+  KillSwitchSettingsDataSource get killSwitchSettingsDataSource;
 
   /// Returns the cached native window controller on macOS and Windows.
   /// Throws on platforms without native window control.
@@ -176,6 +183,8 @@ class DependencyFactoryImpl implements DependencyFactory {
   OpenMainWindowOnLoginDataSource? _openMainWindowOnLoginDataSource;
 
   AutoConnectOnLaunchSettingsDataSource? _autoConnectOnLaunchSettingsDataSource;
+
+  KillSwitchSettingsDataSource? _killSwitchSettingsDataSource;
 
   AppWindowController? _appWindowController;
 
@@ -309,6 +318,16 @@ class DependencyFactoryImpl implements DependencyFactory {
   @override
   OpenMainWindowOnLoginDataSource get openMainWindowOnLoginDataSource =>
       _openMainWindowOnLoginDataSource ??= OpenMainWindowOnLoginDataSourceImpl();
+
+  @override
+  KillSwitchSettingsDataSource get killSwitchSettingsDataSource {
+    final platform = defaultTargetPlatform;
+    if (!KillSwitchService.isAvailable(platform)) {
+      throw UnsupportedError('Kill Switch settings are not available on ${platform.name}');
+    }
+
+    return _killSwitchSettingsDataSource ??= KillSwitchSettingsDataSourceImpl(preferences: sharedPreferences);
+  }
 
   @override
   AutoConnectOnLaunchSettingsDataSource get autoConnectOnLaunchSettingsDataSource =>

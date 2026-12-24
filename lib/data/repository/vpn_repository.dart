@@ -22,17 +22,19 @@ abstract class VpnRepository {
   /// Skips the write on platforms without profile restoration and logs storage errors.
   Future<void> saveVpnProfileServerId(String serverId);
 
+  /// Starts VPN with the given settings, including [killSwitchEnabled] for traffic protection.
   Future<void> start({
     required Server server,
     required RoutingProfile routingProfile,
     required List<String> excludedRoutes,
     required VpnConfigurationLogLevel logLevel,
+    required bool killSwitchEnabled,
     bool fallIntoRecovery = false,
   });
 
   Future<Stream<VpnState>> listenToStates();
 
-  /// Applies [server] and the given settings to the saved system profile.
+  /// Applies [server] and the given settings, including [killSwitchEnabled], to the saved system profile.
   ///
   /// On iOS and macOS the profile keeps its own server, so this also keeps the
   /// saved server ID in sync: an ID that differs from [server] is cleared before
@@ -43,6 +45,7 @@ abstract class VpnRepository {
     required RoutingProfile routingProfile,
     required List<String> excludedRoutes,
     required VpnConfigurationLogLevel logLevel,
+    required bool killSwitchEnabled,
   });
 
   Future<void> deleteConfiguration();
@@ -99,6 +102,7 @@ class VpnRepositoryImpl implements VpnRepository {
     required List<String> excludedRoutes,
     required RoutingProfile routingProfile,
     required VpnConfigurationLogLevel logLevel,
+    required bool killSwitchEnabled,
     bool fallIntoRecovery = false,
   }) async {
     await _clearSavedVpnProfileServerIdIfChanged(server.id);
@@ -108,6 +112,7 @@ class VpnRepositoryImpl implements VpnRepository {
       routingProfile: routingProfile,
       excludedRoutes: excludedRoutes,
       logLevel: logLevel,
+      killSwitchEnabled: killSwitchEnabled,
       fallIntoRecovery: fallIntoRecovery,
     );
   }
@@ -138,6 +143,7 @@ class VpnRepositoryImpl implements VpnRepository {
     required RoutingProfile routingProfile,
     required List<String> excludedRoutes,
     required VpnConfigurationLogLevel logLevel,
+    required bool killSwitchEnabled,
   }) async {
     if (_supportsVpnProfileUpdates) {
       await _clearSavedVpnProfileServerIdIfChanged(server.id);
@@ -148,6 +154,7 @@ class VpnRepositoryImpl implements VpnRepository {
       routingProfile: routingProfile,
       excludedRoutes: excludedRoutes,
       logLevel: logLevel,
+      killSwitchEnabled: killSwitchEnabled,
     );
 
     // The system profile now starts this server, so it can restore the server ID

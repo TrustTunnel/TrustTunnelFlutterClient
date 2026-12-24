@@ -17,6 +17,7 @@ import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.da
 import 'package:trusttunnel/feature/settings/app_logging/widgets/scope/app_logging_scope.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/scope/app_version_and_updating_scope.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/scope/excluded_routes_scope.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/widgets/scope/kill_switch_scope.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/auto_connect_on_launch_settings_scope.dart';
 import 'package:trusttunnel/feature/settings/locale/widgets/scope/locale_scope.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope.dart';
@@ -50,17 +51,21 @@ Future<void> main() async {
               child: AppLoggingScope(
                 child: RoutingScope(
                   child: ExcludedRoutesScope(
-                    child: ServersScope(
-                      child: VpnScope(
-                        appWindowControllerProvider: () => initializationHelper.dependenciesFactory.appWindowController,
-                        vpnRepository: initializationHelper.repositoryFactory.vpnRepository,
-                        initialState: initializationHelper.initialVpnState,
-                        savedVpnProfileServerId: initializationHelper.savedVpnProfileServerId,
-                        child: AppVersionAndUpdatingScope(
-                          appUpdateSupport: initializationHelper.appUpdateSupport,
-                          child: const AutoConnectOnLaunchSettingsScope(
-                            child: DeepLinkScope(
-                              child: App(),
+                    child: KillSwitchScope(
+                      initialEnabled: initializationHelper.initialKillSwitchEnabled,
+                      child: ServersScope(
+                        child: VpnScope(
+                          appWindowControllerProvider: () =>
+                              initializationHelper.dependenciesFactory.appWindowController,
+                          vpnRepository: initializationHelper.repositoryFactory.vpnRepository,
+                          initialState: initializationHelper.initialVpnState,
+                          savedVpnProfileServerId: initializationHelper.savedVpnProfileServerId,
+                          child: AppVersionAndUpdatingScope(
+                            appUpdateSupport: initializationHelper.appUpdateSupport,
+                            child: const AutoConnectOnLaunchSettingsScope(
+                              child: DeepLinkScope(
+                                child: App(),
+                              ),
                             ),
                           ),
                         ),

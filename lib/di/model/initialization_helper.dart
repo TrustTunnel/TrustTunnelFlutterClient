@@ -27,6 +27,7 @@ import 'package:trusttunnel/di/model/dependency_factory.dart';
 import 'package:trusttunnel/di/model/initialization_result.dart';
 import 'package:trusttunnel/di/model/repository_factory.dart';
 import 'package:trusttunnel/feature/app/controller/windows_app_window_controller.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/domain/service/kill_switch_service.dart';
 
 abstract class InitializationHelper {
   const InitializationHelper();
@@ -107,6 +108,7 @@ class InitializationHelperIo extends InitializationHelper {
       );
     }
 
+    final initialKillSwitchEnabled = await _loadInitialKillSwitchEnabled(repositoryFactory);
     final initialVpnState = await repositoryFactory.vpnRepository.requestState();
     final savedVpnProfileServerId = initialVpnState == VpnState.connected
         ? await repositoryFactory.vpnRepository.getSavedVpnProfileServerId()
@@ -137,10 +139,30 @@ class InitializationHelperIo extends InitializationHelper {
       dependenciesFactory: dependenciesFactory,
       repositoryFactory: repositoryFactory,
       initialVpnState: initialVpnState,
+      initialKillSwitchEnabled: initialKillSwitchEnabled,
       savedVpnProfileServerId: savedVpnProfileServerId,
       initialSelectedLocaleType: initialSelectedLocaleType,
       appUpdateSupport: appUpdateSupport,
     );
+  }
+
+  Future<bool> _loadInitialKillSwitchEnabled(RepositoryFactory repositoryFactory) async {
+    if (!KillSwitchService.isAvailable(defaultTargetPlatform)) {
+      return true;
+    }
+
+    try {
+      return await repositoryFactory.killSwitchSettingsRepository.isEnabled();
+    } catch (error, stackTrace) {
+      logger.logWarning(
+        'Using the enabled default after failing to read the Kill Switch setting',
+        error: error,
+        stackTrace: stackTrace,
+        additionalTags: ['app', 'initialization'],
+      );
+
+      return true;
+    }
   }
 
   /// Resolves whether Google Play owns updates for this installation.
