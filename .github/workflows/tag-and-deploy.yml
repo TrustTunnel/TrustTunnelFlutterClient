@@ -35,7 +35,7 @@ jobs:
     steps:
       - name: Validate platforms input
         id: validate
-        uses: AdGuardSoftwareLimited/flutter-actions/.github/actions/validate-input-list@master
+        uses: AdGuardSoftwareLimited/flutter-actions/actions/validate-input-list@master
         with:
           value: ${{ inputs.platforms }}
           allowed: 'android,ios,macos,windows'
