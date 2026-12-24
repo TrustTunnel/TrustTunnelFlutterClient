@@ -96,13 +96,15 @@ final class ServerSubscriptionLinkController extends BaseStateController<ServerS
     try {
       await _addSubscriptionServer(ServerData.empty(subscriptionUrl: subscriptionUrl));
     } on SubscriptionRefreshException catch (error, stackTrace) {
-      if (error.code == SubscriptionErrorCode.invalidCredentials) {
-        Error.throwWithStackTrace(const UnauthorizedSubscriptionUrlException(), stackTrace);
-      }
+      final exception = switch (error.code) {
+        SubscriptionErrorCode.invalidCredentials => const UnauthorizedSubscriptionUrlException(),
+        SubscriptionErrorCode.networkError => const UnreachableSubscriptionUrlException(),
+        _ => const ServerLinkAddFailedException(),
+      };
 
-      Error.throwWithStackTrace(const UnreachableSubscriptionUrlException(), stackTrace);
+      Error.throwWithStackTrace(exception, stackTrace);
     } on Object catch (_, stackTrace) {
-      Error.throwWithStackTrace(const UnreachableSubscriptionUrlException(), stackTrace);
+      Error.throwWithStackTrace(const ServerLinkAddFailedException(), stackTrace);
     }
   }
 

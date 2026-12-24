@@ -23,12 +23,12 @@ final class UnauthorizedSubscriptionUrlException extends DomainException {
   const UnauthorizedSubscriptionUrlException();
 }
 
-/// The subscription URL could not be reached or returned an unusable response.
+/// The subscription URL could not be reached.
 final class UnreachableSubscriptionUrlException extends DomainException {
   const UnreachableSubscriptionUrlException();
 }
 
-/// The TrustTunnel link could not be imported.
+/// The server could not be added from a TrustTunnel link or subscription URL.
 final class ServerLinkAddFailedException extends DomainException {
   const ServerLinkAddFailedException();
 }
