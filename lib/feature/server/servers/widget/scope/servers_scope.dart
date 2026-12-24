@@ -40,6 +40,13 @@ class _ServersScopeState extends State<ServersScope> implements ServersScopeCont
   late final ServersController _controller;
 
   @override
+  void Function({
+    required VoidCallback onLoaded,
+    required VoidCallback onError,
+  })
+  get reloadServersAfterSubscriptionUpdate => _controller.reloadServersAfterSubscriptionUpdate;
+
+  @override
   List<Server> get servers => [..._controller.state.servers];
 
   @override
@@ -52,7 +59,11 @@ class _ServersScopeState extends State<ServersScope> implements ServersScopeCont
   bool get loading => _controller.state.loading;
 
   @override
-  void Function() get fetchServers => _controller.fetchServers;
+  void Function({
+    VoidCallback? onLoaded,
+    VoidCallback? onError,
+  })
+  get fetchServers => _controller.fetchServers;
 
   @override
   void Function({

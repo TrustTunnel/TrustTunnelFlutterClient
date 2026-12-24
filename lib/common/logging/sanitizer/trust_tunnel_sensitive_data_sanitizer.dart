@@ -20,6 +20,8 @@ class TrustTunnelSensitiveDataSanitizer {
     'subscription',
     'subscriptionUrl',
     'subscription_url',
+    'pendingSubscriptionEndpoint',
+    'pending_subscription_endpoint',
     'deepLink',
     'deeplink',
     'configurationLink',

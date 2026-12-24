@@ -5,8 +5,13 @@ import 'package:trusttunnel/data/datasources/server_datasource.dart';
 import 'package:trusttunnel/data/model/certificate.dart';
 import 'package:trusttunnel/data/model/server.dart';
 import 'package:trusttunnel/data/model/server_data.dart';
+import 'package:trusttunnel/data/model/subscription_exception.dart';
+import 'package:trusttunnel/data/repository/saved_subscription_repository.dart';
 
-abstract class ServerRepository {
+abstract class ServerRepository implements SavedSubscriptionRepository {
+  /// Creates a server and returns it with its new ID and [ServerData.selected] set to false.
+  ///
+  /// Throws [SubscriptionServerSaveException] if saving a subscription server fails.
   Future<Server> addNewServer({required ServerData request});
 
   Future<List<Server>> getAllServers();
@@ -22,22 +27,28 @@ abstract class ServerRepository {
   Future<void> removeServer({required String serverId});
 }
 
-class ServerRepositoryImpl implements ServerRepository {
+class ServerRepositoryImpl extends SavedSubscriptionRepositoryImpl implements ServerRepository {
   final ServerDataSource _serverDataSource;
   final CertificateDataSource _certificateDataSource;
 
   ServerRepositoryImpl({
+    required super.savedSubscriptionDataSource,
     required this._serverDataSource,
     required this._certificateDataSource,
   });
 
   @override
   Future<Server> addNewServer({required ServerData request}) async {
-    final server = await _serverDataSource.addNewServer(
-      request: request,
-    );
+    try {
+      return await _serverDataSource.addNewServer(request: request);
+    } on Exception catch (_, stackTrace) {
+      if (request.subscriptionUrl == null) {
+        rethrow;
+      }
 
-    return server;
+      // A failed insert can include its bound parameters in the database error.
+      Error.throwWithStackTrace(const SubscriptionServerSaveException(), stackTrace);
+    }
   }
 
   @override

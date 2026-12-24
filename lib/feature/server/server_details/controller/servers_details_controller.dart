@@ -17,25 +17,25 @@ import 'package:trusttunnel/data/repository/server_repository.dart';
 import 'package:trusttunnel/feature/server/server_details/controller/servers_details_states.dart';
 import 'package:trusttunnel/feature/server/server_details/domain/service/server_details_service.dart';
 
-/// {@template products_controller}
-/// Controller for managing products and purchase operations.
-/// {@endtemplate}
+/// Loads, validates and saves the server form.
 final class ServerDetailsController extends BaseStateController<ServerDetailsState> with SequentialControllerHandler {
+  final VoidCallback _onServersChanged;
   final ServerRepository _repository;
   final RoutingRepository _routingRepository;
   final ServerDetailsService _detailsService;
   final String? _serverId;
 
-  /// {@macro products_controller}
+  /// Calls [onServersChanged] after a successful save or deletion.
   ServerDetailsController({
     required this._repository,
+    required this._onServersChanged,
     required this._routingRepository,
     required this._detailsService,
     required this._serverId,
     super.initialState = const ServerDetailsState.initial(),
   });
 
-  /// Make a purchase for the given product ID
+  /// Loads the server and routing profiles, choosing a free name for an import.
   void fetch({required String Function(String name, int number) numberedName}) {
     handle(
       () async {
@@ -99,6 +99,33 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
       completionHandler: _onCompleted,
     );
   }
+
+  /// Merges refreshed endpoint data into the form and its saved baseline.
+  ///
+  /// Keeps the draft name, DNS settings, and routing profile.
+  void subscriptionChanged(ServerData stored) => handle(() {
+    final initialData = state.initialData;
+    final storedRefreshTime = stored.subscriptionLastFetchedAt;
+    final sameSubscription =
+        initialData.subscriptionUrl != null && initialData.subscriptionUrl == stored.subscriptionUrl;
+    if (!sameSubscription || storedRefreshTime == null) {
+      return;
+    }
+
+    final ServerData updatedBaseline = initialData.withSubscriptionEndpoint(stored);
+    if (updatedBaseline == initialData) {
+      return;
+    }
+
+    setState(
+      ServerDetailsState.idle(
+        data: state.data.withSubscriptionEndpoint(stored),
+        initialData: updatedBaseline,
+        routingProfiles: state.routingProfiles,
+        fieldErrors: state.fieldErrors,
+      ),
+    );
+  });
 
   void pickPemCertificate() => handle(
     () async {
@@ -166,22 +193,24 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
     ValueData<String>? customSni,
   }) => handle(
     () {
-      final data = state.data.copyWith(
-        name: serverName ?? state.data.name,
-        ipAddress: (ipAddress ?? state.data.ipAddress).trim(),
-        domain: (domain ?? state.data.domain).trim(),
-        username: (username ?? state.data.username).trim(),
-        password: (password ?? state.data.password).trim(),
-        vpnProtocol: protocol ?? state.data.vpnProtocol,
-        tlsFingerprint: tlsFingerprint ?? state.data.tlsFingerprint,
-        routingProfileId: routingProfileId ?? state.data.routingProfileId,
+      final currentData = state.data;
+      final ServerData draft = currentData.copyWith(
+        name: serverName,
+        ipAddress: (ipAddress ?? currentData.ipAddress).trim(),
+        domain: (domain ?? currentData.domain).trim(),
+        username: (username ?? currentData.username).trim(),
+        password: (password ?? currentData.password).trim(),
+        vpnProtocol: protocol,
+        tlsFingerprint: tlsFingerprint,
+        routingProfileId: routingProfileId,
         dnsServers: dnsServers,
-        ipv6: enableIpv6 ?? state.data.ipv6,
+        ipv6: enableIpv6,
         tlsPrefix: clientRandom,
         tlsAuthenticationType: tlsAuthenticationType,
         clientRandomAuthKey: clientRandomAuthKey,
         customSni: customSni == null ? null : ValueData(customSni.value?.trim()),
       );
+      final ServerData data = currentData.subscriptionUrl == null ? draft : draft.withSubscriptionEndpoint(currentData);
       final tlsChanged = clientRandom != null || clientRandomAuthKey != null || tlsAuthenticationType != null;
 
       setState(
@@ -200,18 +229,20 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
   /// Saves the server and passes its name to [onSaved] after a successful write.
   void submit(ValueChanged<String> onSaved) => handle(
     () async {
+      final currentData = state.data;
+      final normalizeEndpoint = currentData.subscriptionUrl == null;
+      final normalizedData = currentData.copyWith(
+        name: currentData.name.trim(),
+        ipAddress: normalizeEndpoint ? currentData.ipAddress.trim() : null,
+        domain: normalizeEndpoint ? currentData.domain.trim() : null,
+        username: normalizeEndpoint ? currentData.username.trim() : null,
+        password: normalizeEndpoint ? currentData.password.trim() : null,
+        dnsServers: _normalizeDnsServers(currentData.dnsServers),
+        customSni: normalizeEndpoint ? ValueData(currentData.customSni?.trim()) : null,
+      );
       setState(
         ServerDetailsState.loading(
-          data: state.data.copyWith(
-            name: state.data.name.trim(),
-            ipAddress: state.data.ipAddress.trim(),
-            domain: state.data.domain.trim(),
-            username: state.data.username.trim(),
-            password: state.data.password.trim(),
-            dnsServers: _normalizeDnsServers(state.data.dnsServers),
-            ipv6: state.data.ipv6,
-            customSni: ValueData(state.data.customSni?.trim()),
-          ),
+          data: normalizedData,
           initialData: state.initialData,
           fieldErrors: state.fieldErrors,
           routingProfiles: state.routingProfiles,
@@ -244,9 +275,12 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
             request: request,
           );
         }
-        onSaved(
-          state.data.name,
-        );
+        _onServersChanged();
+        if (isDisposed) {
+          return;
+        }
+
+        onSaved(state.data.name);
       }
 
       setState(
@@ -274,7 +308,14 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
         ),
       );
 
+      final name = state.data.name;
       await _repository.removeServer(serverId: _serverId!);
+      _onServersChanged();
+      // Selection and VPN cleanup must run even if the form has closed.
+      onDeleted(name);
+      if (isDisposed) {
+        return;
+      }
 
       setState(
         ServerDetailsState.idle(
@@ -283,10 +324,6 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
           fieldErrors: state.fieldErrors,
           routingProfiles: state.routingProfiles,
         ),
-      );
-
-      onDeleted(
-        state.data.name,
       );
     },
     errorHandler: _onError,

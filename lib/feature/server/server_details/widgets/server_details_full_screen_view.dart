@@ -13,6 +13,7 @@ import 'package:trusttunnel/feature/server/server_details/widgets/server_details
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.dart';
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope_controller.dart';
 import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/snack_bar_messenger.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope_controller.dart';
 import 'package:trusttunnel/widgets/buttons/custom_icon_button.dart';
@@ -34,7 +35,7 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
   late ServersScopeController _serversController;
   late ServerDetailsScopeController _detailsController;
   late VpnScopeController _vpnController;
-  late bool _hasChanges;
+  late bool _canSubmit;
   late bool _editing;
   late ServerData _data;
   late bool _loading;
@@ -50,7 +51,7 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
       aspect: ServerDetailsScopeAspect.data,
     );
 
-    _hasChanges = _detailsController.hasChanges;
+    _canSubmit = _detailsController.canSubmit;
     _editing = _detailsController.editing;
     _data = _detailsController.data;
 
@@ -63,51 +64,50 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: CustomAppBar(
-      actions: [
-        if (_editing)
+  Widget build(BuildContext context) => CustomScaffoldMessenger(
+    messengerAspect: AppMessengerAspects.serverDetails,
+    child: Scaffold(
+      appBar: CustomAppBar(
+        actions: [
+          if (_editing)
+            Padding(
+              padding: const EdgeInsets.all(4.0),
+              child: CustomIconButton.square(
+                icon: AssetIcons.delete,
+                color: context.colors.error,
+                size: 24,
+                onPressed: _loading ? null : () => _showDeleteDialog(context),
+              ),
+            ),
+        ],
+        leadingIconType: AppBarLeadingIconType.back,
+        centerTitle: true,
+        onBackPressed: () => Navigator.of(context).maybePop(),
+        title: _editing ? context.ln.editServer : context.ln.addServer,
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _loading ? const SizedBox.shrink() : widget.body,
+          ),
+          const Divider(),
           Padding(
-            padding: const EdgeInsets.all(4.0),
-            child: CustomIconButton.square(
-              icon: AssetIcons.delete,
-              color: context.colors.error,
-              size: 24,
-              onPressed: _loading ? null : () => _showDeleteDialog(context),
+            padding: const EdgeInsets.all(16),
+            child: FilledButton(
+              onPressed: _canSubmit ? () => _submit(context) : null,
+              child: Text(
+                _editing ? context.ln.save : context.ln.add,
+              ),
             ),
           ),
-      ],
-      leadingIconType: AppBarLeadingIconType.back,
-      centerTitle: true,
-      onBackPressed: () => Navigator.of(context).maybePop(),
-      title: _editing ? context.ln.editServer : context.ln.addServer,
-    ),
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: _loading ? const SizedBox.shrink() : widget.body,
-        ),
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: !_loading && _hasChanges ? () => _submit(context) : null,
-            child: Text(
-              _editing ? context.ln.save : context.ln.add,
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 
   void _submit(BuildContext context) {
-    final fetchServers = _serversController.fetchServers;
-
     _detailsController.submit((name) {
-      fetchServers();
-
       if (context.mounted && ModalRoute.isCurrentOf(context) == true) {
         _onSubmitted(context, name);
       }
@@ -144,8 +144,6 @@ class _ServerDetailsFullScreenViewState extends State<ServerDetailsFullScreenVie
     if (isFormCurrent || _vpnController.activeServerId == serverId) {
       _vpnController.disconnect();
     }
-
-    _serversController.fetchServers();
 
     if (_serversController.selectedServer?.id == serverId) {
       final replacement = _serversController.servers.firstWhereOrNull(

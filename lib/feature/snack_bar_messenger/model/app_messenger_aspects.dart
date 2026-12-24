@@ -3,8 +3,11 @@ abstract final class AppMessengerAspects {
   /// Navigation-level layer shared by global notifications and tray actions.
   static const navigation = 'navigation';
 
-  /// Servers tab and its details screens.
+  /// Servers tab.
   static const servers = 'servers';
+
+  /// Feedback inside the server form.
+  static const serverDetails = 'server_details';
 
   /// Routing tab and its dialogs.
   static const routing = 'routing';
@@ -14,6 +17,9 @@ abstract final class AppMessengerAspects {
 
   /// Settings tab.
   static const settings = 'settings';
+
+  /// Automatic subscription refresh settings.
+  static const subscriptionRefreshSettings = 'subscription_refresh_settings';
 
   /// App logging screen.
   static const appLogging = 'app_logging';

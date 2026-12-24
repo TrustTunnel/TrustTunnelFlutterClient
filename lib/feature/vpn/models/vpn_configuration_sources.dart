@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/common/logging/enum/logging_level.dart';
 import 'package:trusttunnel/common/logging/enum/logging_security_type.dart';
 import 'package:trusttunnel/data/model/server.dart';
+import 'package:trusttunnel/data/model/server_data.dart';
 import 'package:trusttunnel/data/model/vpn_configuration_log_level.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope_controller.dart';
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope_controller.dart';
@@ -54,6 +55,12 @@ final class VpnConfigurationSources implements Listenable {
       _appLoggingScopeController.error != null ||
       _excludedRoutesScopeController.error != null;
 
+  /// IDs affecting the subscription schedule, independent of selection and other edits.
+  Set<String> get subscribedServerIds => {
+    for (final server in servers)
+      if (server.serverData.subscriptionUrl != null) server.id,
+  };
+
   List<Server> get servers => _serversScopeController.servers;
 
   Server? get selectedServer => _serversScopeController.selectedServer;
@@ -64,7 +71,19 @@ final class VpnConfigurationSources implements Listenable {
   @override
   void removeListener(VoidCallback listener) => _sources.removeListener(listener);
 
-  VpnConfiguration? configurationFor(String? serverId) {
+  /// Checks the original server because VPN configurations omit subscription metadata.
+  bool requiresEndpointLookup(String? serverId) =>
+      servers.any((server) => server.id == serverId && server.serverData.subscriptionUrl != null);
+
+  /// Uses the submitted configuration for a live session, falling back to a restored profile.
+  ServerData? connectedServerEndpoint(String serverId, VpnConfiguration? submitted) {
+    final configuration = submitted?.server.id == serverId ? submitted : configurationFor(serverId);
+
+    return configuration?.server.serverData.subscriptionEndpoint;
+  }
+
+  /// Resolves saved settings, optionally using the pending subscription endpoint.
+  VpnConfiguration? configurationFor(String? serverId, {ServerData? pendingEndpoint}) {
     final server = _serversScopeController.servers.firstWhereOrNull((server) => server.id == serverId);
     if (server == null) {
       return null;
@@ -77,7 +96,9 @@ final class VpnConfigurationSources implements Listenable {
     }
 
     return VpnConfiguration(
-      server: server,
+      server: pendingEndpoint == null
+          ? server
+          : server.copyWith(serverData: server.serverData.withSubscriptionEndpoint(pendingEndpoint)),
       routingProfile: profile,
       excludedRoutes: _excludedRoutesScopeController.initialExcludedRoutes,
       // Platforms without a configurable Kill Switch keep the native default.

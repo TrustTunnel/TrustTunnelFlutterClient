@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:trusttunnel/common/models/value_data.dart';
+import 'package:trusttunnel/data/model/server_data.dart';
 import 'package:trusttunnel/data/model/vpn_state.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_configuration.dart';
+import 'package:trusttunnel/feature/vpn/models/vpn_endpoint_attempt.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_exit_mode.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_native_operation.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_user_command.dart';
@@ -66,6 +68,9 @@ final class VpnOperationsProcessingInfo {
   /// One-shot status read on resume; newer native events or starts invalidate its result.
   final Future<VpnState>? nativeStateRequest;
 
+  /// The endpoint override held until the caller releases it.
+  final VpnEndpointConnectionProgress? endpointConnectionProgress;
+
   const VpnOperationsProcessingInfo({
     this.requestId = 0,
     this.pendingUserCommand,
@@ -81,6 +86,7 @@ final class VpnOperationsProcessingInfo {
     this.nativeOperation,
     this.configuration,
     this.nativeStateRequest,
+    this.endpointConnectionProgress,
   });
 
   @override
@@ -99,6 +105,7 @@ final class VpnOperationsProcessingInfo {
     nativeOperation,
     configuration,
     nativeStateRequest,
+    endpointConnectionProgress,
   ]);
 
   @override
@@ -118,7 +125,8 @@ final class VpnOperationsProcessingInfo {
           exitMode == other.exitMode &&
           nativeOperation == other.nativeOperation &&
           configuration == other.configuration &&
-          identical(nativeStateRequest, other.nativeStateRequest);
+          identical(nativeStateRequest, other.nativeStateRequest) &&
+          endpointConnectionProgress == other.endpointConnectionProgress;
 
   @override
   String toString() =>
@@ -126,6 +134,60 @@ final class VpnOperationsProcessingInfo {
       'stopRequired: $stopRequired, start: $startSubmitted, stop: $stopSubmitted, '
       'sync: $needsSynchronization, exit: $exitStage, exitMode: $exitMode, configured: ${configuration != null}, '
       'deleted: $configurationDeleted, refreshing: ${nativeStateRequest != null})';
+
+  /// Reuses the current user intent without repeating endpoint preparation.
+  VpnOperationsProcessingInfo withPendingEndpointConnection(VpnEndpointAttempt attempt, ServerData endpoint) =>
+      copyWith(
+        endpointConnectionProgress: ValueData((attempt: attempt, stage: VpnEndpointStage.preparing)),
+        pendingUserCommand: ValueData(
+          VpnUserCommand(
+            requestId: requestId,
+            serverId: attempt.serverId,
+            stage: VpnConnectionStage.preparing,
+            endpointOverride: endpoint,
+          ),
+        ),
+      );
+
+  /// Begins tracking an explicit override or continues an existing replacement.
+  VpnEndpointConnectionProgress? endpointProgressOnStart(VpnUserCommand command) {
+    final endpoint = command.endpointOverride;
+    if (endpoint == null) {
+      return endpointConnectionProgress;
+    }
+    final attempt =
+        endpointConnectionProgress?.attempt ??
+        VpnEndpointAttempt(serverId: command.serverId, endpoint: endpoint, isUserConnection: true);
+
+    return (attempt: attempt, stage: VpnEndpointStage.starting);
+  }
+
+  /// A failed call may still have reached native code. Keep submitted flags
+  /// and discard only the command that actually failed.
+  VpnOperationsProcessingInfo onNativeFailure({
+    required VpnNativeOperation operation,
+    required int failedRequestId,
+    required bool exitStopFailed,
+    required bool needsSynchronization,
+  }) {
+    final endpointProgress = endpointConnectionProgress;
+    final stage = switch (operation) {
+      VpnNativeOperation.stop => VpnEndpointStage.stopFailed,
+      VpnNativeOperation.start when endpointProgress?.stage == VpnEndpointStage.starting => VpnEndpointStage.failed,
+      _ => null,
+    };
+
+    return copyWith(
+      nativeOperation: const ValueData(null),
+      windowsAutoStartServerId: operation == VpnNativeOperation.start ? const ValueData(null) : null,
+      pendingUserCommand: failedRequestId == requestId ? const ValueData(null) : null,
+      needsSynchronization: needsSynchronization,
+      exitStage: exitStopFailed ? VpnExitStage.idle : null,
+      endpointConnectionProgress: endpointProgress != null && stage != null
+          ? ValueData((attempt: endpointProgress.attempt, stage: stage))
+          : null,
+    );
+  }
 
   VpnOperationsProcessingInfo copyWith({
     int? requestId,
@@ -142,6 +204,7 @@ final class VpnOperationsProcessingInfo {
     ValueData<VpnNativeOperation>? nativeOperation,
     ValueData<VpnConfiguration>? configuration,
     ValueData<Future<VpnState>>? nativeStateRequest,
+    ValueData<VpnEndpointConnectionProgress>? endpointConnectionProgress,
   }) => VpnOperationsProcessingInfo(
     requestId: requestId ?? this.requestId,
     pendingUserCommand: pendingUserCommand != null ? pendingUserCommand.value : this.pendingUserCommand,
@@ -159,5 +222,8 @@ final class VpnOperationsProcessingInfo {
     nativeOperation: nativeOperation != null ? nativeOperation.value : this.nativeOperation,
     configuration: configuration != null ? configuration.value : this.configuration,
     nativeStateRequest: nativeStateRequest != null ? nativeStateRequest.value : this.nativeStateRequest,
+    endpointConnectionProgress: endpointConnectionProgress != null
+        ? endpointConnectionProgress.value
+        : this.endpointConnectionProgress,
   );
 }

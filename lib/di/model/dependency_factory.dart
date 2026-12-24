@@ -18,6 +18,7 @@ import 'package:trusttunnel/data/datasources/app_update_installation_datasource.
 import 'package:trusttunnel/data/datasources/app_updates_local_datasource.dart';
 import 'package:trusttunnel/data/datasources/auto_connect_on_launch_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/certificate_datasource.dart';
+import 'package:trusttunnel/data/datasources/deep_link_datasource.dart';
 import 'package:trusttunnel/data/datasources/kill_switch_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/launch_at_login_datasource.dart';
 import 'package:trusttunnel/data/datasources/local_sources/app_state_logging_datasource_impl.dart';
@@ -29,34 +30,40 @@ import 'package:trusttunnel/data/datasources/local_sources/locale_settings_datas
 import 'package:trusttunnel/data/datasources/local_sources/logging_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/logs_local_source_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/routing_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/local_sources/saved_subscription_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/server_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/settings_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/local_sources/subscription_refresh_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/vpn_profile_server_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/locale_name_datasource.dart';
 import 'package:trusttunnel/data/datasources/locale_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/logging_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/logs_local_source.dart';
 import 'package:trusttunnel/data/datasources/native_sources/android_app_update_installation_datasource.dart';
+import 'package:trusttunnel/data/datasources/native_sources/deep_link_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/launch_at_login_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/locale_name_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/open_main_window_on_login_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/native_sources/subscription_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/vpn_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/windows_app_update_installation_datasource.dart';
 import 'package:trusttunnel/data/datasources/open_main_window_on_login_datasource.dart';
 import 'package:trusttunnel/data/datasources/releases_datasource.dart';
 import 'package:trusttunnel/data/datasources/remote_sources/releases_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/routing_datasource.dart';
+import 'package:trusttunnel/data/datasources/saved_subscription_datasource.dart';
 import 'package:trusttunnel/data/datasources/server_datasource.dart';
 import 'package:trusttunnel/data/datasources/settings_datasource.dart';
+import 'package:trusttunnel/data/datasources/subscription_datasource.dart';
+import 'package:trusttunnel/data/datasources/subscription_refresh_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/vpn_datasource.dart';
 import 'package:trusttunnel/data/datasources/vpn_profile_server_datasource.dart';
 import 'package:trusttunnel/feature/app/controller/app_window_controller.dart';
 import 'package:trusttunnel/feature/app/controller/macos_app_window_controller.dart';
 import 'package:trusttunnel/feature/app/controller/windows_app_window_controller.dart';
 import 'package:trusttunnel/feature/settings/kill_switch/domain/service/kill_switch_service.dart';
-import 'package:vpn_plugin/deep_link_manager.dart';
 import 'package:vpn_plugin/domain/configuration_codec.dart';
-import 'package:vpn_plugin/platform_api.g.dart' show IDeepLink;
+import 'package:vpn_plugin/platform_api.g.dart' show IDeepLink, ISubscription;
 import 'package:vpn_plugin/vpn_plugin.dart';
 
 abstract class DependencyFactory {
@@ -80,13 +87,19 @@ abstract class DependencyFactory {
 
   VpnPlugin get vpnPlugin;
 
-  DeepLinkManager get deepLinkManager;
+  DeepLinkDataSource get deepLinkDataSource;
 
   SettingsDataSource get settingsDataSource;
 
   ServerDataSource get serverDataSource;
 
+  SavedSubscriptionDataSource get savedSubscriptionDataSource;
+
   RoutingDataSource get routingDataSource;
+
+  SubscriptionDataSource get subscriptionDataSource;
+
+  SubscriptionRefreshSettingsDataSource get subscriptionRefreshSettingsDataSource;
 
   VpnDataSource get vpnDataSource;
 
@@ -156,13 +169,17 @@ class DependencyFactoryImpl implements DependencyFactory {
 
   VpnPlugin? _vpnPlugin;
 
-  DeepLinkManager? _deepLinkManager;
+  DeepLinkDataSource? _deepLinkDataSource;
 
   SettingsDataSource? _settingsDataSource;
 
   ServerDataSource? _serverDataSource;
 
+  SavedSubscriptionDataSource? _savedSubscriptionDataSource;
+
   RoutingDataSource? _routingDataSource;
+
+  SubscriptionRefreshSettingsDataSource? _subscriptionRefreshSettingsDataSource;
 
   VpnDataSource? _vpnDataSource;
 
@@ -240,9 +257,8 @@ class DependencyFactoryImpl implements DependencyFactory {
   VpnPlugin get vpnPlugin => _vpnPlugin ??= VpnPluginImpl();
 
   @override
-  DeepLinkManager get deepLinkManager => _deepLinkManager ??= DeepLinkManagerImpl(
-    deepLinkParser: IDeepLink(),
-    codec: const ConfigurationCodec(),
+  DeepLinkDataSource get deepLinkDataSource => _deepLinkDataSource ??= DeepLinkDataSourceImpl(
+    platformApi: IDeepLink(),
     endpointEncoder: const EndpointEncoder(),
   );
 
@@ -250,15 +266,25 @@ class DependencyFactoryImpl implements DependencyFactory {
   SettingsDataSource get settingsDataSource => _settingsDataSource ??= SettingsDataSourceImpl(database: database);
 
   @override
-  ServerDataSource get serverDataSource => _serverDataSource ??= ServerDataSourceImpl(
-    database: database,
-    deepLinkManager: deepLinkManager,
-  );
+  ServerDataSource get serverDataSource => _serverDataSource ??= ServerDataSourceImpl(database: database);
+
+  @override
+  SavedSubscriptionDataSource get savedSubscriptionDataSource =>
+      _savedSubscriptionDataSource ??= SavedSubscriptionDataSourceImpl(database: database);
 
   @override
   RoutingDataSource get routingDataSource => _routingDataSource ??= RoutingDataSourceImpl(
     database: database,
   );
+
+  @override
+  SubscriptionDataSource get subscriptionDataSource => SubscriptionDataSourceImpl(platformApi: ISubscription());
+
+  @override
+  SubscriptionRefreshSettingsDataSource get subscriptionRefreshSettingsDataSource =>
+      _subscriptionRefreshSettingsDataSource ??= SubscriptionRefreshSettingsDataSourceImpl(
+        preferences: sharedPreferences,
+      );
 
   @override
   VpnDataSource get vpnDataSource => _vpnDataSource ??= VpnDataSourceImpl(

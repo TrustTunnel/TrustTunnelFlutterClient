@@ -28,6 +28,12 @@ class CustomTextField extends StatefulWidget {
   final SpellCheckService? spellCheckService;
   final Widget? counter;
 
+  /// Overrides the style of the entered text, including when the field is disabled.
+  final TextStyle? textStyle;
+
+  /// Shows an error icon with a vertical separator when [error] is set.
+  final bool showSeparatedErrorIcon;
+
   /// Whether the hidden hint still takes up space. Defaults to true.
   final bool maintainHintSize;
 
@@ -52,6 +58,8 @@ class CustomTextField extends StatefulWidget {
     this.validator,
     this.spellCheckService,
     this.counter,
+    this.textStyle,
+    this.showSeparatedErrorIcon = false,
     this.obscureText = false,
     this.maintainHintSize = true,
   }) : suffixIcon = null,
@@ -82,6 +90,8 @@ class CustomTextField extends StatefulWidget {
     this.validator,
     this.spellCheckService,
     this.counter,
+    this.textStyle,
+    this.showSeparatedErrorIcon = false,
     this.obscureText = false,
   }) : showClearButton = false,
        assert(suffixIcon != null),
@@ -103,14 +113,22 @@ class _CustomTextFieldState extends State<CustomTextField> {
   void initState() {
     super.initState();
     _scrollController = ScrollController();
-    _controller = widget.controller ?? TextEditingController();
-    _controller.text = widget.value ?? '';
+    final controller = widget.controller;
+    if (controller == null) {
+      _controller = TextEditingController(text: widget.value ?? '');
+    } else {
+      _controller = controller;
+    }
     _focusNode = FocusScopeNode(traversalEdgeBehavior: TraversalEdgeBehavior.parentScope);
   }
 
   @override
   void didUpdateWidget(CustomTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (widget.controller != null) {
+      return;
+    }
 
     final newText = widget.value;
 
@@ -125,6 +143,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final bool emptyError = widget.error?.trim().isEmpty ?? false;
+
     final spellCheckConfig = widget.spellCheckService != null
         ? SpellCheckConfiguration(
             spellCheckService: widget.spellCheckService!,
@@ -137,7 +157,23 @@ class _CustomTextFieldState extends State<CustomTextField> {
         : null;
 
     Widget? suffixIcon;
-    if (widget.suffixIcon != null || widget.error != null) {
+    if (widget.error != null && widget.showSeparatedErrorIcon) {
+      suffixIcon = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ?widget.suffixIcon,
+          SizedBox(
+            width: 1,
+            height: 16,
+            child: ColoredBox(color: context.colors.error),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: CustomIcon.medium(icon: AssetIcons.error, color: context.colors.error),
+          ),
+        ],
+      );
+    } else if (widget.suffixIcon != null || widget.error != null) {
       suffixIcon = Padding(
         padding: const EdgeInsets.all(4),
         child:
@@ -162,6 +198,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
         listenable: _focusNode,
         builder: (context, child) => TextFormField(
           controller: _controller,
+          style: widget.textStyle,
           enabled: widget.enabled,
           readOnly: widget.readOnly,
           scrollController: _scrollController,
@@ -184,7 +221,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
             maintainHintSize: widget.maintainHintSize,
             helperText: widget.helper,
             labelText: widget.label,
-            errorText: widget.error,
+            errorText: emptyError ? null : widget.error,
+            error: emptyError ? const SizedBox.shrink() : null,
             counter: widget.counter,
             errorMaxLines: 3,
             suffixIcon: suffixIcon,

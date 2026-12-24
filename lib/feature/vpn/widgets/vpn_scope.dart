@@ -4,21 +4,28 @@ import 'dart:ui' show AppExitResponse;
 import 'package:adguard_logger/adguard_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:trusttunnel/common/controller/widget/state_consumer.dart';
+import 'package:trusttunnel/data/model/server_data.dart';
 import 'package:trusttunnel/data/model/vpn_log.dart';
 import 'package:trusttunnel/data/model/vpn_state.dart';
 import 'package:trusttunnel/data/repository/vpn_repository.dart';
 import 'package:trusttunnel/feature/app/controller/app_window_controller.dart';
 import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope.dart';
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.dart';
+import 'package:trusttunnel/feature/server/subscription/widgets/scope/subscription_apply_scope.dart';
 import 'package:trusttunnel/feature/settings/app_logging/widgets/scope/app_logging_scope.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/scope/excluded_routes_scope.dart';
 import 'package:trusttunnel/feature/settings/kill_switch/widgets/scope/kill_switch_scope.dart';
 import 'package:trusttunnel/feature/vpn/controller/vpn_controller.dart';
+import 'package:trusttunnel/feature/vpn/controller/vpn_controller_state.dart';
 import 'package:trusttunnel/feature/vpn/controller/vpn_logs_controller.dart';
 import 'package:trusttunnel/feature/vpn/models/log_controller.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_aspect.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_configuration_sources.dart';
+import 'package:trusttunnel/feature/vpn/models/vpn_endpoint_attempt.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_exit_mode.dart';
+import 'package:trusttunnel/feature/vpn/models/vpn_user_command.dart';
+import 'package:trusttunnel/feature/vpn/widgets/vpn_endpoint_scope_controller.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope_controller.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope_exit_handling_mixin.dart';
 
@@ -222,17 +229,15 @@ class VpnScope extends StatefulWidget {
   );
 }
 
-class _VpnScopeState extends State<VpnScope> with VpnScopeExitHandlingMixin<VpnScope> implements VpnScopeController {
+class _VpnScopeState extends State<VpnScope>
+    with VpnScopeExitHandlingMixin<VpnScope>
+    implements VpnScopeController, VpnEndpointScopeController {
   late final VpnController _controller;
   late final VpnLogsController _logsController;
 
   /// Listens to app lifecycle events (resume and exit requested).
   /// Handles desktop exit requests, including confirmation while VPN is active.
   late final AppLifecycleListener _appLifecycleListener;
-
-  /// Combined notifier for VPN lifecycle changes and collected logs.
-  /// The inherited model still filters descendant rebuilds by aspect.
-  late final Listenable _vpnChangesListenable;
 
   /// VPN operation errors originate above the MaterialApp, so the UI listens here
   /// to show feedback for both background updates and failed exit requests.
@@ -243,7 +248,7 @@ class _VpnScopeState extends State<VpnScope> with VpnScopeExitHandlingMixin<VpnS
   StreamSubscription<VpnState>? _vpnStreamSub;
 
   @override
-  VpnState get state => _controller.state.vpnState;
+  VpnState get state => _controller.state.displayedVpnState;
 
   @override
   String? get activeServerId => _controller.state.activeServerId;
@@ -290,41 +295,69 @@ class _VpnScopeState extends State<VpnScope> with VpnScopeExitHandlingMixin<VpnS
     _controller = VpnController(
       repository: widget.vpnRepository,
       sources: sources,
-      saveSelection: servers.selectServer,
       notifyOperationError: _onOperationError,
       onExitStopped: completeVpnExitStop,
+      saveSelection: servers.selectServer,
       initialState: widget.initialState,
       savedVpnProfileServerId: widget.savedVpnProfileServerId,
     );
-    _vpnChangesListenable = Listenable.merge([_controller, _logsController]);
 
     // VPN also runs while minimized, when only the tray is visible. Listen to settings directly
     // so synchronization does not depend on Flutter scheduling a frame or rebuilding this scope.
-    sources.addListener(_controller.onSourcesChanged);
+    sources.addListener(_onSourcesChanged);
     _appLifecycleListener = AppLifecycleListener(
-      onResume: _controller.onResumed,
+      onResume: _onResumed,
       onExitRequested: _onExitRequested,
     );
 
-    _controller.onSourcesChanged();
+    _onSourcesChanged();
     unawaited(_listenToVpnStates());
     unawaited(_listenToLogs());
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _vpnChangesListenable,
-    builder: (_, child) => _InheritedVpnScope(
-      controller: this,
-      logs: _logsController.logs,
-      state: state,
-      activeServerId: activeServerId,
-      isExitProcessing: isExitProcessing,
-      operationErrors: _operationErrorNotifier,
-      child: child!,
+  Widget build(BuildContext context) => StateConsumer<VpnController, VpnControllerState>(
+    controller: _controller,
+    buildWhen: (previous, current) => !previous.hasSamePublicState(current),
+    builder: (_, vpnState, child) => ListenableBuilder(
+      listenable: _logsController,
+      builder: (_, child) => _InheritedVpnScope(
+        controller: this,
+        logs: _logsController.logs,
+        state: vpnState.displayedVpnState,
+        activeServerId: vpnState.activeServerId,
+        isExitProcessing: vpnState.isExitProcessing,
+        operationErrors: _operationErrorNotifier,
+        child: child!,
+      ),
+      child: child,
     ),
-    child: widget.child,
+    child: SubscriptionApplyScope(
+      vpn: this,
+      sources: _configurationSources!,
+      child: widget.child,
+    ),
   );
+
+  @override
+  bool mayBeUsingServerEndpoint(String serverId) => _controller.mayBeUsingServerEndpoint(serverId);
+
+  @override
+  void onConnectionEndpointLoaded(int requestId, ServerData? endpoint) =>
+      _controller.onConnectionEndpointLoaded(requestId, endpoint);
+
+  @override
+  VpnEndpointConnectionProgress? get endpointConnectionProgress =>
+      _controller.state.vpnOperationsProcessingInfo.endpointConnectionProgress;
+
+  @override
+  ReplaceActiveVpnEndpoint get replaceActiveServerEndpoint => _controller.replaceActiveServerEndpoint;
+
+  @override
+  void releaseEndpointOverride(VpnEndpointAttempt attempt) => _controller.releaseEndpointOverride(attempt);
+
+  @override
+  void restorePreviousEndpoint(VpnEndpointAttempt attempt) => _controller.restorePreviousEndpoint(attempt);
 
   @override
   void addListener(VoidCallback listener) => _controller.addListener(listener);
@@ -391,6 +424,10 @@ class _VpnScopeState extends State<VpnScope> with VpnScopeExitHandlingMixin<VpnS
     }
   }
 
+  void _onSourcesChanged() => _controller.onSourcesChanged();
+
+  void _onResumed() => _controller.onResumed();
+
   void _onOperationError() => unawaited(notifyVpnOperationError());
 
   Future<void> _listenToVpnStates() async {
@@ -428,9 +465,18 @@ class _VpnScopeState extends State<VpnScope> with VpnScopeExitHandlingMixin<VpnS
   );
 
   @override
+  VpnState get vpnState => _controller.state.vpnState;
+
+  @override
+  bool get isReadingNativeVpnState => _controller.state.isReadingNativeVpnState;
+
+  @override
+  VpnUserCommand? get connectionAwaitingEndpoint => _controller.state.connectionAwaitingEndpoint;
+
+  @override
   void dispose() {
     disposeVpnExitHandling();
-    _configurationSources?.removeListener(_controller.onSourcesChanged);
+    _configurationSources?.removeListener(_onSourcesChanged);
     _appLifecycleListener.dispose();
 
     unawaited(_logStreamSub?.cancel().catchError(_onSubscriptionError));

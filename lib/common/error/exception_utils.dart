@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:trusttunnel/common/error/model/domain_exception.dart';
 import 'package:trusttunnel/common/error/model/enum/presentation_exception_code.dart';
 import 'package:trusttunnel/common/error/model/enum/presentation_field_exception_code.dart';
 import 'package:trusttunnel/common/error/model/enum/presentation_field_name.dart';
@@ -13,6 +14,13 @@ abstract class ExceptionUtils {
   static String getBaseExceptionString(PresentationExceptionCode code, AppLocalizations ln) => switch (code) {
     PresentationExceptionCode.unknown => ln.unknownError,
     PresentationExceptionCode.notFound => throw UnimplementedError('Text for not found error is not implemented'),
+  };
+
+  static String getDomainExceptionString(DomainException exception, AppLocalizations ln) => switch (exception) {
+    InvalidServerLinkException() => ln.serverLinkInvalid,
+    UnauthorizedSubscriptionUrlException() => ln.serverLinkInvalidCredentials,
+    UnreachableSubscriptionUrlException() => ln.serverLinkUnreachable,
+    ServerLinkAddFailedException() => ln.serverLinkAddFailed,
   };
 
   static String getFieldExceptionString(PresentationField field, AppLocalizations ln) => switch (field.code) {

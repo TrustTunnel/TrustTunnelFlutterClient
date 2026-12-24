@@ -24,11 +24,13 @@ abstract class AssetIcons {
   static const IconData checkBoxFilled = IconData(0xe809, fontFamily: _kFontFam);
   static const IconData checkSmall = IconData(0xe80b, fontFamily: _kFontFam);
   static const IconData close = IconData(0xe80d, fontFamily: _kFontFam);
+  static const IconData collapse = IconData(0xe834, fontFamily: _kFontFam);
   static const IconData copy = IconData(0xe80e, fontFamily: _kFontFam);
   static const IconData delete = IconData(0xe80f, fontFamily: _kFontFam);
   static const IconData dns = IconData(0xe810, fontFamily: _kFontFam);
   static const IconData duplicate = IconData(0xe82b, fontFamily: _kFontFam);
   static const IconData error = IconData(0xe811, fontFamily: _kFontFam);
+  static const IconData expand = IconData(0xe833, fontFamily: _kFontFam);
   static const IconData eye = IconData(0xe829, fontFamily: _kFontFam);
   static const IconData eyeClosed = IconData(0xe82a, fontFamily: _kFontFam);
   static const IconData fileDownload = IconData(0xe812, fontFamily: _kFontFam);
@@ -49,6 +51,7 @@ abstract class AssetIcons {
   static const IconData settingsFilled = IconData(0xe820, fontFamily: _kFontFam);
   static const IconData share = IconData(0xe822, fontFamily: _kFontFam);
   static const IconData sort = IconData(0xe823, fontFamily: _kFontFam);
+  static const IconData status = IconData(0xe832, fontFamily: _kFontFam);
   static const IconData unlink = IconData(0xe824, fontFamily: _kFontFam);
   static const IconData up = IconData(0xe825, fontFamily: _kFontFam);
   static const IconData update = IconData(0xe826, fontFamily: _kFontFam);

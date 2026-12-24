@@ -11,6 +11,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.PluginRegistry
+import io.flutter.plugin.common.EventChannel.EventSink
 
 class VpnPlugin :
     FlutterPlugin,
@@ -30,7 +31,8 @@ class VpnPlugin :
     private var stateChannel: EventChannel? = null
     private var queryLogChannel: EventChannel? = null
     
-    private lateinit var vpnImpl: NativeVpnImpl
+    // A headless engine fetching a subscription never installs the VPN service notifier.
+    private val vpnImpl by lazy { NativeVpnImpl(appContext) }
 
     private lateinit var deepLinkImpl: DeepLinkImpl
 
@@ -43,8 +45,6 @@ class VpnPlugin :
         appContext = binding.applicationContext
         val messenger: BinaryMessenger = binding.binaryMessenger
 
-        vpnImpl = NativeVpnImpl(appContext)
-
         IVpnManager.setUp(messenger, this)
 
         deepLinkImpl = DeepLinkImpl()
@@ -56,11 +56,18 @@ class VpnPlugin :
         ISubscription.setUp(messenger, subscriptionImpl)
 
         stateChannel = EventChannel(messenger, STATE_CHANNEL_NAME).apply {
-            setStreamHandler(vpnImpl)
+            setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventSink?) = vpnImpl.onListen(arguments, events)
+                override fun onCancel(arguments: Any?) = vpnImpl.onCancel(arguments)
+            })
         }
 
         queryLogChannel = EventChannel(messenger, QUERY_LOG_CHANNEL_NAME).apply {
-            setStreamHandler(vpnImpl.queryLogHandler)
+            setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventSink?) =
+                    vpnImpl.queryLogHandler.onListen(arguments, events)
+                override fun onCancel(arguments: Any?) = vpnImpl.queryLogHandler.onCancel(arguments)
+            })
         }
     }
 

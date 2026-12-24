@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Create your first server",
-  "serversEmptyDescription": "Create a server for secure and anonymous data transfer",
+  "serversEmptyTitle": "Add your first server",
+  "serversEmptyDescription": "Connect to your server with TrustTunnel. Add\nit from a link, or enter the details manually",
   "create": "Create",
   "save": "Save",
   "unknownError": "Unknown Error",

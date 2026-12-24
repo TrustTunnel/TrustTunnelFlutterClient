@@ -800,6 +800,7 @@ class LightTheme {
     hoverColor: _backgroundSystem,
     fillColor: _transparent,
     iconColor: _neutralBlack,
+
     prefixIconColor: WidgetStateColor.resolveWith(
       (states) {
         if (states.contains(WidgetState.disabled)) {

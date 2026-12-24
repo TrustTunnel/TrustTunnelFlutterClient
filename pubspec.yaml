@@ -50,6 +50,7 @@ dependencies:
   win32_registry: 2.1.0
   window_manager:
     path: packages/window_manager
+  workmanager: 0.10.10
 
 dev_dependencies:
   build_runner: 2.16.2

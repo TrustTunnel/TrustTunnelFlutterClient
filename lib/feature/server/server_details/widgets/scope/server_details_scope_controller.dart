@@ -39,6 +39,8 @@ abstract class ServerDetailsScopeController {
 
   abstract final bool hasChanges;
 
+  abstract final bool canSubmit;
+
   abstract final PresentationException? error;
 
   abstract final void Function() fetchServer;
