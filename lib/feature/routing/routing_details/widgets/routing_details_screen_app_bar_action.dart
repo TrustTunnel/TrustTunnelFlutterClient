@@ -5,8 +5,6 @@ import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/data/model/routing_mode.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/routing_details_change_routing_dialog.dart';
 import 'package:trusttunnel/feature/routing/routing_details/widgets/routing_details_delete_rules_dialog.dart';
-import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
-
 import 'package:trusttunnel/widgets/custom_icon.dart';
 
 class RoutingDetailsScreenAppBarAction extends StatelessWidget {
@@ -16,16 +14,21 @@ class RoutingDetailsScreenAppBarAction extends StatelessWidget {
   final String profileName;
   final RoutingMode pickedRoutingMode;
 
+  /// Whether the menu can open.
+  final bool enabled;
+
   const RoutingDetailsScreenAppBarAction({
     required this.onClearRulesPressed,
     required this.onDefaultModePicked,
     required this.profileName,
     required this.pickedRoutingMode,
+    required this.enabled,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) => PopupMenuButton(
+    enabled: enabled,
     icon: CustomIcon.medium(
       icon: AssetIcons.moreVert,
     ),
@@ -38,9 +41,11 @@ class RoutingDetailsScreenAppBarAction extends StatelessWidget {
               icon: AssetIcons.update,
             ),
             const SizedBox(width: 12),
-            Text(
-              context.ln.changeDefaultRoutingMode,
-              style: context.textTheme.bodyLarge,
+            Expanded(
+              child: Text(
+                context.ln.changeDefaultRoutingMode,
+                style: context.textTheme.bodyLarge,
+              ),
             ),
           ],
         ),
@@ -54,10 +59,12 @@ class RoutingDetailsScreenAppBarAction extends StatelessWidget {
               color: context.colors.error,
             ),
             const SizedBox(width: 12),
-            Text(
-              context.ln.deleteAllRules,
-              style: context.textTheme.bodyLarge?.copyWith(
-                color: context.colors.error,
+            Expanded(
+              child: Text(
+                context.ln.deleteAllRules,
+                style: context.textTheme.bodyLarge?.copyWith(
+                  color: context.colors.error,
+                ),
               ),
             ),
           ],
@@ -67,32 +74,21 @@ class RoutingDetailsScreenAppBarAction extends StatelessWidget {
   );
 
   void _onClearRulesPressed(BuildContext context) {
-    final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
-
     showDialog(
       context: context,
-
-      builder: (innerContext) => ScaffoldMessengerProvider(
-        value: parentScaffoldMessenger ?? ScaffoldMessenger.of(innerContext),
-        child: RoutingDetailsDeleteRulesDialog(
-          onDeletePressed: () => onClearRulesPressed(context),
-          profileName: profileName,
-        ),
+      builder: (innerContext) => RoutingDetailsDeleteRulesDialog(
+        onDeletePressed: () => onClearRulesPressed(context),
+        profileName: profileName,
       ),
     );
   }
 
   void _onChangeDefaultRoutingMode(BuildContext context) {
-    final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(context);
-
     showDialog(
       context: context,
-      builder: (innerContext) => ScaffoldMessengerProvider(
-        value: parentScaffoldMessenger ?? ScaffoldMessenger.of(innerContext),
-        child: RoutingDetailsChangeRoutingDialog(
-          onSavePressed: (mode) => onDefaultModePicked(context, mode),
-          currentRoutingMode: pickedRoutingMode,
-        ),
+      builder: (innerContext) => RoutingDetailsChangeRoutingDialog(
+        onSavePressed: (mode) => onDefaultModePicked(context, mode),
+        currentRoutingMode: pickedRoutingMode,
       ),
     );
   }

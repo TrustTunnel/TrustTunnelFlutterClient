@@ -5,6 +5,8 @@ import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.da
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope_aspect.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/scope/launch_and_connection_scope.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/scope/launch_and_connection_scope_controller.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/snack_bar_messenger.dart';
 import 'package:trusttunnel/widgets/common/custom_switch_tile.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
@@ -44,55 +46,58 @@ class _LaunchAndConnectionScreenState extends State<LaunchAndConnectionScreen> {
 
   @override
   Widget build(BuildContext context) => ScaffoldWrapper(
-    child: Scaffold(
-      appBar: CustomAppBar(
-        title: context.ln.launchAndConnection,
-        centerTitle: true,
-        leadingIconType: AppBarLeadingIconType.back,
-      ),
-      body: ListView(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              context.ln.launch,
-              style: context.textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+    child: CustomScaffoldMessenger(
+      messengerAspect: AppMessengerAspects.launchAndConnection,
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: context.ln.launchAndConnection,
+          centerTitle: true,
+          leadingIconType: AppBarLeadingIconType.back,
+        ),
+        body: ListView(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                context.ln.launch,
+                style: context.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-          CustomSwitchTile(
-            title: context.ln.launchAppAtSystemLogin,
-            value: _isLaunchAtLoginEnabled,
-            onChanged: _isLaunchAtLoginLoading ? null : _setLaunchAtSystemLogin,
-          ),
-          CustomSwitchTile(
-            title: context.ln.openHomeScreenAutomatically,
-            value: _isOpenMainWindowOnLoginEnabled,
-            onChanged: _isLaunchAtLoginEnabled && !_isOpenMainWindowOnLoginLoading
-                ? _setOpenHomeScreenAutomatically
-                : null,
-          ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              context.ln.connection,
-              style: context.textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+            CustomSwitchTile(
+              title: context.ln.launchAppAtSystemLogin,
+              value: _isLaunchAtLoginEnabled,
+              onChanged: _isLaunchAtLoginLoading ? null : _setLaunchAtSystemLogin,
+            ),
+            CustomSwitchTile(
+              title: context.ln.openHomeScreenAutomatically,
+              value: _isOpenMainWindowOnLoginEnabled,
+              onChanged: _isLaunchAtLoginEnabled && !_isOpenMainWindowOnLoginLoading
+                  ? _setOpenHomeScreenAutomatically
+                  : null,
+            ),
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                context.ln.connection,
+                style: context.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-          CustomSwitchTile(
-            title: context.ln.autoConnectOnAppLaunch,
-            subtitle: _isAutoConnectOnLaunchEnabled && _isServersListEmpty
-                ? context.ln.autoConnectNoServersAdded
-                : null,
-            subtitleColor: context.colors.orange1,
-            value: _isAutoConnectOnLaunchEnabled,
-            onChanged: _isAutoConnectOnLaunchLoading ? null : _setAutoConnectOnAppLaunch,
-          ),
-        ],
+            CustomSwitchTile(
+              title: context.ln.autoConnectOnAppLaunch,
+              subtitle: _isAutoConnectOnLaunchEnabled && _isServersListEmpty
+                  ? context.ln.autoConnectNoServersAdded
+                  : null,
+              subtitleColor: context.colors.orange1,
+              value: _isAutoConnectOnLaunchEnabled,
+              onChanged: _isAutoConnectOnLaunchLoading ? null : _setAutoConnectOnAppLaunch,
+            ),
+          ],
+        ),
       ),
     ),
   );

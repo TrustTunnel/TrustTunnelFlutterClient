@@ -28,10 +28,13 @@ sealed class RoutingDetailsState {
   }) = _IdleRoutingDetailsState;
 
   /// Loading state
+  ///
+  /// Set [updatingPartOfProfile] when clearing rules or changing the default mode.
   const factory RoutingDetailsState.loading({
     required RoutingProfileData? data,
     required RoutingProfileData? initialData,
     required bool hasInvalidRules,
+    required bool updatingPartOfProfile,
   }) = _LoadingRoutingDetailState;
 
   /// Error state
@@ -47,6 +50,9 @@ sealed class RoutingDetailsState {
 
   bool get loading => this is _LoadingRoutingDetailState;
 
+  /// Whether the controller is clearing rules or changing the default mode.
+  bool get updatingPartOfProfile => false;
+
   @override
   int get hashCode => Object.hashAll([
     runtimeType,
@@ -54,6 +60,7 @@ sealed class RoutingDetailsState {
     initialData,
     error,
     loading,
+    updatingPartOfProfile,
     hasInvalidRules,
   ]);
 
@@ -61,7 +68,7 @@ sealed class RoutingDetailsState {
   String toString() =>
       'RoutingDetailsState(type: $runtimeType, '
       'data: $data, initialData: $initialData, hasInvalidRules: $hasInvalidRules, '
-      'loading: $loading)';
+      'loading: $loading, updatingPartOfProfile: $updatingPartOfProfile)';
 
   @override
   bool operator ==(Object other) =>
@@ -72,7 +79,8 @@ sealed class RoutingDetailsState {
           initialData == other.initialData &&
           error == other.error &&
           hasInvalidRules == other.hasInvalidRules &&
-          loading == other.loading;
+          loading == other.loading &&
+          updatingPartOfProfile == other.updatingPartOfProfile;
 }
 
 final class _IdleRoutingDetailsState extends RoutingDetailsState {
@@ -93,10 +101,14 @@ final class _InitialRoutingDetailsState extends _IdleRoutingDetailsState {
 }
 
 final class _LoadingRoutingDetailState extends RoutingDetailsState {
+  @override
+  final bool updatingPartOfProfile;
+
   const _LoadingRoutingDetailState({
     required super.data,
     required super.initialData,
     required super.hasInvalidRules,
+    required this.updatingPartOfProfile,
   }) : super._();
 }
 

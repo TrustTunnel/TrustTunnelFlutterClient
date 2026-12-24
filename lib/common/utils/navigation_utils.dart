@@ -25,6 +25,7 @@ abstract class NavigationUtils {
   ) => getDestinations(context)
       .map(
         (e) => NavigationRailDestination(
+          padding: const EdgeInsets.symmetric(vertical: 4.0),
           icon: CustomIcon.medium(
             icon: e['icon'] as IconData,
           ),

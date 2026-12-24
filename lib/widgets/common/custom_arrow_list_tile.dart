@@ -13,8 +13,8 @@ class CustomArrowListTile extends StatelessWidget {
   const CustomArrowListTile({
     super.key,
     required this.title,
-    this.subtitle,
     required this.onTap,
+    this.subtitle,
     this.trailingIcon = AssetIcons.navigateNext,
     this.trailingIconColor,
   });
@@ -31,20 +31,22 @@ class CustomArrowListTile extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: subtitle == null
-                      ? Text(title, style: context.textTheme.bodyLarge)
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 2,
-                          children: [
-                            Text(title, style: context.textTheme.bodyLarge),
-                            Text(
-                              subtitle!,
-                              style: context.textTheme.bodyMedium?.copyWith(color: context.colors.neutralDarkHover),
-                            ),
-                          ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: context.textTheme.bodyLarge,
+                      ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: context.colors.neutralDark,
+                          ),
                         ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 16),

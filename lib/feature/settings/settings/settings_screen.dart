@@ -8,11 +8,18 @@ import 'package:trusttunnel/common/utils/url_utils.dart';
 import 'package:trusttunnel/feature/settings/app_logging/widgets/app_logging_screen.dart';
 import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/app_version_screen.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/excluded_routes_screen.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/domain/service/kill_switch_service.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/widgets/kill_switch_tile.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/launch_and_connection_screen.dart';
 import 'package:trusttunnel/feature/settings/launch_and_connection/widgets/scope/launch_and_connection_scope.dart';
+import 'package:trusttunnel/feature/settings/locale/extensions/locale_type_display_name_extension.dart';
+import 'package:trusttunnel/feature/settings/locale/widgets/locale_screen.dart';
+import 'package:trusttunnel/feature/settings/locale/widgets/scope/locale_scope.dart';
 import 'package:trusttunnel/feature/settings/query_log/widgets/query_log_screen.dart';
 import 'package:trusttunnel/feature/settings/settings/widgets/download_app_logs_tile.dart';
 import 'package:trusttunnel/feature/settings/subscription_refresh_settings/subscription_refresh_settings_tile.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/snack_bar_messenger.dart';
 import 'package:trusttunnel/widgets/common/custom_arrow_list_tile.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
@@ -20,9 +27,18 @@ import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  bool get _showLaunchAndConnection => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS || TargetPlatform.windows => true,
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) => ScaffoldWrapper(
-    child: ScaffoldMessenger(
+    child: CustomScaffoldMessenger.multi(
+      messengerAspects: {
+        AppMessengerAspects.settings,
+        AppMessengerAspects.navigation,
+      },
       child: Scaffold(
         appBar: CustomAppBar(
           title: context.ln.settings,
@@ -36,15 +52,21 @@ class SettingsScreen extends StatelessWidget {
             _SettingsScreenSection(
               sectionTitle: context.ln.general,
               children: [
-                if (defaultTargetPlatform == TargetPlatform.macOS ||
-                    defaultTargetPlatform == TargetPlatform.windows) ...[
+                if (_showLaunchAndConnection)
                   CustomArrowListTile(
                     title: context.ln.launchAndConnection,
                     onTap: () => _pushLaunchAndConnectionScreen(context),
                   ),
-                  const Divider(),
+                if (KillSwitchService.isAvailable(defaultTargetPlatform)) ...const [
+                  KillSwitchTile(),
+                  Divider(),
                 ],
                 const SubscriptionRefreshSettingsTile(),
+                CustomArrowListTile(
+                  title: context.ln.language,
+                  subtitle: _languageSubtitle(context),
+                  onTap: () => _pushLanguageScreen(context),
+                ),
                 CustomArrowListTile(
                   title: context.ln.excludedRoutes,
                   onTap: () => _pushExcludedRoutesScreen(context),
@@ -75,6 +97,17 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
     ),
+  );
+
+  String _languageSubtitle(BuildContext context) {
+    final localeScope = LocaleScope.of(context);
+    final pickedLocale = localeScope.pickedLocale;
+
+    return pickedLocale.toDisplayName(context, systemLocaleName: localeScope.systemLocaleName);
+  }
+
+  void _pushLanguageScreen(BuildContext context) => context.push(
+    const LanguageScreen(),
   );
 
   void _pushQueryLogScreen(BuildContext context) => context.push(

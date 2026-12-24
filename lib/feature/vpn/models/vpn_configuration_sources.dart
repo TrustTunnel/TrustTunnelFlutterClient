@@ -9,6 +9,7 @@ import 'package:trusttunnel/feature/routing/routing/widgets/scope/routing_scope_
 import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope_controller.dart';
 import 'package:trusttunnel/feature/settings/app_logging/widgets/scope/app_logging_scope_controller.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/scope/excluded_routes_scope_controller.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/widgets/scope/kill_switch_scope_controller.dart';
 import 'package:trusttunnel/feature/vpn/models/vpn_configuration.dart';
 
 /// Reads saved VPN settings without caching state or owning the controllers.
@@ -17,29 +18,36 @@ final class VpnConfigurationSources implements Listenable {
   final RoutingScopeController _routingScopeController;
   final AppLoggingScopeController _appLoggingScopeController;
   final ExcludedRoutesScopeController _excludedRoutesScopeController;
+  final KillSwitchScopeController? _killSwitchScopeController;
   final Listenable _sources;
 
+  /// Combines the VPN settings sources. Pass `null` for [killSwitchScopeController]
+  /// on platforms without a Kill Switch setting.
   VpnConfigurationSources({
     required ServersScopeController serversScopeController,
     required RoutingScopeController routingScopeController,
     required AppLoggingScopeController appLoggingScopeController,
     required ExcludedRoutesScopeController excludedRoutesScopeController,
+    required KillSwitchScopeController? killSwitchScopeController,
   }) : _serversScopeController = serversScopeController,
        _routingScopeController = routingScopeController,
        _appLoggingScopeController = appLoggingScopeController,
        _excludedRoutesScopeController = excludedRoutesScopeController,
+       _killSwitchScopeController = killSwitchScopeController,
        _sources = Listenable.merge([
          serversScopeController,
          routingScopeController,
          appLoggingScopeController,
          excludedRoutesScopeController,
+         killSwitchScopeController,
        ]);
 
   bool get loading =>
       _serversScopeController.loading ||
       _routingScopeController.loading ||
       _appLoggingScopeController.loading ||
-      _excludedRoutesScopeController.loading;
+      _excludedRoutesScopeController.loading ||
+      (_killSwitchScopeController?.loading ?? false);
 
   bool get hasErrors =>
       _serversScopeController.error != null ||
@@ -93,6 +101,8 @@ final class VpnConfigurationSources implements Listenable {
           : server.copyWith(serverData: server.serverData.withSubscriptionEndpoint(pendingEndpoint)),
       routingProfile: profile,
       excludedRoutes: _excludedRoutesScopeController.initialExcludedRoutes,
+      // Platforms without a configurable Kill Switch keep the native default.
+      killSwitchEnabled: _killSwitchScopeController?.enabled ?? true,
       logLevel: switch (_appLoggingScopeController.securityType) {
         LoggingSecurityType.stripped => VpnConfigurationLogLevel.error,
         LoggingSecurityType.full => switch (_appLoggingScopeController.loggingLevel) {

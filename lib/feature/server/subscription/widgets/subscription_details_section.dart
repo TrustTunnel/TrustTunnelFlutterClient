@@ -5,6 +5,7 @@ import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/data/model/subscription_url.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/subscription_details_scope.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/subscription_details_scope_controller.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 import 'package:trusttunnel/widgets/buttons/animated_refresh_button.dart';
 import 'package:trusttunnel/widgets/custom_icon.dart';
 
@@ -132,12 +133,18 @@ class _SubscriptionDetailsContentState extends State<_SubscriptionDetailsContent
     widget.url,
     onCopied: () {
       if (mounted) {
-        context.showInfoSnackBar(message: context.ln.serverLinkCopied);
+        context.showInfoSnackBar(
+          messengerAspect: AppMessengerAspects.serverDetails,
+          message: context.ln.serverLinkCopied,
+        );
       }
     },
     onError: () {
       if (mounted) {
-        context.showInfoSnackBar(message: context.ln.somethingWentWrongSnackbar);
+        context.showInfoSnackBar(
+          messengerAspect: AppMessengerAspects.serverDetails,
+          message: context.ln.somethingWentWrongSnackbar,
+        );
       }
     },
   );
@@ -227,7 +234,10 @@ class _SubscriptionRefreshTile extends StatelessWidget {
               serverId,
               onUpdated: () {
                 if (context.mounted && ModalRoute.of(context)?.isCurrent == true) {
-                  context.showInfoSnackBar(message: context.ln.subscriptionDetailsUpdated);
+                  context.showInfoSnackBar(
+                    messengerAspect: AppMessengerAspects.serverDetails,
+                    message: context.ln.subscriptionDetailsUpdated,
+                  );
                 }
               },
             ),

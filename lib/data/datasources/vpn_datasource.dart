@@ -40,6 +40,7 @@ abstract class VpnDataSource {
   /// {@template vpn_data_source_start}
   /// Starts the VPN session using the provided configuration inputs.
   ///
+  /// Pass [killSwitchEnabled] to control traffic blocking when the server connection drops.
   /// Diagnostics include the ID of [routingProfile].
   ///
   /// Implementations are responsible for:
@@ -55,12 +56,14 @@ abstract class VpnDataSource {
     required RoutingProfile routingProfile,
     required List<String> excludedRoutes,
     required VpnConfigurationLogLevel logLevel,
+    required bool killSwitchEnabled,
     bool fallIntoRecovery = false,
   });
 
   /// {@template vpn_data_source_update_configuration}
   /// Updates the VPN configuration of an existing system VPN profile.
   ///
+  /// Pass [killSwitchEnabled] to control traffic blocking when the server connection drops.
   /// Diagnostics include the ID of [routingProfile].
   ///
   /// This method has effect **only on iOS/macOS**. On other platforms it is
@@ -80,6 +83,7 @@ abstract class VpnDataSource {
     required RoutingProfile routingProfile,
     required List<String> excludedRoutes,
     required VpnConfigurationLogLevel logLevel,
+    required bool killSwitchEnabled,
   });
 
   /// {@template vpn_data_source_delete_configuration}

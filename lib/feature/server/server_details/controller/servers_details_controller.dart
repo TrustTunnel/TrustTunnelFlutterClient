@@ -226,7 +226,8 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
     completionHandler: _onCompleted,
   );
 
-  void submit(void Function(String name) onSaved) => handle(
+  /// Saves the server and passes its name to [onSaved] after a successful write.
+  void submit(ValueChanged<String> onSaved) => handle(
     () async {
       final currentData = state.data;
       final normalizeEndpoint = currentData.subscriptionUrl == null;
@@ -295,9 +296,8 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
     completionHandler: _onCompleted,
   );
 
-  void delete(
-    void Function(String name) onDeleted,
-  ) => handle(
+  /// Deletes the server and passes its name to [onDeleted] after a successful write.
+  void delete(ValueChanged<String> onDeleted) => handle(
     () async {
       setState(
         ServerDetailsState.loading(
@@ -308,8 +308,11 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
         ),
       );
 
+      final name = state.data.name;
       await _repository.removeServer(serverId: _serverId!);
       _onServersChanged();
+      // Selection and VPN cleanup must run even if the form has closed.
+      onDeleted(name);
       if (isDisposed) {
         return;
       }
@@ -321,10 +324,6 @@ final class ServerDetailsController extends BaseStateController<ServerDetailsSta
           fieldErrors: state.fieldErrors,
           routingProfiles: state.routingProfiles,
         ),
-      );
-
-      onDeleted(
-        state.data.name,
       );
     },
     errorHandler: _onError,

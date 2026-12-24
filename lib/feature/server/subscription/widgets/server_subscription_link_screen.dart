@@ -42,17 +42,9 @@ class _ServerSubscriptionLinkScreenState extends State<ServerSubscriptionLinkScr
   Widget build(BuildContext context) => ServerSubscriptionLinkScope(
     initialSubscriptionData: widget.initialSubscriptionData,
     onResult: (result) {
-      if (!context.mounted) {
-        return;
-      }
-
-      if (ModalRoute.of(context)?.isCurrent ?? false) {
+      if (context.mounted && ModalRoute.isCurrentOf(context) == true) {
         context.pop(result: result);
-
-        return;
       }
-
-      Navigator.of(context).pop(result);
     },
     child: ValueListenableBuilder<String?>(
       valueListenable: _stackIndexNotifier,

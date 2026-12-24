@@ -1,0 +1,297 @@
+{
+  "@@locale": "da",
+  "windowMinimize": "Minimér",
+  "windowMaximize": "Maksimér",
+  "windowRestore": "Gendan",
+  "windowClose": "Luk",
+  "servers": "Servere",
+  "routing": "Rutning",
+  "settings": "Indstillinger",
+  "addServer": "Tilføj server",
+  "add": "Tilføj",
+  "editServer": "Redigér server",
+  "serverName": "Servernavn",
+  "username": "Brugernavn",
+  "enterUsername": "Angiv brugernavn",
+  "password": "Adgangskode",
+  "enterPassword": "Angiv adgangskode",
+  "protocol": "Protokol",
+  "advanced": "Avanceret",
+  "tlsFingerprint": "TLS-fingeraftryk",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
+  "tlsFingerprintSafari": "Safari",
+  "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "Rutningsprofil",
+  "enterDnsServerLabel": "DNS-serveradresser, én pr. linje",
+  "enterDnsServerHint": "IP-adresse, tls://, https://, quic://, h3:// eller sdns://",
+  "enterDnsServerHelper": "Hvis ikke angivet, anvendes 46.243.231.30 (AdGuard DNS Non-filtering)",
+  "enterIpAddressLabel": "Adresse",
+  "enterIpAddressHint": "IPv4/IPv6 eller domæne",
+  "enterIpAddressHelper": "Er port ikke angivet, anvendes 443",
+  "enterDomainLabel": "Domænenavn fra servercertifikat",
+  "enterDomainHint": "Domæne eller IP-adresse",
+  "defaultProfile": "Standardprofil",
+  "newRoutingProfileName": "{number, plural, one {Profil {number}} =0{Profile} other{Profil {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "Opret den første server",
+  "serversEmptyDescription": "Opret en server til sikker og anonym dataoverførsel",
+  "create": "Opret",
+  "save": "Gem",
+  "unknownError": "Ukendt fejl",
+  "nameAlreadyExistError": "Dette navn er allerede i brug",
+  "ipAddressWrongFieldError": "Benyt formatet x.x.x.x eller x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "Benyt et domænenavn eller en IP-adresse",
+  "dnsServersWrongFieldError": "Benyt IP-adresser, tls://, https://, quic://, h3:// eller sdns://",
+  "urlWrongFieldError": "Ugyldig URL, tjek den venligst",
+  "pleaseFillField": "Feltet er obligatorisk",
+  "editProfileName": "Redigér navn",
+  "deleteProfile": "Slet profil",
+  "deleteProfileDialogTitle": "Slet profil?",
+  "addProfile": "Tilføj profil",
+  "enterRulesHint": "Rutningsregler kan være af følgende typer:\n- Domæner på alle niveauer\n- IP-adresse\n- IP-adresse med port\n- IP-adresse med en maske",
+  "changeDefaultRoutingMode": "Skift standardrutning",
+  "deleteAllRules": "Slet alle regler",
+  "deleteAllRulesDialogTitle": "Slet alle regler?",
+  "cancel": "Afbryd",
+  "delete": "Slet",
+  "deleteAllRulesDialogDescription": "Alle regler fra {profileName} slettes",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} slettes",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "Al trafik vil som standard blive rutet i henhold til denne regel",
+  "discardChanges": "Kassér ændringer",
+  "discardChangesDialogTitle": "Kassér ændringer?",
+  "discardChangesDialogDescription": "Sikker på, at alle undtagelse skal kasseres?",
+  "about": "Om",
+  "connectionLog": "Forbindelseslog",
+  "excludedRoutes": "Undtagne ruter",
+  "github": "GitHub",
+  "typeSomething": "Skriv noget",
+  "deleteServerDialogTitle": "Slet server?",
+  "deleteServerDescription": "Serveren <b>{serverName}</b> slettes",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "Serveren <b>{serverName}</b> slettet",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "Profilen <b>{profileName}</b> slettet",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changesSavedSnackbar": "Ændringer gemt",
+  "serverCreatedSnackbar": "Serveren <b>{serverName}</b> oprettet",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "Profilen <b>{profileName}</b> oprettet",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "Alle regler slettet",
+  "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "Omgå",
+  "vpn": "VPN",
+  "profileNameLabel": "Profilnavn",
+  "customSniLabel": "Tilpasset SNI",
+  "customSniHint": "eksempel.dk",
+  "customSniWrongFieldError": "Brug formatet example.com",
+  "tlsAuthenticationType": "TLS-godkendelsestype",
+  "tlsAuthenticationClientRandom": "Client Random",
+  "tlsAuthenticationClientRandomAuthKey": "Client Random-godkendelsesnøgle",
+  "clientRandomAuthKeyLabel": "Client Random Auth Key, hex-sekvens",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Maks. 64 tegn",
+  "clientRandomAuthKeySlashError": "Godkendelsesnøgle understøtter ikke værdier med “/”",
+  "clientRandomLabel": "Client Random, hex-sekvens",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Maks. 64 tegn",
+  "pemLabel": "Selvsigneret certifikat, PEM-fil",
+  "importHint": "Importér",
+  "ipv6Label": "Tillad IPv6-forbindelser via serveren",
+  "tlsOutOfBoundsError": "Maske og værdi skal have samme længde",
+  "tlsWrongFieldError": "Hex-sekvens tillader kun tegnene 0-9, a-f",
+  "tlsWrongValueError": "Værdien skal have et lige antal tegn",
+  "tlsWrongMaskError": "Maske og værdi skal have et lige antal tegn",
+  "somethingWentWrongSnackbar": "Noget gik galt. Forsøg igen senere",
+  "appLogging": "App-logning",
+  "downloadAppLogs": "Eksportere app-logfiler og systeminfo",
+  "loggingLevel": "Logningsniveau",
+  "loggingLevelBasic": "Standard",
+  "loggingLevelDetailed": "Fejlfinding",
+  "loggingLevelDetailedDescription": "Logger ekstra hændelser. Anvendes til problemdiagnosticering",
+  "sensitiveData": "Sensitive data",
+  "sensitiveDataExcluded": "Strippet",
+  "sensitiveDataExcludedDescription": "Sensitive data logges ikke",
+  "sensitiveDataIncluded": "Inkluderet",
+  "sensitiveDataIncludedDescription": "Logfiler kan indeholde sensitive data. Adgangskoder og serveradgangslinks logges aldrig",
+  "changeSensitiveDataLoggingDialogTitle": "Logfilerne kan indeholde sensitive data",
+  "changeSensitiveDataLoggingDialogDescription": "Det anbefales at slette app-logfiler for at fjerne alle sensitive data, før der skiftes til Strippet",
+  "continueAnyway": "Fortsæt alligevel",
+  "deleteLogs": "Slet logfiler",
+  "share": "Del",
+  "exportCanceledSnackbar": "Eksport afbrudt",
+  "deleteAppLogs": "Slet app-logfiler",
+  "deleteAppLogsDialogTitle": "Slet app-logfiler?",
+  "deleteAppLogsDialogDescription": "App-logfiler ryddes. Dette sletter ikke app-indstillingerne eller forbindelsesloggen",
+  "appLogsDeletedSnackbar": "App-logfiler slettet",
+  "appLogsExportedSnackbar": "App-logfiler eksporteret",
+  "exportingLogs": "Eksporterer logger…",
+  "connectionLogEmptyTitle": "Ingen forbindelser endnu",
+  "connectionLogEmptyDescription": "Forbindelsesloggen viser, hvor trafikken går hen, og hvordan den rutes. Opret forbindelse til serveren og åbn et websted for at tilføje den første post",
+  "exitDialogTitle": "Afslut TrustTunnel?",
+  "exitDialogDescription": "Dette afbryder forbindelse til den aktive server",
+  "quit": "Afslut",
+  "dontQuit": "Afslut ikke",
+  "trayStatus": "Status: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "trayStatusConnected": "Forbundet",
+  "trayStatusConnecting": "Forbinder…",
+  "trayStatusDisconnected": "Afbrudt",
+  "connect": "Forbind",
+  "disconnect": "Afbryd",
+  "connectTo": "Forbind til",
+  "logging": "Logning",
+  "otherServers": "Andre servere",
+  "trayOpenApp": "Åbn {appName}",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "Afslut {appName}",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "Opstart og tilslutning",
+  "launch": "Start",
+  "launchAppAtSystemLogin": "Start app ved systemlogin",
+  "openHomeScreenAutomatically": "Åbn startskærm automatisk",
+  "connection": "Forbindelse",
+  "autoConnectOnAppLaunch": "Forbind automatisk ved appstart",
+  "autoConnectNoServersAdded": "Ingen servere tilføjet. Tilføj en server for at anvende indstillingen",
+  "copyLink": "Kopiér link",
+  "duplicate": "Dublér",
+  "serverLinkCopied": "Serverlink kopieret",
+  "serverDuplicated": "Server dubleret",
+  "edit": "Redigér",
+  "serverCopyNumberedName": "{name} {number, plural, one {(kopi {number})} =0{(copy)} other{(kopii {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "App-version",
+  "checkForUpdates": "Søg efter opdateringer",
+  "checkingForUpdates": "Søger efter opdateringer…",
+  "upToDate": "Alt er opdateret",
+  "updateVersionAvailable": "Version {version} er tilgængelig",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel afbryder forbindelsen til den aktive server og genstarter for at installere opdateringen",
+  "updateAction": "Opdatér",
+  "downloadingUpdate": "Downloader version {version}…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "Kunne ikke søge efter opdateringer",
+  "updateDownloadError": "Opdateringen kunne ikke downloades",
+  "updateDownloadErrorDescription": "Tjek internetforbindelsen, og forsøg igen",
+  "updateDamagedError": "Opdateringsfilen er beskadiget",
+  "updatePermissionError": "Windows behøver tilladelse til at installere opdateringen",
+  "updatePermissionErrorDescription": "Klik på Ja, når der anmodes om at tillade ændringer",
+  "updateInstallError": "Opdateringen kunne ikke installeres",
+  "updatedToVersion": "Opdateret til version {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Opdatering tilgængelig",
+  "tryAgain": "Forsøg igen",
+  "general": "Generelt"
+}

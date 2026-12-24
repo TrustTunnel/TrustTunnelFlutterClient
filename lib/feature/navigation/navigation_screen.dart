@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:trusttunnel/common/extensions/context_extensions.dart';
 import 'package:trusttunnel/common/localization/localization.dart';
 import 'package:trusttunnel/common/logging/observers/logging_navigator_observer.dart';
@@ -22,9 +21,9 @@ import 'package:trusttunnel/feature/settings/app_version_and_updating/widgets/sc
 import 'package:trusttunnel/feature/settings/logs_manager/widgets/scope/logs_manager_scope.dart';
 import 'package:trusttunnel/feature/settings/query_log/widgets/query_log_screen.dart';
 import 'package:trusttunnel/feature/settings/settings/settings_screen.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
 import 'package:trusttunnel/feature/tray_menu/widgets/tray_menu_scope.dart';
 import 'package:trusttunnel/feature/vpn/widgets/vpn_scope.dart';
-import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
 
 class NavigationScreen extends StatefulWidget {
   const NavigationScreen({super.key});
@@ -75,15 +74,15 @@ class _NavigationScreenState extends State<NavigationScreen> {
     final fetchedDeepLink = DeepLinkScope.of(context).deepLinkData;
     if (_deepLinkData != fetchedDeepLink) {
       _deepLinkData = fetchedDeepLink;
-      if (_deepLinkData != null) {
-        _navigatorKey.currentState?.popUntil((f) => f.isFirst);
-        unawaited(
-          _setTabRoute(
-            0,
-            deepLinkData: _deepLinkData,
-            force: true,
-          ),
-        );
+      if (fetchedDeepLink != null) {
+        // A stack reset can change the root navigator above this widget.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _deepLinkData != fetchedDeepLink) {
+            return;
+          }
+
+          unawaited(_setTabRoute(0, deepLinkData: fetchedDeepLink));
+        });
       }
     }
   }
@@ -91,7 +90,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
   @override
   Widget build(BuildContext context) => LogsManagerScope(
     child: TrayMenuScope(
-      onRouteRequested: _openRouteFromTray,
+      onRouteRequested: _setRoute,
       child: ColoredBox(
         color: context.colors.background,
         child: SafeArea(
@@ -112,7 +111,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
                           valueListenable: _selectedTabNotifier,
                           builder: (context, index, _) => CustomNavigationRail(
                             selectedIndex: index,
-                            onUpdatePressed: () => _openRouteFromTray(AppRoutes.appVersion),
+                            onUpdatePressed: () => _setRoute(AppRoutes.appVersion),
                             onDestinationSelected: _onDestinationSelected,
                             destinations: NavigationUtils.getNavigationRailDestinations(context),
                           ),
@@ -160,34 +159,35 @@ class _NavigationScreenState extends State<NavigationScreen> {
       return;
     }
 
-    context.showInfoSnackBar(message: context.ln.somethingWentWrongSnackbar);
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.navigation,
+      message: context.ln.somethingWentWrongSnackbar,
+    );
   }
 
-  Widget _getContent() => ScaffoldMessenger(
-    child: AppUpdateNotificationListener(
-      child: Scaffold(
-        backgroundColor: context.colors.backgroundSystem,
-        body: NavigatorPopHandler(
-          onPopWithResult: (_) => _navigatorKey.currentState!.maybePop(),
-          child: Navigator(
-            key: _navigatorKey,
-            observers: [
-              _loggingNavigatorObserver,
-              _routeObserver,
-            ],
-            onGenerateInitialRoutes: (_, _) => [
-              PageRouteBuilder(
-                settings: AppRoutes.servers.settings,
-                pageBuilder: (
-                  context,
-                  animation,
-                  secondaryAnimation,
-                ) => const ServersScreen(),
-                transitionDuration: Duration.zero,
-                reverseTransitionDuration: Duration.zero,
-              ),
-            ],
-          ),
+  Widget _getContent() => AppUpdateNotificationListener(
+    child: Scaffold(
+      backgroundColor: context.colors.backgroundSystem,
+      body: NavigatorPopHandler(
+        onPopWithResult: (_) => _navigatorKey.currentState!.maybePop(),
+        child: Navigator(
+          key: _navigatorKey,
+          observers: [
+            _loggingNavigatorObserver,
+            _routeObserver,
+          ],
+          onGenerateInitialRoutes: (_, _) => [
+            PageRouteBuilder(
+              settings: AppRoutes.servers.settings,
+              pageBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+              ) => const ServersScreen(),
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+            ),
+          ],
         ),
       ),
     ),
@@ -216,8 +216,10 @@ class _NavigationScreenState extends State<NavigationScreen> {
     );
   }
 
-  Future<void> _openRouteFromTray(AppRoute route) async {
-    await context.dependencyFactory.appWindowController.showMainWindow();
+  Future<void> _setRoute(AppRoute route) async {
+    if (!mounted) {
+      return;
+    }
 
     switch (route) {
       case AppRoutes.servers:
@@ -273,8 +275,6 @@ class _NavigationScreenState extends State<NavigationScreen> {
           widget: const QueryLogScreen(),
           route: AppRoutes.queryLog,
         );
-      default:
-        return;
     }
   }
 
@@ -283,19 +283,24 @@ class _NavigationScreenState extends State<NavigationScreen> {
     ServerData? deepLinkData,
     bool force = false,
   }) async {
-    final shouldNavigate = force || _selectedTabNotifier.value != selectedIndex || deepLinkData != null;
-    if (!shouldNavigate) {
+    final NavigatorState? navigatorState = _navigatorKey.currentState;
+    if (navigatorState == null) {
       return;
     }
 
-    final navigatorState = _navigatorKey.currentState;
-    if (navigatorState == null) {
+    final bool shouldReplaceRootRoute = force || _selectedTabNotifier.value != selectedIndex || deepLinkData != null;
+    if (!shouldReplaceRootRoute) {
+      if (navigatorState.canPop()) {
+        await navigatorState.maybePop();
+      }
+
       return;
     }
 
     _selectedTabNotifier.value = selectedIndex;
     unawaited(
-      navigatorState.pushAndRemoveUntil(
+      _replaceInnerStack(
+        navigatorState,
         PageRouteBuilder(
           settings: AppRoutes.byNavigationIndex(selectedIndex).settings,
           pageBuilder:
@@ -310,11 +315,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
           transitionDuration: Duration.zero,
           reverseTransitionDuration: Duration.zero,
         ),
-        (_) => false,
       ),
     );
-
-    await SchedulerBinding.instance.endOfFrame;
   }
 
   Future<T?> _pushOnInnerNavigator<T extends Object?>({
@@ -327,21 +329,18 @@ class _NavigationScreenState extends State<NavigationScreen> {
       return null;
     }
 
-    final parentScaffoldMessenger = ScaffoldMessenger.maybeOf(
-      navigatorState.context,
-    );
-
     final MaterialPageRoute<T> pageRoute = MaterialPageRoute<T>(
       settings: route?.settings ?? RouteSettings(name: widget.runtimeType.toString()),
-      builder: (innerContext) => ScaffoldMessengerProvider(
-        value: parentScaffoldMessenger ?? ScaffoldMessenger.of(innerContext),
-        child: widget,
-      ),
+      builder: (_) => widget,
     );
 
-    return clearStack
-        ? navigatorState.pushAndRemoveUntil<T>(pageRoute, (_) => false)
-        : navigatorState.push<T>(pageRoute);
+    return clearStack ? _replaceInnerStack(navigatorState, pageRoute) : navigatorState.push<T>(pageRoute);
+  }
+
+  Future<T?> _replaceInnerStack<T extends Object?>(NavigatorState navigator, Route<T> route) {
+    Navigator.of(context, rootNavigator: true).popUntil((route) => route is! PopupRoute);
+
+    return navigator.pushAndRemoveUntil(route, (_) => false);
   }
 
   @override

@@ -280,7 +280,7 @@
   "updateDownloadError": "Couldn’t download the update",
   "updateDownloadErrorDescription": "Check your Internet connection and try again",
   "updateDamagedError": "The update file is damaged",
-  "updatePermissionError": "Windows needs permission to install the update",
+  "updatePermissionError": "Allow the app to install the update",
   "updatePermissionErrorDescription": "Click Yes when asked to allow changes",
   "updateInstallError": "Couldn’t install the update",
   "updatedToVersion": "Updated to version {version}",
@@ -294,6 +294,18 @@
   "updateAvailable": "Update available",
   "tryAgain": "Try again",
   "general": "General",
+  "language": "Language",
+  "systemLanguage": "System ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "The app is in English because it isn’t translated into your language",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Blocks Internet access if the server connection drops",
   "serverAddFromLink": "From link",
   "serverAddManually": "Manually",
   "serverLinkLabel": "Server link",

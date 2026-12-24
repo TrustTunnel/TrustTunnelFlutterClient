@@ -49,7 +49,7 @@ abstract class ServerDetailsScopeController {
 
   abstract final void Function(ValueChanged<String> onSaved) submit;
 
-  abstract final void Function(ValueChanged<String> onSaved) delete;
+  abstract final void Function(ValueChanged<String> onDeleted) delete;
 
   abstract final void Function() pickPemCertificate;
 

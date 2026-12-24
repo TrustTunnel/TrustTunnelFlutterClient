@@ -16,7 +16,8 @@ import 'package:trusttunnel/feature/server/servers/widget/servers_empty_placehol
 import 'package:trusttunnel/feature/server/subscription/model/server_subscription_link_result.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/server_add_choice_screen.dart';
 import 'package:trusttunnel/feature/server/subscription/widgets/server_subscription_link_screen.dart';
-import 'package:trusttunnel/widgets/common/scaffold_messenger_provider.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/model/app_messenger_aspects.dart';
+import 'package:trusttunnel/feature/snack_bar_messenger/snack_bar_messenger.dart';
 import 'package:trusttunnel/widgets/custom_app_bar.dart';
 import 'package:trusttunnel/widgets/scaffold_wrapper.dart';
 
@@ -33,8 +34,9 @@ class ServersScreenView extends StatefulWidget {
 }
 
 class _ServersScreenViewState extends State<ServersScreenView> {
+  static const _duplicatedSnackBarId = 'server_duplicated_snackbar';
+
   late ServersScopeController _serversScopeController;
-  final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
   bool get canShareServers =>
       defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
@@ -73,8 +75,8 @@ class _ServersScreenViewState extends State<ServersScreenView> {
     final servers = _serversScopeController.servers;
 
     return ScaffoldWrapper(
-      child: ScaffoldMessenger(
-        key: _scaffoldMessengerKey,
+      child: CustomScaffoldMessenger.multi(
+        messengerAspects: {AppMessengerAspects.servers, AppMessengerAspects.navigation},
         child: Builder(
           builder: (context) => Scaffold(
             appBar: CustomAppBar(
@@ -155,7 +157,10 @@ class _ServersScreenViewState extends State<ServersScreenView> {
       case ImportedServerConfigurationResult(:final data):
         await _pushServerDetailsScreen(context, preloadedData: data);
       case AddedSubscriptionServerResult(:final name):
-        context.showInfoSnackBar(message: context.ln.subscriptionServerAdded(name));
+        context.showInfoSnackBar(
+          messengerAspect: AppMessengerAspects.servers,
+          message: context.ln.subscriptionServerAdded(name),
+        );
       case null:
         break;
     }
@@ -177,10 +182,7 @@ class _ServersScreenViewState extends State<ServersScreenView> {
     }
 
     await context.push(
-      ScaffoldMessengerProvider(
-        value: _scaffoldMessengerKey.currentState ?? ScaffoldMessenger.of(context),
-        child: serverDetailsScreen,
-      ),
+      serverDetailsScreen,
       route: AppRoutes.serverDetails,
     );
   }
@@ -193,7 +195,10 @@ class _ServersScreenViewState extends State<ServersScreenView> {
             return;
           }
 
-          context.showInfoSnackBar(message: context.ln.serverLinkCopied);
+          context.showInfoSnackBar(
+            messengerAspect: AppMessengerAspects.servers,
+            message: context.ln.serverLinkCopied,
+          );
         },
         onError: () => _showOperationError(context),
       );
@@ -215,7 +220,9 @@ class _ServersScreenViewState extends State<ServersScreenView> {
       }
 
       context.showInfoSnackBar(
+        messengerAspect: AppMessengerAspects.servers,
         message: context.ln.serverDuplicated,
+        snackBarId: _duplicatedSnackBarId,
         trailingActions: [
           TextButton(
             onPressed: () {
@@ -223,7 +230,10 @@ class _ServersScreenViewState extends State<ServersScreenView> {
                 return;
               }
 
-              context.closeCurrentSnackBar();
+              context.hideSnackBar(
+                messengerAspect: AppMessengerAspects.servers,
+                snackBarId: _duplicatedSnackBarId,
+              );
               _pushServerDetailsScreen(context, serverId: duplicate.id);
             },
             child: Text(
@@ -244,6 +254,9 @@ class _ServersScreenViewState extends State<ServersScreenView> {
       return;
     }
 
-    context.showInfoSnackBar(message: context.ln.somethingWentWrongSnackbar);
+    context.showInfoSnackBar(
+      messengerAspect: AppMessengerAspects.servers,
+      message: context.ln.somethingWentWrongSnackbar,
+    );
   }
 }

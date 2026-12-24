@@ -1,0 +1,297 @@
+{
+  "@@locale": "id",
+  "windowMinimize": "Minimalkan",
+  "windowMaximize": "Maksimalkan",
+  "windowRestore": "Memulihkan",
+  "windowClose": "Tutup",
+  "servers": "Server",
+  "routing": "Perutean",
+  "settings": "Pengaturan",
+  "addServer": "Tambahkan server",
+  "add": "Tambahkan",
+  "editServer": "Edit server",
+  "serverName": "Nama server",
+  "username": "Nama pengguna",
+  "enterUsername": "Masukkan nama pengguna",
+  "password": "Kata sandi",
+  "enterPassword": "Masukkan sandi",
+  "protocol": "Protokol",
+  "advanced": "Lanjutan",
+  "tlsFingerprint": "Sidik jari TLS",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
+  "tlsFingerprintSafari": "Safari",
+  "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "Profil pengalihan",
+  "enterDnsServerLabel": "Alamat server DNS, satu per baris",
+  "enterDnsServerHint": "Alamat IP, tls://, https://, quic://, h3://, atau sdns://",
+  "enterDnsServerHelper": "Jika tidak ditentukan, 46.243.231.30 (AdGuard DNS Tanpa pemfilteran) digunakan",
+  "enterIpAddressLabel": "Alamat",
+  "enterIpAddressHint": "IPv4/IPv6 atau domain",
+  "enterIpAddressHelper": "Jika port tidak diatur, 443 digunakan",
+  "enterDomainLabel": "Nama domain dari sertifikat server",
+  "enterDomainHint": "Domain atau alamat IP",
+  "defaultProfile": "Profil standar",
+  "newRoutingProfileName": "{number, plural, =0{Profil} other{Profil {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "Buat server pertama Anda",
+  "serversEmptyDescription": "Buat server untuk transfer data yang aman dan anonim",
+  "create": "Buat",
+  "save": "Simpan",
+  "unknownError": "Kesalahan tidak dikenal",
+  "nameAlreadyExistError": "Nama ini sudah digunakan",
+  "ipAddressWrongFieldError": "Gunakan format x.x.x.x atau x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "Gunakan nama domain atau alamat IP",
+  "dnsServersWrongFieldError": "Gunakan alamat IP, tls://, https://, quic://, h3:// atau sdns://",
+  "urlWrongFieldError": "Mohon periksa URL: sepertinya salah",
+  "pleaseFillField": "Silakan isi kolom ini",
+  "editProfileName": "Edit nama",
+  "deleteProfile": "Hapus profil",
+  "deleteProfileDialogTitle": "Hapus profil?",
+  "addProfile": "Tambahkan profil",
+  "enterRulesHint": "Aturan perutean dapat berupa jenis-jenis berikut:\n- Domain tingkat apa pun\n- Alamat IP\n- Alamat IP dengan port\n- Alamat IP dengan mask",
+  "changeDefaultRoutingMode": "Ubah perutean bawaan",
+  "deleteAllRules": "Hapus semua aturan",
+  "deleteAllRulesDialogTitle": "Hapus semua aturan?",
+  "cancel": "Batal",
+  "delete": "Hapus",
+  "deleteAllRulesDialogDescription": "Semua aturan dari {profileName} akan dihapus",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} akan dihapus",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "Semua lalu lintas akan diarahkan secara default sesuai dengan aturan ini",
+  "discardChanges": "Buang perubahan",
+  "discardChangesDialogTitle": "Buang perubahan?",
+  "discardChangesDialogDescription": "Apakah Anda yakin ingin membuang semua perubahan?",
+  "about": "Tentang",
+  "connectionLog": "Catatan koneksi",
+  "excludedRoutes": "Rute yang dikecualikan",
+  "github": "GitHub",
+  "typeSomething": "Ketik sesuatu",
+  "deleteServerDialogTitle": "Hapus server?",
+  "deleteServerDescription": "Server <b>{serverName}</b> akan dihapus",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "Server <b>{serverName}</b> dihapus",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "Profil <b>{profileName}</b> dihapus",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changesSavedSnackbar": "Perubahan disimpan",
+  "serverCreatedSnackbar": "Server <b>{serverName}</b> dibuat",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "Profil <b>{profileName}</b> dibuat",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "Semua aturan dihapus",
+  "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "Lewati",
+  "vpn": "VPN",
+  "profileNameLabel": "Nama profil",
+  "customSniLabel": "SNI kustom",
+  "customSniHint": "example.com",
+  "customSniWrongFieldError": "Gunakan format example.com",
+  "tlsAuthenticationType": "Jenis autentikasi TLS",
+  "tlsAuthenticationClientRandom": "Klien Acak",
+  "tlsAuthenticationClientRandomAuthKey": "Kunci otentikasi acak klien",
+  "clientRandomAuthKeyLabel": "Kunci otentikasi acak klien, urutan heksadesimal",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Panjang maksimal — 64 karakter",
+  "clientRandomAuthKeySlashError": "Kunci autentikasi tidak mendukung nilai dengan “/”",
+  "clientRandomLabel": "Client Random, urutan heksadesimal",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Panjang maksimal — 64 karakter",
+  "pemLabel": "Sertifikat yang ditandatangani sendiri, berkas PEM",
+  "importHint": "Impor",
+  "ipv6Label": "Izinkan koneksi IPv6 melalui server",
+  "tlsOutOfBoundsError": "Mask dan nilai harus memiliki panjang yang sama",
+  "tlsWrongFieldError": "Urutan heksadesimal hanya mengizinkan karakter 0-9, a-f",
+  "tlsWrongValueError": "Nilai harus memiliki jumlah karakter genap",
+  "tlsWrongMaskError": "Mask dan nilai harus memiliki jumlah karakter genap",
+  "somethingWentWrongSnackbar": "Terjadi kesalahan. Silakan coba lagi nanti",
+  "appLogging": "Log aplikasi",
+  "downloadAppLogs": "Ekspor log aplikasi dan informasi sistem",
+  "loggingLevel": "Tingkat pencatatan",
+  "loggingLevelBasic": "Standar",
+  "loggingLevelDetailed": "Debug",
+  "loggingLevelDetailedDescription": "Mencatat peristiwa tambahan. Digunakan untuk mendiagnosis masalah",
+  "sensitiveData": "Data sensitif",
+  "sensitiveDataExcluded": "Dihapus",
+  "sensitiveDataExcludedDescription": "Data sensitif tidak dicatat",
+  "sensitiveDataIncluded": "Termasuk",
+  "sensitiveDataIncludedDescription": "Log dapat berisi data sensitif. Kata sandi dan tautan akses server tidak pernah dicatat",
+  "changeSensitiveDataLoggingDialogTitle": "Log Anda mungkin berisi data sensitif",
+  "changeSensitiveDataLoggingDialogDescription": "Kami menyarankan untuk menghapus log aplikasi guna membersihkan data sensitif sebelum beralih ke opsi Dihapus",
+  "continueAnyway": "Tetap lanjutkan",
+  "deleteLogs": "Hapus log",
+  "share": "Bagikan",
+  "exportCanceledSnackbar": "Ekspor dibatalkan",
+  "deleteAppLogs": "Hapus log aplikasi",
+  "deleteAppLogsDialogTitle": "Hapus log aplikasi?",
+  "deleteAppLogsDialogDescription": "Log aplikasi akan dibersihkan. Ini tidak akan menghapus pengaturan aplikasi atau catatan koneksi Anda",
+  "appLogsDeletedSnackbar": "Log aplikasi dihapus",
+  "appLogsExportedSnackbar": "Log aplikasi diekspor",
+  "exportingLogs": "Mengekspor catatan…",
+  "connectionLogEmptyTitle": "Belum ada koneksi",
+  "connectionLogEmptyDescription": "Catatan koneksi menampilkan ke mana lalu lintas Anda pergi dan bagaimana lalu lintas tersebut dirutekan. Sambungkan ke server Anda dan buka situs web untuk menambahkan catatan pertama",
+  "exitDialogTitle": "Keluar dari TrustTunnel?",
+  "exitDialogDescription": "Ini akan memutuskan sambungan Anda dari server aktif",
+  "quit": "Keluar",
+  "dontQuit": "Jangan keluar",
+  "trayStatus": "Status: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "trayStatusConnected": "Terhubung",
+  "trayStatusConnecting": "Menyambung…",
+  "trayStatusDisconnected": "Terputus",
+  "connect": "Sambung",
+  "disconnect": "Putuskan",
+  "connectTo": "Sambung ke",
+  "logging": "Catatan",
+  "otherServers": "Server lainnya",
+  "trayOpenApp": "Buka {appName}",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "Keluar dari {appName}",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "Jalankan dan koneksi",
+  "launch": "Jalankan",
+  "launchAppAtSystemLogin": "Jalankan aplikasi saat masuk sistem",
+  "openHomeScreenAutomatically": "Buka layar Beranda secara otomatis",
+  "connection": "Koneksi",
+  "autoConnectOnAppLaunch": "Sambung otomatis saat menjalankan aplikasi",
+  "autoConnectNoServersAdded": "Tidak ada server yang ditambahkan. Untuk menerapkan pengaturan, tambahkan server",
+  "copyLink": "Salin tautan",
+  "duplicate": "Duplikat",
+  "serverLinkCopied": "Tautan server disalin",
+  "serverDuplicated": "Duplikasi server",
+  "edit": "Edit",
+  "serverCopyNumberedName": "{name} {number, plural, =0{(salin)} other{(salin {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "Versi aplikasi",
+  "checkForUpdates": "Cek pembaruan",
+  "checkingForUpdates": "Memeriksa pembaruan…",
+  "upToDate": "Anda sudah terbaru",
+  "updateVersionAvailable": "Versi {version} tersedia",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel akan memutuskan sambungan dari server aktif dan memulai ulang untuk memasang pembaruan",
+  "updateAction": "Perbarui",
+  "downloadingUpdate": "Mengunduh versi {version}…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "Tidak dapat memeriksa pembaruan",
+  "updateDownloadError": "Tidak dapat mengunduh pembaruan",
+  "updateDownloadErrorDescription": "Periksa koneksi internet Anda dan coba lagi",
+  "updateDamagedError": "Berkas pembaruan rusak",
+  "updatePermissionError": "Windows memerlukan izin untuk memasang pembaruan",
+  "updatePermissionErrorDescription": "Klik Ya saat diminta untuk mengizinkan perubahan",
+  "updateInstallError": "Tidak dapat memasang pembaruan",
+  "updatedToVersion": "Diperbarui ke versi {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Pembaruan tersedia",
+  "tryAgain": "Coba lagi",
+  "general": "General"
+}

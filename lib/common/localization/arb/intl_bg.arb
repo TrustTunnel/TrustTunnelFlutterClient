@@ -1,0 +1,297 @@
+{
+  "@@locale": "bg",
+  "windowMinimize": "Минимизиране",
+  "windowMaximize": "Максимизиране",
+  "windowRestore": "Възстановяване",
+  "windowClose": "Затваряне",
+  "servers": "Сървъри",
+  "routing": "Маршрутизиране",
+  "settings": "Настройки",
+  "addServer": "Добавяне на сървър",
+  "add": "Добавяне",
+  "editServer": "Редактиране на сървъра",
+  "serverName": "Име на сървъра",
+  "username": "Потребителско име",
+  "enterUsername": "Въведете потребителско име",
+  "password": "Парола",
+  "enterPassword": "Въведете парола",
+  "protocol": "Протокол",
+  "advanced": "Разширени",
+  "tlsFingerprint": "TLS отпечатък",
+  "tlsFingerprintChrome": "Chrome",
+  "tlsFingerprintChromeCanary": "Chrome Canary",
+  "tlsFingerprintSafari": "Safari",
+  "tlsFingerprintFirefox": "Firefox",
+  "tlsFingerprintOkHttp": "OkHttp",
+  "tlsFingerprintOpenSsl": "OpenSSL",
+  "tlsFingerprintBoringSsl": "BoringSSL",
+  "routingProfile": "Профил за маршрутизиране",
+  "enterDnsServerLabel": "Адреси на DNS сървъри, по един на ред",
+  "enterDnsServerHint": "IP адрес, tls://, https://, quic://, h3:// или sdns://",
+  "enterDnsServerHelper": "Ако не е посочен, се използва 46.243.231.30 (AdGuard DNS без филтриране)",
+  "enterIpAddressLabel": "Адрес",
+  "enterIpAddressHint": "IPv4/IPv6 или домейн",
+  "enterIpAddressHelper": "Ако не е посочен порт, се използва 443",
+  "enterDomainLabel": "Име на домейна от сертификата на сървъра",
+  "enterDomainHint": "Домейн или IP адрес",
+  "defaultProfile": "Профил по подразбиране",
+  "newRoutingProfileName": "{number, plural, =0{Профил} other{Профил {number}}}",
+  "@newRoutingProfileName": {
+    "description": "Suggested name for a new routing profile. Zero uses the unnumbered name. Include the number in all numbered names.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serversEmptyTitle": "Създайте първия си сървър",
+  "serversEmptyDescription": "Създайте сървър за сигурно и анонимно прехвърляне на данни",
+  "create": "Създайте",
+  "save": "Запазване",
+  "unknownError": "Неизвестна грешка",
+  "nameAlreadyExistError": "Това име вече се използва",
+  "ipAddressWrongFieldError": "Използвайте формат x.x.x.x или x:x:x:x:x:x:x:x",
+  "domainWrongFieldError": "Използвайте име на домейн или IP адрес",
+  "dnsServersWrongFieldError": "Използвайте IP адреси, tls://, https://, quic://, h3:// или sdns://",
+  "urlWrongFieldError": "Проверете URL адреса: изглежда неправилен",
+  "pleaseFillField": "Моля, попълнете това поле",
+  "editProfileName": "Редактиране на името",
+  "deleteProfile": "Изтриване на профила",
+  "deleteProfileDialogTitle": "Да се изтрие ли профилът?",
+  "addProfile": "Добавяне на профил",
+  "enterRulesHint": "Правилата за маршрутизиране могат да бъдат от следните типове:\n- Домейни от всяко ниво\n- IP адрес\n- IP адрес с порт\n- IP адрес с маска",
+  "changeDefaultRoutingMode": "Промяна на маршрутизирането по подразбиране",
+  "deleteAllRules": "Изтриване на всички правила",
+  "deleteAllRulesDialogTitle": "Да се изтрият ли всички правила?",
+  "cancel": "Отказ",
+  "delete": "Изтриване",
+  "deleteAllRulesDialogDescription": "Всички правила от {profileName} ще бъдат изтрити",
+  "@deleteAllRulesDialogDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileDescription": "{profileName} ще бъде изтрит",
+  "@deleteProfileDescription": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDefaultRoutingModeDialogDescription": "По подразбиране целият трафик ще се маршрутизира според това правило",
+  "discardChanges": "Отхвърляне на промените",
+  "discardChangesDialogTitle": "Да се отхвърлят ли промените?",
+  "discardChangesDialogDescription": "Сигурни ли сте, че искате да отхвърлите всички промени?",
+  "about": "Относно",
+  "connectionLog": "Дневник на връзките",
+  "excludedRoutes": "Изключени маршрути",
+  "github": "GitHub",
+  "typeSomething": "Въведете текст",
+  "deleteServerDialogTitle": "Да се изтрие ли сървърът?",
+  "deleteServerDescription": "Сървърът <b>{serverName}</b> ще бъде изтрит",
+  "@deleteServerDescription": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDeletedSnackbar": "Сървърът <b>{serverName}</b> е изтрит",
+  "@serverDeletedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeletedSnackbar": "Профилът <b>{profileName}</b> е изтрит",
+  "@profileDeletedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "changesSavedSnackbar": "Промените са запазени",
+  "serverCreatedSnackbar": "Сървърът <b>{serverName}</b> е създаден",
+  "@serverCreatedSnackbar": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreatedSnackbar": "Профилът <b>{profileName}</b> е създаден",
+  "@profileCreatedSnackbar": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "allRulesDeleted": "Всички правила са изтрити",
+  "quic": "QUIC",
+  "http2": "HTTP/2",
+  "bypass": "Заобикаляне",
+  "vpn": "VPN",
+  "profileNameLabel": "Име на профила",
+  "customSniLabel": "Персонализиран SNI",
+  "customSniHint": "example.com",
+  "customSniWrongFieldError": "Използвайте формат example.com",
+  "tlsAuthenticationType": "Тип на TLS удостоверяване",
+  "tlsAuthenticationClientRandom": "Client Random",
+  "tlsAuthenticationClientRandomAuthKey": "Ключ за удостоверяване Client Random",
+  "clientRandomAuthKeyLabel": "Ключ за удостоверяване Client Random, шестнадесетична последователност",
+  "clientRandomAuthKeyHint": "abcdef",
+  "clientRandomAuthKeyHelper": "Максимална дължина — 64 знака",
+  "clientRandomAuthKeySlashError": "Ключът за удостоверяване не поддържа стойности с „/“",
+  "clientRandomLabel": "Client Random, шестнадесетична последователност",
+  "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
+  "clientRandomHelper": "Максимална дължина — 64 знака",
+  "pemLabel": "Самоподписан сертификат, PEM файл",
+  "importHint": "Импортиране",
+  "ipv6Label": "Разрешаване на IPv6 връзки през сървъра",
+  "tlsOutOfBoundsError": "Маската и стойността трябва да са с еднаква дължина",
+  "tlsWrongFieldError": "Шестнадесетичната последователност допуска само знаците 0-9 и a-f",
+  "tlsWrongValueError": "Стойността трябва да съдържа четен брой знаци",
+  "tlsWrongMaskError": "Маската и стойността трябва да съдържат четен брой знаци",
+  "somethingWentWrongSnackbar": "Възникна проблем. Опитайте отново по-късно",
+  "appLogging": "Регистриране на събитията в приложението",
+  "downloadAppLogs": "Експортиране на дневниците на приложението и системната информация",
+  "loggingLevel": "Ниво на регистриране",
+  "loggingLevelBasic": "По подразбиране",
+  "loggingLevelDetailed": "Отстраняване на грешки",
+  "loggingLevelDetailedDescription": "Записва допълнителни събития. Използва се за диагностициране на проблеми",
+  "sensitiveData": "Чувствителни данни",
+  "sensitiveDataExcluded": "Премахнати",
+  "sensitiveDataExcludedDescription": "Чувствителните данни не се записват",
+  "sensitiveDataIncluded": "Включени",
+  "sensitiveDataIncludedDescription": "Дневниците може да съдържат чувствителни данни. Паролите и връзките за достъп до сървъри никога не се записват",
+  "changeSensitiveDataLoggingDialogTitle": "Дневниците ви може да съдържат чувствителни данни",
+  "changeSensitiveDataLoggingDialogDescription": "Препоръчваме да изтриете дневниците на приложението, за да премахнете чувствителните данни, преди да превключите на „Премахнати“",
+  "continueAnyway": "Продължаване въпреки това",
+  "deleteLogs": "Изтриване на дневниците",
+  "share": "Споделяне",
+  "exportCanceledSnackbar": "Експортирането е отменено",
+  "deleteAppLogs": "Изтриване на дневниците на приложението",
+  "deleteAppLogsDialogTitle": "Да се изтрият ли дневниците на приложението?",
+  "deleteAppLogsDialogDescription": "Дневниците на приложението ще бъдат изчистени. Това няма да изтрие настройките на приложението или дневника на връзките",
+  "appLogsDeletedSnackbar": "Дневниците на приложението са изтрити",
+  "appLogsExportedSnackbar": "Дневниците на приложението са експортирани",
+  "exportingLogs": "Експортиране на дневниците…",
+  "connectionLogEmptyTitle": "Все още няма връзки",
+  "connectionLogEmptyDescription": "Дневникът на връзките показва накъде отива трафикът ви и как се маршрутизира. Свържете се със сървъра си и отворете уебсайт, за да добавите първия запис",
+  "exitDialogTitle": "Изход от TrustTunnel?",
+  "exitDialogDescription": "Това ще прекъсне връзката ви с активния сървър",
+  "quit": "Изход",
+  "dontQuit": "Не излизай",
+  "trayStatus": "Състояние: {status}",
+  "@trayStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "trayStatusConnected": "Свързан",
+  "trayStatusConnecting": "Свързване…",
+  "trayStatusDisconnected": "Връзката е прекъсната",
+  "connect": "Свържи",
+  "disconnect": "Прекъсване на връзката",
+  "connectTo": "Свързване с",
+  "logging": "Дневници",
+  "otherServers": "Други сървъри",
+  "trayOpenApp": "Отваряне на {appName}",
+  "@trayOpenApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayQuitApp": "Изход от {appName}",
+  "@trayQuitApp": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "launchAndConnection": "Стартиране и свързване",
+  "launch": "Стартиране",
+  "launchAppAtSystemLogin": "Стартиране на приложението при влизане в системата",
+  "openHomeScreenAutomatically": "Автоматично отваряне на началния екран",
+  "connection": "Връзка",
+  "autoConnectOnAppLaunch": "Автоматично свързване при стартиране на приложението",
+  "autoConnectNoServersAdded": "Няма добавени сървъри. За да приложите настройката, добавете сървър",
+  "copyLink": "Копирай връзка",
+  "duplicate": "Дублиране",
+  "serverLinkCopied": "Връзката към сървъра е копирана",
+  "serverDuplicated": "Сървърът е дублиран",
+  "edit": "Редактиране",
+  "serverCopyNumberedName": "{name} {number, plural, =0{(копие)} other{(копие {number})}}",
+  "@serverCopyNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNumberedName": "{name} {number}",
+  "@serverNumberedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appVersion": "Версия на приложението",
+  "checkForUpdates": "Проверка за актуализации",
+  "checkingForUpdates": "Проверка за актуализации…",
+  "upToDate": "Всичко е актуално",
+  "updateVersionAvailable": "Налична е версия {version}",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConnectionWarning": "TrustTunnel ще прекъсне връзката с активния сървър и ще се рестартира, за да инсталира актуализацията",
+  "updateAction": "Обнови",
+  "downloadingUpdate": "Изтегляне на версия {version}…",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckError": "Неуспешна проверка за актуализации",
+  "updateDownloadError": "Неуспешно изтегляне на актуализацията",
+  "updateDownloadErrorDescription": "Проверете интернет връзката си и опитайте отново",
+  "updateDamagedError": "Файлът на актуализацията е повреден",
+  "updatePermissionError": "Windows се нуждае от разрешение, за да инсталира актуализацията",
+  "updatePermissionErrorDescription": "Щракнете върху „Да“, когато бъдете попитани дали разрешавате промените",
+  "updateInstallError": "Неуспешно инсталиране на актуализацията",
+  "updatedToVersion": "Актуализирано до версия {version}",
+  "@updatedToVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Налична актуализация",
+  "tryAgain": "Опитай пак",
+  "general": "Общи"
+}

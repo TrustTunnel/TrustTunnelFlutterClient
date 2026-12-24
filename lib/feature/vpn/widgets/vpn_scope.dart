@@ -15,6 +15,7 @@ import 'package:trusttunnel/feature/server/servers/widget/scope/servers_scope.da
 import 'package:trusttunnel/feature/server/subscription/widgets/scope/subscription_apply_scope.dart';
 import 'package:trusttunnel/feature/settings/app_logging/widgets/scope/app_logging_scope.dart';
 import 'package:trusttunnel/feature/settings/excluded_routes/widgets/scope/excluded_routes_scope.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/widgets/scope/kill_switch_scope.dart';
 import 'package:trusttunnel/feature/vpn/controller/vpn_controller.dart';
 import 'package:trusttunnel/feature/vpn/controller/vpn_controller_state.dart';
 import 'package:trusttunnel/feature/vpn/controller/vpn_logs_controller.dart';
@@ -287,6 +288,7 @@ class _VpnScopeState extends State<VpnScope>
       routingScopeController: RoutingScope.controllerOf(context, listen: false),
       appLoggingScopeController: AppLoggingScope.controllerOf(context, listen: false),
       excludedRoutesScopeController: ExcludedRoutesScope.controllerOf(context, listen: false),
+      killSwitchScopeController: KillSwitchScope.maybeControllerOf(context, listen: false),
     );
 
     _configurationSources = sources;

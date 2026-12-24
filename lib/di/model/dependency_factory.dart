@@ -4,6 +4,7 @@ import 'package:adguard_logger/adguard_logger.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:locale_names/locale_names.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trusttunnel/common/constants/app_constants.dart';
 import 'package:trusttunnel/common/constants/app_update_constants.dart';
@@ -18,11 +19,14 @@ import 'package:trusttunnel/data/datasources/app_updates_local_datasource.dart';
 import 'package:trusttunnel/data/datasources/auto_connect_on_launch_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/certificate_datasource.dart';
 import 'package:trusttunnel/data/datasources/deep_link_datasource.dart';
+import 'package:trusttunnel/data/datasources/kill_switch_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/launch_at_login_datasource.dart';
 import 'package:trusttunnel/data/datasources/local_sources/app_state_logging_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/app_updates_local_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/auto_connect_on_launch_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/certificate_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/local_sources/kill_switch_settings_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/local_sources/locale_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/logging_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/logs_local_source_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/routing_datasource_impl.dart';
@@ -31,10 +35,14 @@ import 'package:trusttunnel/data/datasources/local_sources/server_datasource_imp
 import 'package:trusttunnel/data/datasources/local_sources/settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/subscription_refresh_settings_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/local_sources/vpn_profile_server_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/locale_name_datasource.dart';
+import 'package:trusttunnel/data/datasources/locale_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/logging_settings_datasource.dart';
 import 'package:trusttunnel/data/datasources/logs_local_source.dart';
+import 'package:trusttunnel/data/datasources/native_sources/android_app_update_installation_datasource.dart';
 import 'package:trusttunnel/data/datasources/native_sources/deep_link_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/launch_at_login_datasource_impl.dart';
+import 'package:trusttunnel/data/datasources/native_sources/locale_name_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/open_main_window_on_login_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/subscription_datasource_impl.dart';
 import 'package:trusttunnel/data/datasources/native_sources/vpn_datasource_impl.dart';
@@ -53,6 +61,7 @@ import 'package:trusttunnel/data/datasources/vpn_profile_server_datasource.dart'
 import 'package:trusttunnel/feature/app/controller/app_window_controller.dart';
 import 'package:trusttunnel/feature/app/controller/macos_app_window_controller.dart';
 import 'package:trusttunnel/feature/app/controller/windows_app_window_controller.dart';
+import 'package:trusttunnel/feature/settings/kill_switch/domain/service/kill_switch_service.dart';
 import 'package:vpn_plugin/domain/configuration_codec.dart';
 import 'package:vpn_plugin/platform_api.g.dart' show IDeepLink, ISubscription;
 import 'package:vpn_plugin/vpn_plugin.dart';
@@ -98,6 +107,10 @@ abstract class DependencyFactory {
 
   CertificateDataSource get certificateDataSource;
 
+  LocaleNameDataSource get localeNameDataSource;
+
+  LocaleSettingsDataSource get localeSettingsDataSource;
+
   LoggingSettingsDataSource get loggingSettingsDataSource;
 
   AppStateLoggingDataSource get appStateLoggingDataSource;
@@ -109,6 +122,10 @@ abstract class DependencyFactory {
   OpenMainWindowOnLoginDataSource get openMainWindowOnLoginDataSource;
 
   AutoConnectOnLaunchSettingsDataSource get autoConnectOnLaunchSettingsDataSource;
+
+  /// Returns the Kill Switch settings storage on platforms that expose the setting.
+  /// Throws [UnsupportedError] on other platforms.
+  KillSwitchSettingsDataSource get killSwitchSettingsDataSource;
 
   /// Returns the cached native window controller on macOS and Windows.
   /// Throws on platforms without native window control.
@@ -137,6 +154,7 @@ class DependencyFactoryImpl implements DependencyFactory {
 
   final AppUpdatesLocalDataSource _appUpdatesLocalDataSource = AppUpdatesLocalDataSourceImpl(
     repositoryName: AppUpdateConstants.repositoryName,
+    platform: AppUpdatePlatform.current,
   );
 
   AppUpdateInstallationDataSource? _appUpdateInstallationDataSource;
@@ -167,6 +185,10 @@ class DependencyFactoryImpl implements DependencyFactory {
 
   CertificateDataSource? _certificateDataSource;
 
+  LocaleNameDataSource? _localeNameDataSource;
+
+  LocaleSettingsDataSource? _localeSettingsDataSource;
+
   LoggingSettingsDataSource? _loggingSettingsDataSource;
 
   AppStateLoggingDataSource? _appStateLoggingDataSource;
@@ -179,6 +201,8 @@ class DependencyFactoryImpl implements DependencyFactory {
 
   AutoConnectOnLaunchSettingsDataSource? _autoConnectOnLaunchSettingsDataSource;
 
+  KillSwitchSettingsDataSource? _killSwitchSettingsDataSource;
+
   AppWindowController? _appWindowController;
 
   VpnProfileServerDataSource? _vpnProfileServerDataSource;
@@ -190,7 +214,11 @@ class DependencyFactoryImpl implements DependencyFactory {
 
   @override
   AppUpdateInstallationDataSource get appUpdateInstallationDataSource =>
-      _appUpdateInstallationDataSource ??= WindowsAppUpdateInstallationDataSource();
+      _appUpdateInstallationDataSource ??= switch (defaultTargetPlatform) {
+        TargetPlatform.windows => WindowsAppUpdateInstallationDataSource(),
+        TargetPlatform.android => AndroidAppUpdateInstallationDataSource(),
+        _ => throw UnsupportedError('App updates are not supported on ${defaultTargetPlatform.name}'),
+      };
 
   @override
   ReleasesDataSource get releasesDataSource => _releasesDataSource ??= ReleasesDataSourceImpl(
@@ -198,6 +226,7 @@ class DependencyFactoryImpl implements DependencyFactory {
     downloadsClient: fileDownloadClient,
     baseUrl: AppUpdateConstants.releasesUrl,
     repositoryName: AppUpdateConstants.repositoryName,
+    platform: AppUpdatePlatform.current,
   );
 
   @override
@@ -275,6 +304,15 @@ class DependencyFactoryImpl implements DependencyFactory {
   );
 
   @override
+  LocaleNameDataSource get localeNameDataSource =>
+      _localeNameDataSource ??= LocaleNameDataSourceImpl(localeNames: const LocaleNames());
+
+  @override
+  LocaleSettingsDataSource get localeSettingsDataSource => _localeSettingsDataSource ??= LocaleSettingsDataSourceImpl(
+    preferences: sharedPreferences,
+  );
+
+  @override
   LoggingSettingsDataSource get loggingSettingsDataSource =>
       _loggingSettingsDataSource ??= LoggingSettingsDataSourceImpl(
         preferences: sharedPreferences,
@@ -306,6 +344,16 @@ class DependencyFactoryImpl implements DependencyFactory {
   @override
   OpenMainWindowOnLoginDataSource get openMainWindowOnLoginDataSource =>
       _openMainWindowOnLoginDataSource ??= OpenMainWindowOnLoginDataSourceImpl();
+
+  @override
+  KillSwitchSettingsDataSource get killSwitchSettingsDataSource {
+    final platform = defaultTargetPlatform;
+    if (!KillSwitchService.isAvailable(platform)) {
+      throw UnsupportedError('Kill Switch settings are not available on ${platform.name}');
+    }
+
+    return _killSwitchSettingsDataSource ??= KillSwitchSettingsDataSourceImpl(preferences: sharedPreferences);
+  }
 
   @override
   AutoConnectOnLaunchSettingsDataSource get autoConnectOnLaunchSettingsDataSource =>

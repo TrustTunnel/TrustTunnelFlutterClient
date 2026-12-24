@@ -7,6 +7,7 @@ class CustomSwitchTile extends StatelessWidget {
   final Color? subtitleColor;
   final bool value;
   final ValueChanged<bool>? onChanged;
+  final bool _alignSwitchToContentEdge;
 
   const CustomSwitchTile({
     super.key,
@@ -15,7 +16,17 @@ class CustomSwitchTile extends StatelessWidget {
     required this.onChanged,
     this.subtitle,
     this.subtitleColor,
-  });
+  }) : _alignSwitchToContentEdge = false;
+
+  /// Aligns the switch with the trailing content edge and uses a padded tap target.
+  const CustomSwitchTile.withSwitchAtContentEdge({
+    super.key,
+    required this.title,
+    required String this.subtitle,
+    required this.value,
+    required this.onChanged,
+    this.subtitleColor,
+  }) : _alignSwitchToContentEdge = true;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -24,6 +35,7 @@ class CustomSwitchTile extends StatelessWidget {
       children: [
         Expanded(
           child: Column(
+            spacing: _alignSwitchToContentEdge ? 2 : 0,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -47,10 +59,12 @@ class CustomSwitchTile extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(right: 16, left: 16),
+          padding: EdgeInsets.only(left: 16, right: _alignSwitchToContentEdge ? 0 : 16),
           child: Switch(
             value: value,
             onChanged: onChanged,
+            padding: _alignSwitchToContentEdge ? EdgeInsets.zero : null,
+            materialTapTargetSize: _alignSwitchToContentEdge ? MaterialTapTargetSize.padded : null,
           ),
         ),
       ],

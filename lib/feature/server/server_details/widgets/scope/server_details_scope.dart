@@ -138,7 +138,7 @@ class _InheritedServerDetailsScope extends InheritedModel<ServerDetailsScopeAspe
   final void Function() clearPemCertificate;
 
   @override
-  final void Function(ValueChanged<String> onSaved) delete;
+  final void Function(ValueChanged<String> onDeleted) delete;
 
   @override
   final void Function(ValueChanged<String> onSaved) submit;

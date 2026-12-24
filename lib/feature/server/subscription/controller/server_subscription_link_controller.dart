@@ -75,6 +75,10 @@ final class ServerSubscriptionLinkController extends BaseStateController<ServerS
   Future<void> _decodeTrustTunnelLink(String link) async {
     try {
       final serverData = await _deepLinkRepository.parseDataFromLink(deepLink: link);
+      if (isDisposed) {
+        return;
+      }
+
       if (serverData.subscriptionUrl == null) {
         _onConfigurationImported(serverData);
 
@@ -112,6 +116,10 @@ final class ServerSubscriptionLinkController extends BaseStateController<ServerS
     final refreshedData = await _subscriptionRepository.refresh(serverData);
     final existingServers = await _serverRepository.getAllServers();
 
+    if (isDisposed) {
+      return;
+    }
+
     final serverName = ServerNameUtils.findAvailable(
       baseName: refreshedData.name,
       otherNames: existingServers.map((server) => server.serverData.name),
@@ -120,7 +128,9 @@ final class ServerSubscriptionLinkController extends BaseStateController<ServerS
 
     final server = await _serverRepository.addNewServer(request: refreshedData.copyWith(name: serverName));
     _onServersChanged();
-    _onSubscriptionAdded(server.serverData.name);
+    if (!isDisposed) {
+      _onSubscriptionAdded(server.serverData.name);
+    }
   }
 
   void _onCompleted() => setState(

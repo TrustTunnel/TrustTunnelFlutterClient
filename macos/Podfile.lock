@@ -4,6 +4,8 @@ PODS:
   - file_picker (0.0.1):
     - FlutterMacOS
   - FlutterMacOS (1.0.0)
+  - locale_names (1.0.0):
+    - FlutterMacOS
   - package_info_plus (0.0.1):
     - FlutterMacOS
   - screen_retriever_macos (0.0.1):
@@ -13,7 +15,7 @@ PODS:
     - FlutterMacOS
   - tray_manager (0.1.0):
     - FlutterMacOS
-  - TrustTunnelClient (1.3.2-rc.3)
+  - TrustTunnelClient (1.3.2-rc.4)
   - url_launcher_macos (0.0.1):
     - FlutterMacOS
   - vpn_plugin (0.0.1):
@@ -28,6 +30,7 @@ DEPENDENCIES:
   - app_links (from `Flutter/ephemeral/.symlinks/plugins/app_links/macos`)
   - file_picker (from `Flutter/ephemeral/.symlinks/plugins/file_picker/macos`)
   - FlutterMacOS (from `Flutter/ephemeral`)
+  - locale_names (from `Flutter/ephemeral/.symlinks/plugins/locale_names/macos`)
   - package_info_plus (from `Flutter/ephemeral/.symlinks/plugins/package_info_plus/macos`)
   - screen_retriever_macos (from `Flutter/ephemeral/.symlinks/plugins/screen_retriever_macos/macos`)
   - shared_preferences_foundation (from `Flutter/ephemeral/.symlinks/plugins/shared_preferences_foundation/darwin`)
@@ -45,6 +48,8 @@ EXTERNAL SOURCES:
     :path: Flutter/ephemeral/.symlinks/plugins/file_picker/macos
   FlutterMacOS:
     :path: Flutter/ephemeral
+  locale_names:
+    :path: Flutter/ephemeral/.symlinks/plugins/locale_names/macos
   package_info_plus:
     :path: Flutter/ephemeral/.symlinks/plugins/package_info_plus/macos
   screen_retriever_macos:
@@ -68,11 +73,12 @@ SPEC CHECKSUMS:
   app_links: 05a6ec2341985eb05e9f97dc63f5837c39895c3f
   file_picker: 7584aae6fa07a041af2b36a2655122d42f578c1a
   FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
+  locale_names: 79bb27f429f285e8db8b1eec38c189967c62b783
   package_info_plus: f0052d280d17aa382b932f399edf32507174e870
   screen_retriever_macos: c5508cc3c66ff0d4db650480cf0ab691e220d933
   shared_preferences_foundation: 7036424c3d8ec98dfe75ff1667cb0cd531ec82bb
   tray_manager: ba21ca14c7c3af1da04e6efcf0c1ee0b042e7ed0
-  TrustTunnelClient: 574b39db547ca80fcc0ea4c8f54169236fbbc16f
+  TrustTunnelClient: fa54a96a4e7c063558b76f6e18a72ec2b4ffc139
   url_launcher_macos: f87a979182d112f911de6820aefddaf56ee9fbfd
   vpn_plugin: 39c007f1c0d89394e9446539110f46a63caf53c6
   window_manager: 749451531a8cfb273dca203d66a9e53b0ca4adaa
