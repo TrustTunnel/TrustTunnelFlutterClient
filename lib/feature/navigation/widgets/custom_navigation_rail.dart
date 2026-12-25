@@ -16,32 +16,41 @@ class CustomNavigationRail extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 80,
-    child: Column(
-      children: [
-        Expanded(
-          child: ScrollConfiguration(
-            behavior: ScrollConfiguration.of(context).copyWith(
-              scrollbars: false,
-            ),
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 24),
-                child: IntrinsicHeight(
-                  child: NavigationRail(
-                    selectedIndex: selectedIndex,
-                    onDestinationSelected: onDestinationSelected,
-                    labelType: NavigationRailLabelType.all,
-                    destinations: destinations,
+  Widget build(BuildContext context) {
+    // Allow enough space for both the destination labels and the update button.
+    final double width = switch (Localizations.localeOf(context).languageCode) {
+      'bg' || 'de' || 'es' || 'fr' || 'ga' || 'it' || 'ru' || 'sk' => 112,
+      _ => 80,
+    };
+
+    return SizedBox(
+      width: width,
+      child: Column(
+        children: [
+          Expanded(
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                scrollbars: false,
+              ),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: IntrinsicHeight(
+                    child: NavigationRail(
+                      minWidth: width,
+                      selectedIndex: selectedIndex,
+                      onDestinationSelected: onDestinationSelected,
+                      labelType: NavigationRailLabelType.all,
+                      destinations: destinations,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-        NavigationRailUpdateButton(onPressed: onUpdatePressed),
-      ],
-    ),
-  );
+          NavigationRailUpdateButton(onPressed: onUpdatePressed),
+        ],
+      ),
+    );
+  }
 }
