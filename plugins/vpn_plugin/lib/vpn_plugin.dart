@@ -57,15 +57,21 @@ abstract class VpnPlugin {
   /// {@endtemplate}
   Future<VpnManagerState> getCurrentState();
 
+  /// {@template vpn_plugin_has_vpn_profile}
+  /// Returns whether the VPN extension has a saved profile on iOS or macOS.
+  ///
+  /// Throws a [PlatformException] if profiles cannot be loaded or the platform is unsupported.
+  /// {@endtemplate}
+  Future<bool> hasVpnProfile();
+
   /// {@template vpn_plugin_update_configuration}
-  /// Updates the VPN configuration for an existing VPN profile on iOS/macOS.
+  /// Applies [configuration] to the system VPN profile on iOS and macOS.
   ///
   /// This method has effect **only on iOS/macOS**. On other platforms it performs
   /// no changes.
   ///
-  /// The platform implementation should update the system VPN profile
-  /// if the [config] is specified or delete the profile
-  /// entirely if it is `null`.
+  /// Pass `null` to delete the profile. A non-null configuration can create a
+  /// missing profile, so check [hasVpnProfile] before a background update.
   ///
   /// Throws a [PlatformException] if the configuration cannot be updated on
   /// iOS/macOS.
@@ -133,6 +139,10 @@ class VpnPluginImpl implements VpnPlugin {
     final config = _codec.encode(configuration);
     return _api.start(config: config, fallIntoRecovery: fallIntoRecovery);
   }
+
+  /// {@macro vpn_plugin_has_vpn_profile}
+  @override
+  Future<bool> hasVpnProfile() => _api.hasVpnProfile();
 
   /// {@macro vpn_plugin_update_configuration}
   @override

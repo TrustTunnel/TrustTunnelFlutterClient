@@ -96,10 +96,18 @@ abstract class IVpnManager {
   @TaskQueue(type: TaskQueueType.serialBackgroundThread)
   void stop();
 
-  /// {@template i_vpn_manager_update_configuration}
-  /// Updates the iOS system VPN profile or deletes it.
+  /// {@template i_vpn_manager_has_vpn_profile}
+  /// Returns whether the VPN extension has a saved profile on iOS or macOS.
   ///
-  /// The platform implementation should update the iOS system VPN profile
+  /// Fails if the system cannot load profiles or the platform is unsupported.
+  /// {@endtemplate}
+  @async
+  bool hasVpnProfile();
+
+  /// {@template i_vpn_manager_update_configuration}
+  /// Updates or deletes the system VPN profile on iOS and macOS.
+  ///
+  /// The platform implementation should update the system VPN profile
   /// if the [config] is specified or delete the profile
   /// entirely if it is `null`.
   ///

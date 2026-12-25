@@ -157,6 +157,12 @@ class VpnDataSourceImpl implements VpnDataSource {
     return _loggingVpnObserver?.runCommandWithResult('requestState', command) ?? command();
   }
 
+  /// {@macro vpn_data_source_has_vpn_profile}
+  @override
+  Future<bool> hasVpnProfile() =>
+      _loggingVpnObserver?.runCommandWithResult('hasVpnProfile', _platformApi.hasVpnProfile) ??
+      _platformApi.hasVpnProfile();
+
   /// {@macro vpn_data_source_update_configuration}
   @override
   Future<void> updateConfiguration({

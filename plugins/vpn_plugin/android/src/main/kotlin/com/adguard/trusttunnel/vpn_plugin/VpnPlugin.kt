@@ -137,6 +137,10 @@ class VpnPlugin :
         vpnImpl.stop()
     }
 
+    override fun hasVpnProfile(callback: (Result<Boolean>) -> Unit) {
+        callback(Result.failure(FlutterError("unsupported_platform", "VPN profile queries require iOS or macOS")))
+    }
+
     override fun updateConfiguration(config: String?) {
         // Do nothing, this is iOS/macOS specific
     }

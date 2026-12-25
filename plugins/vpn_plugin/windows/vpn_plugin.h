@@ -141,6 +141,8 @@ public:
      */
     std::optional<FlutterError> Stop() override;
 
+    void HasVpnProfile(std::function<void(ErrorOr<bool>)> result) override;
+
     /**
      * Update the VPN configuration.
      * No-op on Windows: configuration is passed via Start().

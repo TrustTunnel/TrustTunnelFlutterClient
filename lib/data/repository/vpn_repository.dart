@@ -36,6 +36,8 @@ abstract class VpnRepository {
 
   /// Applies [server] and the given settings, including [killSwitchEnabled], to the saved system profile.
   ///
+  /// On iOS and macOS, skips the update and clears the saved server ID if the profile is missing.
+  ///
   /// On iOS and macOS the profile keeps its own server, so this also keeps the
   /// saved server ID in sync: an ID that differs from [server] is cleared before
   /// the native call, and [server]'s ID is stored after the call succeeds. A
@@ -146,6 +148,14 @@ class VpnRepositoryImpl implements VpnRepository {
     required bool killSwitchEnabled,
   }) async {
     if (_supportsVpnProfileUpdates) {
+      // The Apple adapter creates a missing profile on update. Only start may request that permission.
+      final hasProfile = await _vpnDataSource.hasVpnProfile();
+      if (!hasProfile) {
+        await _clearSavedVpnProfileServerIdIfChanged(null);
+
+        return;
+      }
+
       await _clearSavedVpnProfileServerIdIfChanged(server.id);
     }
 

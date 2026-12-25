@@ -60,6 +60,13 @@ abstract class VpnDataSource {
     bool fallIntoRecovery = false,
   });
 
+  /// {@template vpn_data_source_has_vpn_profile}
+  /// Returns whether the TrustTunnel extension has a saved VPN profile on iOS or macOS.
+  ///
+  /// The future fails if the system cannot load profiles or the platform is unsupported.
+  /// {@endtemplate}
+  Future<bool> hasVpnProfile();
+
   /// {@template vpn_data_source_update_configuration}
   /// Updates the VPN configuration of an existing system VPN profile.
   ///
@@ -75,8 +82,10 @@ abstract class VpnDataSource {
   ///
   /// Implementations are responsible for:
   /// - mapping domain models to the platform-specific configuration format,
-  /// - updating the existing VPN profile rather than creating a new one,
   /// - preserving platform-managed metadata where applicable.
+  ///
+  /// Call [hasVpnProfile] before a background update on iOS or macOS because
+  /// the native adapter can create a missing profile.
   /// {@endtemplate}
   Future<void> updateConfiguration({
     required ServerData server,

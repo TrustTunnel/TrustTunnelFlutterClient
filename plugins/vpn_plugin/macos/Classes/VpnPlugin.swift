@@ -1,6 +1,7 @@
 import Cocoa
 import FlutterMacOS
 import Foundation
+import NetworkExtension
 import TrustTunnelClient
 import VpnClientFramework
 
@@ -38,10 +39,12 @@ public class VpnPlugin: NSObject, FlutterPlugin {
 
 final class IVpnManagerImpl: NSObject, IVpnManager, FlutterStreamHandler {
     private var eventSink: FlutterEventSink?
+    private let bundleIdentifier: String
     private var vpnManager: VpnManager?
     var queryLogHandler = QueryLogStreamHandler()
     
     init(bundleIdentifier: String, appGroup: String) {
+        self.bundleIdentifier = bundleIdentifier
         super.init()
         self.vpnManager = VpnManager(bundleIdentifier: bundleIdentifier, appGroup: appGroup, stateChangeCallback: { [weak self] newState in
             self?.state = VpnManagerState(rawValue: newState)!
@@ -65,6 +68,24 @@ final class IVpnManagerImpl: NSObject, IVpnManager, FlutterStreamHandler {
 
     func start(config: String, fallIntoRecovery: Bool) throws {
         vpnManager?.start(config: config, fallIntoRecovery: fallIntoRecovery)
+    }
+
+    func hasVpnProfile(completion: @escaping (Result<Bool, Error>) -> Void) {
+        NETunnelProviderManager.loadAllFromPreferences { [bundleIdentifier] managers, error in
+            if let error {
+                completion(.failure(PigeonError(
+                    code: "vpn_profile_load_error",
+                    message: error.localizedDescription,
+                    details: nil)))
+                return
+            }
+
+            let hasProfile = managers?.contains { manager in
+                let configuration = manager.protocolConfiguration as? NETunnelProviderProtocol
+                return configuration?.providerBundleIdentifier == bundleIdentifier
+            }
+            completion(.success(hasProfile ?? false))
+        }
     }
 
     func updateConfiguration(config: String?) throws {

@@ -420,6 +420,10 @@ std::optional<FlutterError> VpnPlugin::Stop() {
     return std::nullopt;
 }
 
+void VpnPlugin::HasVpnProfile(std::function<void(ErrorOr<bool>)> result) {
+    result(ErrorOr<bool>(FlutterError("unsupported_platform", "VPN profile queries require iOS or macOS")));
+}
+
 std::optional<FlutterError> VpnPlugin::UpdateConfiguration(
         const std::string* /*config*/) {
     // No-op on Windows
