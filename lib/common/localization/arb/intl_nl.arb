@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Je eerste server aanmaken",
-  "serversEmptyDescription": "Maak een server aan voor veilige en anonieme gegevensoverdracht",
+  "serversEmptyTitle": "Voeg je eerste server toe",
+  "serversEmptyDescription": "Verbinden met je server met TrustTunnel. Voeg\ndeze toe via een link, of voer de gegevens handmatig in",
   "create": "Aanmaken",
   "save": "Opslaan",
   "unknownError": "Onbekende fout",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Kon de update niet downloaden",
   "updateDownloadErrorDescription": "Controleer je internetverbinding en probeer het nog eens",
   "updateDamagedError": "Het updatebestand is beschadigd",
-  "updatePermissionError": "Windows heeft toestemming nodig om de update te installeren",
+  "updatePermissionError": "Geef de app toestemming om de update te installeren",
   "updatePermissionErrorDescription": "Klik op Ja wanneer je wordt gevraagd om wijzigingen toe te staan",
   "updateInstallError": "Kon de update niet installeren",
   "updatedToVersion": "Bijgewerkt naar versie {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Update beschikbaar",
   "tryAgain": "Opnieuw proberen",
-  "general": "Algemeen"
+  "general": "Algemeen",
+  "language": "Taal",
+  "systemLanguage": "Systeem ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "De app is in het Engels, omdat deze niet in jouw taal is vertaald",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Blokkeert de internettoegang als de verbinding met de server wordt verbroken",
+  "serverAddFromLink": "Vanaf link",
+  "serverAddManually": "Handmatig",
+  "serverLinkLabel": "Serverlink",
+  "serverLinkFormats": "tt:// of https://",
+  "serverLinkInvalid": "Gebruik een tt://- of https://-link",
+  "serverLinkContinue": "Doorgaan",
+  "serverLinkAddFailed": "De server kon niet worden toegevoegd. Controleer of de link correct is en probeer het opnieuw",
+  "serverLinkUnreachable": "De server kon niet worden bereikt. Controleer je internetverbinding en zorg ervoor dat de link correct is",
+  "serverLinkInvalidCredentials": "De gebruikersnaam of het wachtwoord voor de link is onjuist",
+  "serverLinkHelpTitle": "Wat is een serverlink?",
+  "serverLinkHelpText": "Een tt://-link bevat gecodeerde serverdetails. De details worden niet automatisch bijgewerkt, maar je kunt ze handmatig bewerken\n\nEen https://-link laadt de serverdetails van de host van de link. TrustTunnel kan ze automatisch vernieuwen om de details up-to-date te houden",
+  "serverLinkHelpDismiss": "Begrepen",
+  "serverLinkCredentialsPrompt": "Voer de gebruikersnaam en het wachtwoord in die je bij de link hebt gekregen",
+  "serverLinkUsername": "Gebruikersnaam koppelen",
+  "serverLinkPassword": "Wachtwoord voor de link",
+  "serverLinkHidePassword": "Wachtwoord verbergen",
+  "serverLinkShowPassword": "Wachtwoord weergeven",
+  "subscriptionServerAdded": "Server <b>{serverName}</b> toegevoegd",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Servergegevens worden automatisch vernieuwd",
+  "subscriptionRefresh": "Servergegevens vernieuwen",
+  "subscriptionRefreshing": "Vernieuwen…",
+  "subscriptionRefreshFailed": "Vernieuwen mislukt. Probeer het later opnieuw",
+  "subscriptionNeverRefreshed": "Nooit vernieuwd",
+  "subscriptionRefreshedNow": "Zojuist voor het laatst bijgewerkt",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Laatst vernieuwd {count} minuut geleden} two{Laatst vernieuwd {count} minuten geleden} few{Laatst vernieuwd {count} minuten geleden} many{Laatst vernieuwd {count} minuten geleden} other{Laatst vernieuwd {count} minuten geleden}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Laatst vernieuwd {count} uur geleden} two{Laatst vernieuwd {count} uur geleden} few{Laatst vernieuwd {count} uur geleden} many{Laatst vernieuwd {count} uur geleden} other{Laatst vernieuwd {count} uur geleden}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Laatst vernieuwd {count} dag geleden} two{Laatst vernieuwd {count} dagen geleden} few{Laatst vernieuwd {count} dagen geleden} many{Laatst vernieuwd {count} dagen geleden} other{Laatst vernieuwd {count} dagen geleden}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Laatst vernieuwd {count} maand geleden} two{Laatst vernieuwd {count} maanden geleden} few{Laatst vernieuwd {count} maanden geleden} many{Laatst vernieuwd {count} maanden geleden} other{Laatst vernieuwd {count} maanden geleden}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Laatst vernieuwd {count} jaar geleden} two{Laatst vernieuwd {count} jaren geleden} few{Laatst vernieuwd {count} jaren geleden} many{Laatst vernieuwd {count} jaren geleden} other{Laatst vernieuwd {count} jaren geleden}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Servergegevens bijgewerkt",
+  "subscriptionExpandLink": "Uitbreiden",
+  "subscriptionCollapseLink": "Samenvouwen",
+  "subscriptionCopyLink": "Kopiëren",
+  "subscriptionManagedDetails": "De link bevat enkele details. Deze worden automatisch bijgewerkt en kunnen hier niet worden bewerkt",
+  "subscriptionAutomaticRefresh": "Servergegevens automatisch vernieuwen",
+  "subscriptionIntervalHourly": "{count, plural, one{Elk uur} two{Elke {count} uur} few{Elke {count} uur} many{Elke {count} uur} other{Elke {count} uur}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Nooit",
+  "subscriptionIntervalDefault": "Standaard",
+  "subscriptionIntervalManualOnly": "Automatisch vernieuwen is uitgeschakeld. Je kunt de servergegevens handmatig vernieuwen"
 }

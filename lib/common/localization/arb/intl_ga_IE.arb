@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Cruthaigh do chéad fhreastalaí",
-  "serversEmptyDescription": "Cruthaigh freastalaí le haghaidh aistriú sonraí slán agus gan ainm",
+  "serversEmptyTitle": "Cuir do chéad fhreastalaí leis",
+  "serversEmptyDescription": "Ceangail le do fhreastalaí le TrustTunnel. Cuir\nó nasc é, nó cuir isteach na sonraí de láimh",
   "create": "Cruthaigh",
   "save": "Sábháil",
   "unknownError": "Earráid Anaithnid",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Níorbh fhéidir an nuashonrú a íoslódáil",
   "updateDownloadErrorDescription": "Seiceáil do nasc Idirlín agus bain triail as arís",
   "updateDamagedError": "Tá an comhad nuashonraithe damáistithe",
-  "updatePermissionError": "Teastaíonn cead ó Windows chun an nuashonrú a shuiteáil",
+  "updatePermissionError": "Lig don aip an nuashonrú a shuiteáil",
   "updatePermissionErrorDescription": "Cliceáil Tá nuair a iarrtar ort athruithe a cheadú",
   "updateInstallError": "Níorbh fhéidir an nuashonrú a shuiteáil",
   "updatedToVersion": "Nuashonraithe go leagan {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Nuashonrú ar fáil",
   "tryAgain": "Déan iarracht arís",
-  "general": "Ginearálta"
+  "general": "Ginearálta",
+  "language": "Teanga",
+  "systemLanguage": "Córas ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "Tá an aip i mBéarla mar níl sí aistrithe go dtí do theanga",
+  "killSwitch": "Lasc Maraithe",
+  "killSwitchDescription": "Blocann sé rochtain Idirlín má thiteann an nasc leis an bhfreastalaí",
+  "serverAddFromLink": "Ó nasc",
+  "serverAddManually": "De láimh",
+  "serverLinkLabel": "Nasc freastalaí",
+  "serverLinkFormats": "tt:// nó https://",
+  "serverLinkInvalid": "Úsáid nasc tt:// nó https://",
+  "serverLinkContinue": "Lean ar aghaidh",
+  "serverLinkAddFailed": "Níorbh fhéidir freastalaí a chur leis. Cinntigh go bhfuil an nasc ceart agus bain triail as arís",
+  "serverLinkUnreachable": "Níorbh fhéidir teagmháil a dhéanamh leis an bhfreastalaí. Seiceáil do nasc Idirlín agus cinntigh go bhfuil an nasc ceart",
+  "serverLinkInvalidCredentials": "Tá an t-ainm úsáideora nó an focal faire don nasc mícheart",
+  "serverLinkHelpTitle": "Cad is nasc freastalaí ann?",
+  "serverLinkHelpText": "Tá sonraí freastalaí ionchódaithe i nasc tt://. Ní dhéantar na sonraí a nuashonrú go huathoibríoch, ach is féidir leat iad a chur in eagar de láimh.\n\nLódálann nasc https:// sonraí an fhreastalaí ó óstach an naisc. Is féidir le TrustTunnel iad a athnuachan go huathoibríoch chun na sonraí a choinneáil cothrom le dáta",
+  "serverLinkHelpDismiss": "Tuigim é",
+  "serverLinkCredentialsPrompt": "Cuir isteach an t-ainm úsáideora agus an focal faire a fuair tú leis an nasc",
+  "serverLinkUsername": "Ceangail ainm úsáideora",
+  "serverLinkPassword": "Pasfhocal an naisc",
+  "serverLinkHidePassword": "Folaigh an focal faire",
+  "serverLinkShowPassword": "Taispeáin an focal faire",
+  "subscriptionServerAdded": "Freastalaí <b>{serverName}</b> curtha leis",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Déantar sonraí an fhreastalaí a athnuachan go huathoibríoch",
+  "subscriptionRefresh": "Athnuaigh sonraí an fhreastalaí",
+  "subscriptionRefreshing": "Á Nuashonrú…",
+  "subscriptionRefreshFailed": "Theip ar an nuashonrú. Bain triail eile as ar ball",
+  "subscriptionNeverRefreshed": "Níor nuashonraíodh riamh",
+  "subscriptionRefreshedNow": "Nuashonraíodh díreach anois",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Nuashonraíodh an uair dheireanach {count} nóiméad ó shin} two{Nuashonraíodh an uair dheireanach {count} nóiméad ó shin} few{Nuashonraíodh an uair dheireanach {count} nóiméad ó shin} many{Nuashonraíodh an uair dheireanach {count} nóiméad ó shin} other{Nuashonraíodh an uair dheireanach {count} nóiméad ó shin}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Nuashonraíodh an uair dheireanach {count} uair ó shin} two{Nuashonraíodh an uair dheireanach {count} uair ó shin} few{Nuashonraíodh an uair dheireanach {count} uair ó shin} many{Nuashonraíodh an uair dheireanach {count} uair ó shin} other{Nuashonraíodh an uair dheireanach {count} uair ó shin}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Nuashonraíodh an uair dheireanach {count} lá ó shin} two{Nuashonraíodh an uair dheireanach {count} lá ó shin} few{Nuashonraíodh an uair dheireanach {count} lá ó shin} many{Nuashonraíodh an uair dheireanach {count} lá ó shin} other{Nuashonraíodh an uair dheireanach {count} lá ó shin}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Nuashonraíodh an uair dheireanach {count} mhí ó shin} two{Nuashonraíodh an uair dheireanach {count} mhí ó shin} few{Nuashonraíodh an uair dheireanach {count} mhí ó shin} many{Nuashonraíodh an uair dheireanach {count} mhí ó shin} other{Nuashonraíodh an uair dheireanach {count} mhí ó shin}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Nuashonraíodh an uair dheireanach {count} bliain ó shin} two{Nuashonraíodh an uair dheireanach {count} bhliain ó shin} few{Nuashonraíodh an uair dheireanach {count} bliana ó shin} many{Nuashonraíodh an uair dheireanach {count} bliain ó shin} other{Nuashonraíodh an uair dheireanach {count} bliain ó shin}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Nuashonraíodh sonraí an fhreastalaí",
+  "subscriptionExpandLink": "Leathnaigh",
+  "subscriptionCollapseLink": "Laghdaigh",
+  "subscriptionCopyLink": "Cóipeáil",
+  "subscriptionManagedDetails": "Soláthraíonn an nasc cuid de na sonraí. Déantar iad a nuashonrú go huathoibríoch agus ní féidir iad a chur in eagar anseo",
+  "subscriptionAutomaticRefresh": "Sonraí an fhreastalaí a athnuachan go huathoibríoch",
+  "subscriptionIntervalHourly": "{count, plural, one{Gach uair} two{Gach {count} uair} few{Gach {count} uair} many{Gach {count} uair} other{Gach {count} uair}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Choíche",
+  "subscriptionIntervalDefault": "Réamhshocrú",
+  "subscriptionIntervalManualOnly": "Tá an t-athnuachan uathoibríoch múchta. Is féidir leat sonraí an fhreastalaí a athnuachan de láimh"
 }

@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Luo ensimmäinen palvelimesi",
-  "serversEmptyDescription": "Luo palvelin turvallista ja anonyymiä tiedonsiirtoa varten",
+  "serversEmptyTitle": "Lisää ensimmäinen palvelimesi",
+  "serversEmptyDescription": "Muodosta yhteys palvelimeesi TrustTunnelin avulla. Lisää\nlinkin kautta tai syötä tiedot manuaalisesti",
   "create": "Luo",
   "save": "Tallenna",
   "unknownError": "Tuntematon virhe",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Päivitystä ei voitu ladata",
   "updateDownloadErrorDescription": "Tarkasta Internet-yhteytesi ja yritä uudelleen",
   "updateDamagedError": "Päivitystiedosto on vahingoittunut",
-  "updatePermissionError": "Windows tarvitsee käyttöoikeuden päivityksen asentamiseen",
+  "updatePermissionError": "Salli sovelluksen asentaa päivitys",
   "updatePermissionErrorDescription": "Napsauta Kyllä, kun sinua pyydetään sallimaan muutokset",
   "updateInstallError": "Päivitystä ei voitu asentaa",
   "updatedToVersion": "Päivitetty versioon {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Päivitys saatavilla",
   "tryAgain": "Yritä uudelleen",
-  "general": "Yleiset"
+  "general": "Yleiset",
+  "language": "Kieli",
+  "systemLanguage": "Järjestelmä ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "Sovellus on englanniksi, koska sitä ei ole käännetty kielellesi",
+  "killSwitch": "Tappokytkin",
+  "killSwitchDescription": "Estää internet-yhteyden, jos palvelinyhteys katkeaa",
+  "serverAddFromLink": "Linkistä",
+  "serverAddManually": "Manuaalisesti",
+  "serverLinkLabel": "Palvelinlinkki",
+  "serverLinkFormats": "tt:// tai https://",
+  "serverLinkInvalid": "Käytä tt://- tai https://-linkkiä",
+  "serverLinkContinue": "Jatka",
+  "serverLinkAddFailed": "Palvelinta ei voitu lisätä. Varmista, että linkki on oikein, ja yritä uudelleen",
+  "serverLinkUnreachable": "Palvelimeen ei saatu yhteyttä. Tarkasta Internet-yhteytesi ja varmista, että linkki on oikein",
+  "serverLinkInvalidCredentials": "Linkin käyttäjätunnus tai salasana on virheellinen",
+  "serverLinkHelpTitle": "Mikä on palvelinlinkki?",
+  "serverLinkHelpText": "tt://-linkki sisältää koodatut palvelintiedot. Tiedot eivät päivity automaattisesti, mutta voit muokata niitä manuaalisesti\n\nhttps://-linkki lataa palvelintiedot linkin isännältä. TrustTunnel voi päivittää ne automaattisesti pitääkseen tiedot ajan tasalla",
+  "serverLinkHelpDismiss": "Selvä",
+  "serverLinkCredentialsPrompt": "Syötä linkin mukana saamasi käyttäjätunnus ja salasana",
+  "serverLinkUsername": "Linkin käyttäjätunnus",
+  "serverLinkPassword": "Linkin salasana",
+  "serverLinkHidePassword": "Piilota salasana",
+  "serverLinkShowPassword": "Näytä salasana",
+  "subscriptionServerAdded": "Palvelin <b>{serverName}</b> lisätty",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Palvelimen tiedot päivittyvät automaattisesti",
+  "subscriptionRefresh": "Päivitä palvelimen tiedot",
+  "subscriptionRefreshing": "Päivitetään…",
+  "subscriptionRefreshFailed": "Päivitys epäonnistui. Yritä myöhemmin uudelleen",
+  "subscriptionNeverRefreshed": "Ei ole päivitetty",
+  "subscriptionRefreshedNow": "Viimeksi päivitetty juuri äsken",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Viimeksi päivitetty {count} minuutti sitten} other{Viimeksi päivitetty {count} minuuttia sitten}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Viimeksi päivitetty {count} tunti sitten} other{Viimeksi päivitetty {count} tuntia sitten}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Viimeksi päivitetty {count} päivä sitten} other{Viimeksi päivitetty {count} päivää sitten}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Viimeksi päivitetty {count} kuukausi sitten} other{Viimeksi päivitetty {count} kuukautta sitten}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Viimeksi päivitetty {count} vuosi sitten} other{Viimeksi päivitetty {count} vuotta sitten}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Palvelimen tiedot päivitetty",
+  "subscriptionExpandLink": "Laajenna",
+  "subscriptionCollapseLink": "Piilota",
+  "subscriptionCopyLink": "Kopioi",
+  "subscriptionManagedDetails": "Linkki tarjoaa osan tiedoista. Ne päivittyvät automaattisesti, eikä niitä voi muokata täällä",
+  "subscriptionAutomaticRefresh": "Päivitä palvelimen tiedot automaattisesti",
+  "subscriptionIntervalHourly": "{count, plural, one{Joka tunti} other{{count} tunnin välein}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Ei koskaan",
+  "subscriptionIntervalDefault": "Oletus",
+  "subscriptionIntervalManualOnly": "Automaattinen päivitys on pois päältä. Voit päivittää palvelimen tiedot manuaalisesti"
 }

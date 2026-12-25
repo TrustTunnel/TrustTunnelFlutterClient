@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Crea il tuo primo server",
-  "serversEmptyDescription": "Crea un server per il trasferimento sicuro e anonimo dei dati",
+  "serversEmptyTitle": "Aggiungi il tuo primo server",
+  "serversEmptyDescription": "Connetti al tuo server con TrustTunnel. Aggiungilo\nda un collegamento oppure inserisci i dettagli manualmente",
   "create": "Crea",
   "save": "Salva",
   "unknownError": "Errore sconosciuto",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Impossibile scaricare l'aggiornamento",
   "updateDownloadErrorDescription": "Controlla la tua connessione alla rete globale e tenta ancora",
   "updateDamagedError": "Il file di aggiornamento è danneggiato",
-  "updatePermissionError": "Windows ha bisogno del permesso per installare l'aggiornamento",
+  "updatePermissionError": "Consenti all'app di installare l'aggiornamento",
   "updatePermissionErrorDescription": "Clicca su Sì quando ti viene chiesto di consentire le modifiche",
   "updateInstallError": "Impossibile installare l'aggiornamento",
   "updatedToVersion": "Aggiornato alla versione {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Aggiornamento disponibile",
   "tryAgain": "Riprova",
-  "general": "General"
+  "general": "General",
+  "language": "Lingua",
+  "systemLanguage": "Sistema ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "L’app è in inglese perché non è tradotta nella tua lingua",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Blocca l'accesso alla rete globale se la connessione al server si interrompe",
+  "serverAddFromLink": "Dal link",
+  "serverAddManually": "Manualmente",
+  "serverLinkLabel": "Link al server",
+  "serverLinkFormats": "tt:// o https://",
+  "serverLinkInvalid": "Usa un link tt:// o https://",
+  "serverLinkContinue": "Continua",
+  "serverLinkAddFailed": "Impossibile aggiungere un server. Assicurati che il collegamento sia corretto e tenta ancora",
+  "serverLinkUnreachable": "Impossibile raggiungere il server. Controlla la connessione alla rete globale e assicurati che il link sia corretto",
+  "serverLinkInvalidCredentials": "Il nome utente o la parola d'accesso per il link non sono corretti",
+  "serverLinkHelpTitle": "Che cos'è un link al server?",
+  "serverLinkHelpText": "Un link tt:// contiene i dettagli del server codificati. I dettagli non si aggiornano automaticamente, ma è possibile modificarli manualmente\n\nUn link https:// carica i dettagli del server dall'host del link. TrustTunnel può aggiornarli automaticamente per mantenerli aggiornati",
+  "serverLinkHelpDismiss": "Capito",
+  "serverLinkCredentialsPrompt": "Inserisci il nome utente e la parola d'accesso che hai ricevuto con il link",
+  "serverLinkUsername": "Nome utente del link",
+  "serverLinkPassword": "Parola d'accesso del link",
+  "serverLinkHidePassword": "Nascondi password",
+  "serverLinkShowPassword": "Mostra password",
+  "subscriptionServerAdded": "Server <b>{serverName}</b> aggiunto",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "I dettagli del server vengono aggiornati automaticamente",
+  "subscriptionRefresh": "Ricarica i dettagli del server",
+  "subscriptionRefreshing": "In aggiornamento…",
+  "subscriptionRefreshFailed": "Impossibile ricaricare. Tenta ancora più tardi",
+  "subscriptionNeverRefreshed": "Mai aggiornato",
+  "subscriptionRefreshedNow": "Ultimo aggiornamento proprio ora",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Ultima ricarica {count} minuto fa} other{Ultima ricarica {count} minuti fa}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Ultima ricarica {count} ora fa} other{Ultima ricarica {count} ore fa}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Ultima ricarica {count} giorno fa} other{Ultima ricarica {count} giorni fa}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Ultima ricarica {count} mese fa} other{Ultima ricarica {count} mesi fa}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Ultima ricarica {count} anno fa} other{Ultima ricarica {count} anni fa}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Dettagli del server aggiornati",
+  "subscriptionExpandLink": "Espandi",
+  "subscriptionCollapseLink": "Comprimi",
+  "subscriptionCopyLink": "Copia",
+  "subscriptionManagedDetails": "Il link fornisce alcuni dettagli. Questi si aggiornano automaticamente e non possono essere modificati qui",
+  "subscriptionAutomaticRefresh": "Aggiorna automaticamente i dettagli del server",
+  "subscriptionIntervalHourly": "{count, plural, one{Ogni ora} other{Ogni {count} ore}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Mai",
+  "subscriptionIntervalDefault": "Predefinito",
+  "subscriptionIntervalManualOnly": "La ricarica automatica è disattivata. Puoi ricaricare i dettagli del server manualmente"
 }

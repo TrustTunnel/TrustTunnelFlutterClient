@@ -1,4 +1,4 @@
-// Copyright 2024 TrustTunnel contributors. All rights reserved.
+// Copyright 2027 TrustTunnel contributors. All rights reserved.
 // Use of this source code is governed by a BSD-style license.
 
 #include "vpn_plugin.h"

@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Buat server pertama Anda",
-  "serversEmptyDescription": "Buat server untuk transfer data yang aman dan anonim",
+  "serversEmptyTitle": "Tambahkan server pertama Anda",
+  "serversEmptyDescription": "Hubungkan ke server Anda dengan TrustTunnel. Tambahkan\ndari tautan, atau masukkan detail secara manual",
   "create": "Buat",
   "save": "Simpan",
   "unknownError": "Kesalahan tidak dikenal",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Tidak dapat mengunduh pembaruan",
   "updateDownloadErrorDescription": "Periksa koneksi internet Anda dan coba lagi",
   "updateDamagedError": "Berkas pembaruan rusak",
-  "updatePermissionError": "Windows memerlukan izin untuk memasang pembaruan",
+  "updatePermissionError": "Izinkan aplikasi memasang pembaruan",
   "updatePermissionErrorDescription": "Klik Ya saat diminta untuk mengizinkan perubahan",
   "updateInstallError": "Tidak dapat memasang pembaruan",
   "updatedToVersion": "Diperbarui ke versi {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Pembaruan tersedia",
   "tryAgain": "Coba lagi",
-  "general": "General"
+  "general": "General",
+  "language": "Bahasa",
+  "systemLanguage": "Sistem ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "Aplikasi dalam bahasa Inggris karena belum diterjemahkan ke dalam bahasa Anda",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Memblokir akses Internet jika koneksi server terputus",
+  "serverAddFromLink": "Dari tautan",
+  "serverAddManually": "Secara manual",
+  "serverLinkLabel": "Tautan server",
+  "serverLinkFormats": "tt:// atau https://",
+  "serverLinkInvalid": "Gunakan tautan tt:// atau https://",
+  "serverLinkContinue": "Lanjut",
+  "serverLinkAddFailed": "Tidak dapat menambahkan server. Pastikan tautan sudah benar dan coba lagi",
+  "serverLinkUnreachable": "Tidak dapat menjangkau server. Periksa koneksi Internet Anda dan pastikan tautan sudah benar",
+  "serverLinkInvalidCredentials": "Nama pengguna atau kata sandi untuk tautan salah",
+  "serverLinkHelpTitle": "Apa itu tautan server?",
+  "serverLinkHelpText": "Tautan tt:// berisi detail server yang dikodekan. Detail tidak diperbarui secara otomatis, tetapi Anda dapat mengeditnya secara manual\n\nTautan https:// memuat detail server dari host tautan. TrustTunnel dapat menyegarkannya secara otomatis agar detail tetap mutakhir",
+  "serverLinkHelpDismiss": "Mengerti",
+  "serverLinkCredentialsPrompt": "Masukkan nama pengguna dan kata sandi yang Anda dapatkan bersama tautan",
+  "serverLinkUsername": "Nama pengguna tautan",
+  "serverLinkPassword": "Kata sandi tautan",
+  "serverLinkHidePassword": "Sembunyikan kata sandi",
+  "serverLinkShowPassword": "Tampilkan kata sandi",
+  "subscriptionServerAdded": "Server <b>{serverName}</b> ditambahkan",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Detail server disegarkan secara otomatis",
+  "subscriptionRefresh": "Segarkan detail server",
+  "subscriptionRefreshing": "Menyegarkan…",
+  "subscriptionRefreshFailed": "Gagal menyegarkan. Coba lagi nanti",
+  "subscriptionNeverRefreshed": "Tidak pernah disegarkan",
+  "subscriptionRefreshedNow": "Terakhir disegarkan baru saja",
+  "subscriptionRefreshedMinutes": "{count, plural, other{Terakhir disegarkan {count} menit yang lalu}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, other{Terakhir disegarkan {count} jam yang lalu}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, other{Terakhir disegarkan {count} hari yang lalu}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, other{Terakhir disegarkan {count} bulan yang lalu}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, other{Terakhir disegarkan {count} tahun yang lalu}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Detail server diperbarui",
+  "subscriptionExpandLink": "Perluas",
+  "subscriptionCollapseLink": "Ciutkan",
+  "subscriptionCopyLink": "Salin",
+  "subscriptionManagedDetails": "Tautan ini menyediakan beberapa detail. Detail diperbarui secara otomatis dan tidak dapat diedit di sini",
+  "subscriptionAutomaticRefresh": "Segarkan otomatis detail server",
+  "subscriptionIntervalHourly": "{count, plural, other{Setiap {count} jam}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Jangan pernah",
+  "subscriptionIntervalDefault": "Standar",
+  "subscriptionIntervalManualOnly": "Penyegaran otomatis nonaktif. Anda dapat menyegarkan detail server secara manual"
 }

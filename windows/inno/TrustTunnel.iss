@@ -62,13 +62,13 @@ WizardStyle=modern
 SetupLogging=yes
 ; Refresh Explorer's icon cache after replacing the EXE and registering tt.
 ChangesAssociations=yes
-AppCopyright=Copyright (C) 2026 Adguard Software Limited. All rights reserved.
+AppCopyright=Copyright (C) 2027 Adguard Software Limited. All rights reserved.
 VersionInfoVersion={#NumericVersion}
 VersionInfoCompany=Adguard Software Limited
 VersionInfoDescription=TrustTunnel installer
 VersionInfoProductName=TrustTunnel
 VersionInfoProductVersion={#AppVersion}
-VersionInfoCopyright=Copyright (C) 2026 Adguard Software Limited. All rights reserved.
+VersionInfoCopyright=Copyright (C) 2027 Adguard Software Limited. All rights reserved.
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

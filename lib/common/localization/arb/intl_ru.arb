@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Создайте свой первый сервер",
-  "serversEmptyDescription": "Создайте сервер для безопасной и анонимной передачи данных",
+  "serversEmptyTitle": "Добавьте свой первый сервер",
+  "serversEmptyDescription": "Подключитесь к серверу с помощью TrustTunnel. Добавьте\nего по ссылке или введите данные вручную",
   "create": "Создать",
   "save": "Сохранить",
   "unknownError": "Неизвестная ошибка",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Не удалось скачать обновление",
   "updateDownloadErrorDescription": "Проверьте интернет и попробуйте ещё раз",
   "updateDamagedError": "Файл обновления повреждён",
-  "updatePermissionError": "Windows требуется разрешение, чтобы установить обновление",
+  "updatePermissionError": "Разрешите приложению установить обновление",
   "updatePermissionErrorDescription": "Нажмите «Да», когда появится запрос на разрешение изменений",
   "updateInstallError": "Не удалось установить обновление",
   "updatedToVersion": "Обновлён до версии {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Доступно обновление",
   "tryAgain": "Попробовать снова",
-  "general": "Основные"
+  "general": "Основные",
+  "language": "Язык",
+  "systemLanguage": "Системный ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "Приложение на английском — оно не переведено на ваш язык",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Блокирует доступ в интернет, если соединение с сервером прервётся",
+  "serverAddFromLink": "По ссылке",
+  "serverAddManually": "Вручную",
+  "serverLinkLabel": "Ссылка на сервер",
+  "serverLinkFormats": "tt:// или https://",
+  "serverLinkInvalid": "Используйте ссылку tt:// или https://",
+  "serverLinkContinue": "Продолжить",
+  "serverLinkAddFailed": "Не удалось добавить сервер. Убедитесь, что ссылка правильная, и попробуйте ещё раз",
+  "serverLinkUnreachable": "Не удалось подключиться к серверу. Проверьте подключение к интернету и убедитесь, что ссылка правильная",
+  "serverLinkInvalidCredentials": "Имя пользователя или пароль для ссылки неверны",
+  "serverLinkHelpTitle": "Что такое ссылка на сервер?",
+  "serverLinkHelpText": "Ссылка tt:// содержит закодированные данные сервера. Данные не обновляются автоматически, но вы можете редактировать их вручную\n\nСсылка https:// загружает данные сервера с хоста ссылки. TrustTunnel может обновлять их автоматически, чтобы данные оставались актуальными",
+  "serverLinkHelpDismiss": "Хорошо",
+  "serverLinkCredentialsPrompt": "Введите имя пользователя и пароль, которые вы получили со ссылкой",
+  "serverLinkUsername": "Имя пользователя ссылки",
+  "serverLinkPassword": "Пароль ссылки",
+  "serverLinkHidePassword": "Скрыть пароль",
+  "serverLinkShowPassword": "Показать пароль",
+  "subscriptionServerAdded": "Сервер <b>{serverName}</b> добавлен",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Данные сервера обновляются автоматически",
+  "subscriptionRefresh": "Обновить данные сервера",
+  "subscriptionRefreshing": "Обновление…",
+  "subscriptionRefreshFailed": "Не удалось обновить. Попробуйте позже",
+  "subscriptionNeverRefreshed": "Никогда не обновлялись",
+  "subscriptionRefreshedNow": "Обновлены только что",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Последний раз обновлено {count} минуту назад} few{Последний раз обновлено {count} минуты назад} many{Последний раз обновлено {count} минут назад} other{Последний раз обновлено {count} минут назад}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{В последний раз обновлено {count} час назад} few{В последний раз обновлено {count} часа назад} many{В последний раз обновлено {count} часов назад} other{В последний раз обновлено {count} часов назад}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{В последний раз обновлено {count} день назад} few{В последний раз обновлено {count} дня назад} many{В последний раз обновлено {count} дней назад} other{В последний раз обновлено {count} дней назад}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{В последний раз обновлено {count} месяц назад} few{В последний раз обновлено {count} месяца назад} many{В последний раз обновлено {count} месяцев назад} other{В последний раз обновлено {count} месяцев назад}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{В последний раз обновлено {count} год назад} few{В последний раз обновлено {count} года назад} many{В последний раз обновлено {count} лет назад} other{В последний раз обновлено {count} лет назад}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Данные сервера обновлены",
+  "subscriptionExpandLink": "Показать больше",
+  "subscriptionCollapseLink": "Свернуть",
+  "subscriptionCopyLink": "Копировать",
+  "subscriptionManagedDetails": "По ссылке можно найти подробности. Они обновляются автоматически, и их нельзя редактировать здесь",
+  "subscriptionAutomaticRefresh": "Автоматически обновлять данные сервера",
+  "subscriptionIntervalHourly": "{count, plural, one{Каждый час} few{Каждые {count} часа} many{Каждые {count} часов} other{Каждые {count} часов}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Никогда",
+  "subscriptionIntervalDefault": "Стандартный",
+  "subscriptionIntervalManualOnly": "Автоматическое обновление отключено. Вы можете обновить данные сервера вручную"
 }

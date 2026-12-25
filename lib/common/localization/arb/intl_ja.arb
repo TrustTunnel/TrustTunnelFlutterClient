@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "最初のサーバーを作成しよう",
-  "serversEmptyDescription": "安全かつ匿名のデータ転送のためのサーバーを作成します。",
+  "serversEmptyTitle": "最初のサーバーを追加しよう",
+  "serversEmptyDescription": "TrustTunnelでサーバーに接続します。リンクから\n追加するか、詳細を手動で入力してください。",
   "create": "作成する",
   "save": "保存",
   "unknownError": "不明なエラーが発生しました",
@@ -280,7 +280,7 @@
   "updateDownloadError": "アップデートをダウンロードできませんでした",
   "updateDownloadErrorDescription": "インターネット接続を確認して、再度お試しください",
   "updateDamagedError": "アップデートファイルが破損しています",
-  "updatePermissionError": "Windows でアップデートをインストールするにはアクセス許可が必要です",
+  "updatePermissionError": "アプリにアップデートのインストールを許可してください",
   "updatePermissionErrorDescription": "変更の許可を求められたら「はい」をクリックしてください。",
   "updateInstallError": "アップデートをインストールできませんでした",
   "updatedToVersion": "バージョン {version} にアップデートしました。",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "利用可能なアップデートがあります",
   "tryAgain": "再試行する",
-  "general": "General"
+  "general": "General",
+  "language": "言語",
+  "systemLanguage": "システム ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "アプリはお使いの言語に翻訳されていないため、英語で表示されています。",
+  "killSwitch": "キルスイッチ",
+  "killSwitchDescription": "サーバー接続が落ちた場合、インターネットへのアクセスを自動的に遮断します。",
+  "serverAddFromLink": "リンクから",
+  "serverAddManually": "手動で追加する",
+  "serverLinkLabel": "サーバーリンク",
+  "serverLinkFormats": "tt:// または https://",
+  "serverLinkInvalid": "tt:// または https:// リンクを使用してください",
+  "serverLinkContinue": "続行",
+  "serverLinkAddFailed": "サーバーを追加できませんでした。リンクが正しいことを確認して、もう一度お試しください",
+  "serverLinkUnreachable": "サーバーに接続できませんでした。インターネット接続を確認し、リンクが正しいことを確認してください",
+  "serverLinkInvalidCredentials": "リンクのユーザ名またはパスワードが間違っています",
+  "serverLinkHelpTitle": "「サーバーリンク」とは？",
+  "serverLinkHelpText": "tt://リンクには、エンコードされたサーバー詳細が含まれています。詳細は自動的に更新されませんが、手動で編集できます。\n\nhttps://リンクは、リンクのホストからサーバーの詳細を読み込みます。TrustTunnelはそれらを自動的に更新して、詳細を最新の状態に保つことができます。",
+  "serverLinkHelpDismiss": "OK",
+  "serverLinkCredentialsPrompt": "リンクと一緒に受け取ったユーザ名とパスワードを入力してください。",
+  "serverLinkUsername": "リンクのユーザー名",
+  "serverLinkPassword": "リンクのパスワード",
+  "serverLinkHidePassword": "パスワードを隠す",
+  "serverLinkShowPassword": "パスワードを表示する",
+  "subscriptionServerAdded": "サーバー「<b>{serverName}</b>」を追加しました。",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "サーバー詳細は自動的に更新されます。",
+  "subscriptionRefresh": "サーバー詳細を更新する",
+  "subscriptionRefreshing": "更新しています…",
+  "subscriptionRefreshFailed": "更新できませんでした。しばらく経ってからもう一度お試しください。",
+  "subscriptionNeverRefreshed": "最終更新: 一度も更新されていません",
+  "subscriptionRefreshedNow": "最終更新: たった今",
+  "subscriptionRefreshedMinutes": "{count, plural, other{最終更新: {count}分前}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, other{最終更新: {count}時間前}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, other{最終更新: {count}日前}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, other{最終更新: {count}か月前}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, other{最終更新: {count}年前}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "サーバー詳細が更新されました",
+  "subscriptionExpandLink": "広げる",
+  "subscriptionCollapseLink": "折りたたむ",
+  "subscriptionCopyLink": "コピー",
+  "subscriptionManagedDetails": "リンクから詳細の一部を確認できます。これらは自動的に更新され、ここでは編集できません。",
+  "subscriptionAutomaticRefresh": "サーバー詳細の自動更新",
+  "subscriptionIntervalHourly": "{count, plural, other{{count}時間ごと}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "オフ",
+  "subscriptionIntervalDefault": "デフォルト",
+  "subscriptionIntervalManualOnly": "自動更新オフ。サーバー詳細の更新は手動で行えます。"
 }

@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Създайте първия си сървър",
-  "serversEmptyDescription": "Създайте сървър за сигурно и анонимно прехвърляне на данни",
+  "serversEmptyTitle": "Добавете първия си сървър",
+  "serversEmptyDescription": "Свържете се със сървъра си с TrustTunnel. Добавете\nго от връзка или въведете данните ръчно",
   "create": "Създайте",
   "save": "Запазване",
   "unknownError": "Неизвестна грешка",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Неуспешно изтегляне на актуализацията",
   "updateDownloadErrorDescription": "Проверете интернет връзката си и опитайте отново",
   "updateDamagedError": "Файлът на актуализацията е повреден",
-  "updatePermissionError": "Windows се нуждае от разрешение, за да инсталира актуализацията",
+  "updatePermissionError": "Разрешете на приложението да инсталира актуализацията",
   "updatePermissionErrorDescription": "Щракнете върху „Да“, когато бъдете попитани дали разрешавате промените",
   "updateInstallError": "Неуспешно инсталиране на актуализацията",
   "updatedToVersion": "Актуализирано до версия {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Налична актуализация",
   "tryAgain": "Опитай пак",
-  "general": "Общи"
+  "general": "Общи",
+  "language": "Език",
+  "systemLanguage": "Системен ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "Приложението е на английски, тъй като не е преведено на вашия език",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Блокира достъпа до интернет, ако връзката със сървъра прекъсне",
+  "serverAddFromLink": "От връзка",
+  "serverAddManually": "Ръчно",
+  "serverLinkLabel": "Връзка към сървъра",
+  "serverLinkFormats": "tt:// или https://",
+  "serverLinkInvalid": "Използвайте връзка tt:// или https://",
+  "serverLinkContinue": "Продължи",
+  "serverLinkAddFailed": "Сървърът не можа да бъде добавен. Уверете се, че връзката е правилна, и опитайте отново",
+  "serverLinkUnreachable": "Сървърът е недостъпен. Проверете интернет връзката си и се уверете, че връзката е правилна",
+  "serverLinkInvalidCredentials": "Потребителското име или паролата за връзката са неправилни",
+  "serverLinkHelpTitle": "Какво е връзка към сървър?",
+  "serverLinkHelpText": "Връзката tt:// съдържа кодирани данни за сървъра. Данните не се актуализират автоматично, но можете да ги редактирате ръчно\n\nВръзката https:// зарежда данните за сървъра от хоста на връзката. TrustTunnel може да ги опреснява автоматично, за да поддържа данните актуални",
+  "serverLinkHelpDismiss": "Разбрах",
+  "serverLinkCredentialsPrompt": "Въведете потребителското име и паролата, които получихте с връзката",
+  "serverLinkUsername": "Потребителско име за връзката",
+  "serverLinkPassword": "Парола за връзката",
+  "serverLinkHidePassword": "Скриване на паролата",
+  "serverLinkShowPassword": "Показване на паролата",
+  "subscriptionServerAdded": "Сървърът <b>{serverName}</b> е добавен",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Данните за сървъра се опресняват автоматично",
+  "subscriptionRefresh": "Опресняване на данните за сървъра",
+  "subscriptionRefreshing": "Опресняване…",
+  "subscriptionRefreshFailed": "Неуспешно опресняване. Опитайте отново по-късно",
+  "subscriptionNeverRefreshed": "Никога не е опреснявано",
+  "subscriptionRefreshedNow": "Последно опресняване току-що",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Последно опресняване преди {count} минута} other{Последно опресняване преди {count} минути}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Последно опресняване преди {count} час} other{Последно опресняване преди {count} часа}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Последно опресняване преди {count} ден} other{Последно опресняване преди {count} дни}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Последно опресняване преди {count} месец} other{Последно опресняване преди {count} месеца}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Последно опресняване преди {count} година} other{Последно опресняване преди {count} години}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Данните за сървъра са актуализирани",
+  "subscriptionExpandLink": "Разгъване",
+  "subscriptionCollapseLink": "Свиване",
+  "subscriptionCopyLink": "Копирай",
+  "subscriptionManagedDetails": "Връзката предоставя част от данните. Те се актуализират автоматично и не могат да се редактират тук",
+  "subscriptionAutomaticRefresh": "Автоматично опресняване на данните за сървъра",
+  "subscriptionIntervalHourly": "{count, plural, one{Всеки час} other{На всеки {count} часа}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Никога",
+  "subscriptionIntervalDefault": "По подразбиране",
+  "subscriptionIntervalManualOnly": "Автоматичното опресняване е изключено. Можете да опресните данните за сървъра ръчно"
 }

@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Vytvorte svoj prvý server",
-  "serversEmptyDescription": "Vytvorte server na bezpečný a anonymný prenos údajov",
+  "serversEmptyTitle": "Pridajte svoj prvý server",
+  "serversEmptyDescription": "Pripojte sa k serveru pomocou TrustTunnel. Pridajte\nz odkazu alebo zadajte údaje manuálne",
   "create": "Vytvoriť",
   "save": "Uložiť",
   "unknownError": "Neznáma chyba",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Nepodarilo sa stiahnuť aktualizáciu",
   "updateDownloadErrorDescription": "Skontrolujte svoje internetové pripojenie a skúste to znova",
   "updateDamagedError": "Aktualizačný súbor je poškodený",
-  "updatePermissionError": "Windows potrebuje povolenie na inštaláciu aktualizácie",
+  "updatePermissionError": "Povoliť aplikácii nainštalovať aktualizáciu",
   "updatePermissionErrorDescription": "Kliknite na Áno, keď sa zobrazí výzva na povolenie zmien",
   "updateInstallError": "Nepodarilo sa nainštalovať aktualizáciu",
   "updatedToVersion": "Aktualizované na verziu {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Aktualizácia je k dispozícii",
   "tryAgain": "Skúste znova",
-  "general": "General"
+  "general": "General",
+  "language": "Jazyk",
+  "systemLanguage": "Systém ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "Aplikácia je v angličtine, pretože nie je preložená do Vášho jazyka",
+  "killSwitch": "Hlavný vypínač",
+  "killSwitchDescription": "Blokuje prístup na internet, ak sa preruší pripojenie k serveru",
+  "serverAddFromLink": "Z odkazu",
+  "serverAddManually": "Ručne",
+  "serverLinkLabel": "Odkaz na server",
+  "serverLinkFormats": "tt:// alebo https://",
+  "serverLinkInvalid": "Použite odkaz tt:// alebo https://",
+  "serverLinkContinue": "Pokračovať",
+  "serverLinkAddFailed": "Nepodarilo sa pridať server. Uistite sa, že odkaz je správny, a skúste to znova",
+  "serverLinkUnreachable": "Nepodarilo sa spojiť so serverom. Skontrolujte internetové pripojenie a uistite sa, že odkaz je správny",
+  "serverLinkInvalidCredentials": "Meno používateľa alebo heslo pre odkaz je nesprávne",
+  "serverLinkHelpTitle": "Čo je odkaz na server?",
+  "serverLinkHelpText": "Odkaz tt:// obsahuje zakódované podrobnosti o serveri. Podrobnosti sa neaktualizujú automaticky, ale môžete ich upraviť manuálne\n\nOdkaz https:// načíta podrobnosti o serveri z hostiteľa odkazu. TrustTunnel ich dokáže automaticky aktualizovať, aby boli podrobnosti aktuálne",
+  "serverLinkHelpDismiss": "Chápem",
+  "serverLinkCredentialsPrompt": "Zadajte používateľské meno a heslo, ktoré ste dostali z odkazu",
+  "serverLinkUsername": "Používateľské meno odkazu",
+  "serverLinkPassword": "Heslo na odkaz",
+  "serverLinkHidePassword": "Skryť heslo",
+  "serverLinkShowPassword": "Ukázať heslo",
+  "subscriptionServerAdded": "Server <b>{serverName}</b> bol pridaný",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Podrobnosti o serveri sa automaticky obnovujú",
+  "subscriptionRefresh": "Obnoviť podrobnosti o serveri",
+  "subscriptionRefreshing": "Obnovuje sa…",
+  "subscriptionRefreshFailed": "Obnovenie zlyhalo. Skúste to znova neskôr",
+  "subscriptionNeverRefreshed": "Nikdy neobnovené",
+  "subscriptionRefreshedNow": "Naposledy obnovené práve teraz",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Naposledy obnovené {count} pred minútou} few{Naposledy obnovené {count} pred minútami} many{Naposledy obnovené {count} pred minútami} other{Naposledy obnovené {count} pred minútami}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Naposledy obnovené pred {count} hodinou} few{Naposledy obnovené pred {count} hodinami} many{Naposledy obnovené pred {count} hodinami} other{Naposledy obnovené pred {count} hodinami}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Naposledy obnovené pred {count} dňom} few{Naposledy obnovené pred {count} dňami} many{Naposledy obnovené pred {count} dňami} other{Naposledy obnovené pred {count} dňami}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Naposledy obnovené pred {count} mesiacom} few{Naposledy obnovené pred {count} mesiacmi} many{Naposledy obnovené pred {count} mesiacmi} other{Naposledy obnovené pred {count} mesiacmi}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Naposledy obnovené pred {count} rokom} few{Naposledy obnovené pred {count} rokmi} many{Naposledy obnovené pred {count} rokmi} other{Naposledy obnovené pred {count} rokmi}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Podrobnosti o serveri boli aktualizované",
+  "subscriptionExpandLink": "Rozšíriť",
+  "subscriptionCollapseLink": "Zbaliť",
+  "subscriptionCopyLink": "Kopírovať",
+  "subscriptionManagedDetails": "Odkaz poskytuje niektoré podrobnosti. Ich aktualizácia prebieha automaticky a nemožno ich tu upraviť",
+  "subscriptionAutomaticRefresh": "Automaticky obnovovať podrobnosti o serveri",
+  "subscriptionIntervalHourly": "{count, plural, one{Každú hodinu} few{Každé {count} hodiny} many{Každých {count} hodín} other{Každých {count} hodín}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Nikdy",
+  "subscriptionIntervalDefault": "Predvolené",
+  "subscriptionIntervalManualOnly": "Automatické obnovovanie je vypnuté. Podrobnosti o serveri môžete obnoviť manuálne"
 }

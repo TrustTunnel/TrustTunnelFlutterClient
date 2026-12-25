@@ -14,10 +14,10 @@
 
 <p align="center">
   <b>Download:</b>
-  <a href="https://agrd.io/android_trusttunnel">Android</a>
-  · <a href="https://github.com/TrustTunnel/TrustTunnelFlutterClient/releases/latest">Android (standalone)</a>
-  · <a href="https://agrd.io/ios_trusttunnel">iOS</a>
-  · <a href="https://agrd.io/macos_trusttunnel">macOS</a>
+  <a href="https://agrd.io/android_trusttunnel">Google Play (Android)</a>
+  · <a href="https://agrd.io/trusttunnel_android_apk">Android APK</a>
+  · <a href="https://agrd.io/ios_trusttunnel">App Store (iOS)</a>
+  · <a href="https://agrd.io/macos_trusttunnel">App Store (macOS)</a>
   · <a href="https://agrd.io/trusttunnel_windows">Windows</a>
   <br>
   <sub>

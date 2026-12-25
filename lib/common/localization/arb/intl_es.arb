@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Crea tu primer servidor",
-  "serversEmptyDescription": "Crea un servidor para transferir datos de forma segura y anónima",
+  "serversEmptyTitle": "Añade tu primer servidor",
+  "serversEmptyDescription": "Conéctate a tu servidor con TrustTunnel. Añádelo\ndesde un enlace o introduce los detalles manualmente",
   "create": "Crear",
   "save": "Guardar",
   "unknownError": "Error desconocido",
@@ -280,7 +280,7 @@
   "updateDownloadError": "No se pudo descargar la actualización",
   "updateDownloadErrorDescription": "Comprueba tu conexión a Internet e inténtalo de nuevo",
   "updateDamagedError": "El archivo de actualización está dañado",
-  "updatePermissionError": "Windows necesita permiso para instalar la actualización",
+  "updatePermissionError": "Permitir que la aplicación instale la actualización",
   "updatePermissionErrorDescription": "Haz clic en Sí cuando se te pida permitir cambios",
   "updateInstallError": "No se pudo instalar la actualización",
   "updatedToVersion": "Actualizado a la versión {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Actualización disponible",
   "tryAgain": "Volver a intentar",
-  "general": "General"
+  "general": "General",
+  "language": "Idioma",
+  "systemLanguage": "Sistema ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "La aplicación está en inglés porque no está traducida a tu idioma",
+  "killSwitch": "Interruptor de apagado",
+  "killSwitchDescription": "Bloquea el acceso a Internet si se pierde la conexión con el servidor",
+  "serverAddFromLink": "Desde el enlace",
+  "serverAddManually": "Manualmente",
+  "serverLinkLabel": "Enlace del servidor",
+  "serverLinkFormats": "tt:// o https://",
+  "serverLinkInvalid": "Usa un enlace tt:// o https://",
+  "serverLinkContinue": "Continuar",
+  "serverLinkAddFailed": "No se pudo añadir el servidor. Asegúrate de que el enlace sea correcto e inténtalo de nuevo",
+  "serverLinkUnreachable": "No se pudo conectar con el servidor. Comprueba tu conexión a Internet y asegúrate de que el enlace sea correcto",
+  "serverLinkInvalidCredentials": "El nombre de usuario o la contraseña del enlace es incorrecto",
+  "serverLinkHelpTitle": "¿Qué es un enlace de servidor?",
+  "serverLinkHelpText": "Un enlace tt:// contiene los detalles del servidor codificados. Los detalles no se actualizan automáticamente, pero puedes editarlos manualmente\n\nUn enlace https:// carga los detalles del servidor desde el host del enlace. TrustTunnel puede actualizarlos automáticamente para mantener los detalles al día",
+  "serverLinkHelpDismiss": "Entiendo",
+  "serverLinkCredentialsPrompt": "Ingresa el nombre de usuario y la contraseña que recibiste con el enlace",
+  "serverLinkUsername": "Nombre de usuario del enlace",
+  "serverLinkPassword": "Contraseña del enlace",
+  "serverLinkHidePassword": "Ocultar contraseña",
+  "serverLinkShowPassword": "Mostrar contraseña",
+  "subscriptionServerAdded": "Servidor <b>{serverName}</b> añadido",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Los detalles del servidor se actualizan automáticamente",
+  "subscriptionRefresh": "Actualizar detalles del servidor",
+  "subscriptionRefreshing": "Actualizando…",
+  "subscriptionRefreshFailed": "No se pudo actualizar. Inténtalo de nuevo más tarde",
+  "subscriptionNeverRefreshed": "Nunca actualizado",
+  "subscriptionRefreshedNow": "Actualizado hace un momento",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Actualizado hace {count} minuto} two{Actualizado hace {count} minutos} few{Actualizado hace {count} minutos} many{Actualizado hace {count} minutos} other{Actualizado hace {count} minutos}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Actualizado hace {count} hora} two{Actualizado hace {count} horas} few{Actualizado hace {count} horas} many{Actualizado hace {count} horas} other{Actualizado hace {count} horas}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Actualizado hace {count} día} two{Actualizado hace {count} días} few{Actualizado hace {count} días} many{Actualizado hace {count} días} other{Actualizado hace {count} días}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Actualizado hace {count} mes} two{Actualizado hace {count} meses} few{Actualizado hace {count} meses} many{Actualizado hace {count} meses} other{Actualizado hace {count} meses}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Actualizado hace {count} año} two{Actualizado hace {count} años} few{Actualizado hace {count} años} many{Actualizado hace {count} años} other{Actualizado hace {count} años}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Detalles del servidor actualizados",
+  "subscriptionExpandLink": "Expandir",
+  "subscriptionCollapseLink": "Contraer",
+  "subscriptionCopyLink": "Copiar",
+  "subscriptionManagedDetails": "El enlace proporciona algunos de los detalles. Se actualizan automáticamente y no se pueden editar aquí",
+  "subscriptionAutomaticRefresh": "Actualizar los detalles del servidor automáticamente",
+  "subscriptionIntervalHourly": "{count, plural, one{Cada hora} two{Cada {count} horas} few{Cada {count} horas} many{Cada {count} horas} other{Cada {count} horas}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Nunca",
+  "subscriptionIntervalDefault": "Predeterminado",
+  "subscriptionIntervalManualOnly": "La actualización automática está desactivada. Puedes actualizar los detalles del servidor manualmente"
 }

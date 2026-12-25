@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Stwórz swój pierwszy serwer",
-  "serversEmptyDescription": "Utwórz serwer do bezpiecznego i anonimowego przesyłania danych",
+  "serversEmptyTitle": "Dodaj swój pierwszy serwer",
+  "serversEmptyDescription": "Połącz się ze swoim serwerem za pomocą TrustTunnel. Dodaj\ngo z linku lub wprowadź szczegóły ręcznie",
   "create": "Utwórz",
   "save": "Zapisz",
   "unknownError": "Błąd nieznany",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Nie udało się pobrać aktualizacji",
   "updateDownloadErrorDescription": "Sprawdź swoje połączenie z Internetem i spróbuj ponownie",
   "updateDamagedError": "Plik aktualizacji jest uszkodzony",
-  "updatePermissionError": "Aby zainstalować aktualizację, system Windows potrzebuje uprawnień",
+  "updatePermissionError": "Zezwól aplikacji na zainstalowanie aktualizacji",
   "updatePermissionErrorDescription": "Kliknij Tak, gdy pojawi się prośba o zezwolenie na wprowadzanie zmian",
   "updateInstallError": "Nie udało się zainstalować aktualizacji",
   "updatedToVersion": "Zaktualizowano do wersji {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Dostępna aktualizacja",
   "tryAgain": "Spróbuj ponownie",
-  "general": "General"
+  "general": "General",
+  "language": "Język",
+  "systemLanguage": "Systemowy ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "Aplikacja jest w języku angielskim, ponieważ nie została przetłumaczona na Twój język",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Blokuje dostęp do Internetu w przypadku utraty połączenia z serwerem",
+  "serverAddFromLink": "Z linku",
+  "serverAddManually": "Ręcznie",
+  "serverLinkLabel": "Link do serwera",
+  "serverLinkFormats": "tt:// lub https://",
+  "serverLinkInvalid": "Użyj linku tt:// lub https://",
+  "serverLinkContinue": "Dalej",
+  "serverLinkAddFailed": "Nie udało się dodać serwera. Upewnij się, że link jest poprawny, i spróbuj ponownie",
+  "serverLinkUnreachable": "Nie udało się połączyć z serwerem. Sprawdź połączenie z Internetem i upewnij się, że link jest poprawny",
+  "serverLinkInvalidCredentials": "Nazwa użytkownika lub hasło dla linku są nieprawidłowe",
+  "serverLinkHelpTitle": "Czym jest link do serwera?",
+  "serverLinkHelpText": "Link tt:// zawiera zakodowane szczegóły serwera. Szczegóły nie są aktualizowane automatycznie, ale można je edytować ręcznie\n\nLink https:// ładuje szczegóły serwera z hosta linku. TrustTunnel może odświeżać je automatycznie, aby zachować aktualność szczegółów",
+  "serverLinkHelpDismiss": "Rozumiem",
+  "serverLinkCredentialsPrompt": "Wprowadź nazwę użytkownika i hasło otrzymane z linkiem",
+  "serverLinkUsername": "Nazwa użytkownika linku",
+  "serverLinkPassword": "Hasło linku",
+  "serverLinkHidePassword": "Ukryj hasło",
+  "serverLinkShowPassword": "Pokaż hasło",
+  "subscriptionServerAdded": "Dodano serwer <b>{serverName}</b>",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Szczegóły serwera odświeżają się automatycznie",
+  "subscriptionRefresh": "Odśwież szczegóły serwera",
+  "subscriptionRefreshing": "Odświeżanie…",
+  "subscriptionRefreshFailed": "Nie udało się odświeżyć. Spróbuj ponownie później",
+  "subscriptionNeverRefreshed": "Nigdy nie odświeżano",
+  "subscriptionRefreshedNow": "Ostatnio odświeżono przed chwilą",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Ostatnio odświeżono {count} minutę temu} few{Ostatnio odświeżono {count} minuty temu} many{Ostatnio odświeżono {count} minut temu} other{Ostatnio odświeżono {count} minut temu}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Ostatnio odświeżono {count} godzinę temu} few{Ostatnio odświeżono {count} godziny temu} many{Ostatnio odświeżono {count} godzin temu} other{Ostatnio odświeżono {count} godzin temu}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Ostatnio odświeżono {count} dzień temu} few{Ostatnio odświeżono {count} dni temu} many{Ostatnio odświeżono {count} dni temu} other{Ostatnio odświeżono {count} dni temu}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Ostatnio odświeżono {count} miesiąc temu} few{Ostatnio odświeżono {count} miesiące temu} many{Ostatnio odświeżono {count} miesięcy temu} other{Ostatnio odświeżono {count} miesięcy temu}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Ostatnio odświeżono {count} rok temu} few{Ostatnio odświeżono {count} lata temu} many{Ostatnio odświeżono {count} lat temu} other{Ostatnio odświeżono {count} lat temu}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Zaktualizowano szczegóły serwera",
+  "subscriptionExpandLink": "Rozwiń",
+  "subscriptionCollapseLink": "Zwiń",
+  "subscriptionCopyLink": "Kopiuj",
+  "subscriptionManagedDetails": "Link dostarcza część szczegółów. Są one aktualizowane automatycznie i nie można ich tutaj edytować",
+  "subscriptionAutomaticRefresh": "Automatycznie odświeżaj szczegóły serwera",
+  "subscriptionIntervalHourly": "{count, plural, one{Co godzinę} few{Co {count} godziny} many{Co {count} godzin} other{Co {count} godzin}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Nigdy",
+  "subscriptionIntervalDefault": "Tryb domyślny",
+  "subscriptionIntervalManualOnly": "Automatyczne odświeżanie jest wyłączone. Możesz odświeżyć szczegóły serwera ręcznie"
 }

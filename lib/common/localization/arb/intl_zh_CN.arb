@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "创建您的第一台服务器",
-  "serversEmptyDescription": "创建服务器，实现安全、匿名的数据传输",
+  "serversEmptyTitle": "添加您的第一个服务器",
+  "serversEmptyDescription": "用 TrustTunnel 连接您的服务器。\n通过链接添加，或手动输入详细信息。",
   "create": "创建",
   "save": "保存",
   "unknownError": "未知错误",
@@ -280,7 +280,7 @@
   "updateDownloadError": "无法下载更新",
   "updateDownloadErrorDescription": "请检查互联网连接并重试",
   "updateDamagedError": "更新文件已损坏",
-  "updatePermissionError": "Windows 需要权限才能安装更新",
+  "updatePermissionError": "允许应用程序安装更新",
   "updatePermissionErrorDescription": "在询问是否允许更改时，请点击「是」",
   "updateInstallError": "无法安装更新",
   "updatedToVersion": "已更新至版本 {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "有可用更新",
   "tryAgain": "重试",
-  "general": "General"
+  "general": "General",
+  "language": "语言",
+  "systemLanguage": "系统（{language}）",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "此应用程序目前为英文，因为尚未翻译为您的语言",
+  "killSwitch": "紧急开关",
+  "killSwitchDescription": "服务器连接中断时阻止互联网访问",
+  "serverAddFromLink": "通过链接",
+  "serverAddManually": "手动",
+  "serverLinkLabel": "服务器链接",
+  "serverLinkFormats": "tt:// 或 https://",
+  "serverLinkInvalid": "请使用 tt:// 或 https:// 链接",
+  "serverLinkContinue": "继续",
+  "serverLinkAddFailed": "无法添加服务器。请确保链接正确并重试",
+  "serverLinkUnreachable": "无法连接服务器。请检查互联网连接，并确保链接正确。",
+  "serverLinkInvalidCredentials": "链接的用户名或密码不正确",
+  "serverLinkHelpTitle": "什么是服务器链接？",
+  "serverLinkHelpText": "一个 tt:// 链接包含经过编码的服务器详情。这些详情不会自动更新，但您可以手动编辑。\n\n一个 https:// 链接会从链接的主机加载服务器详情。TrustTunnel 可以自动刷新这些详情，以确保其保持最新。",
+  "serverLinkHelpDismiss": "知道了",
+  "serverLinkCredentialsPrompt": "请输入随链接提供的用户名和密码",
+  "serverLinkUsername": "链接用户名",
+  "serverLinkPassword": "链接密码",
+  "serverLinkHidePassword": "隐藏密码",
+  "serverLinkShowPassword": "显示密码",
+  "subscriptionServerAdded": "服务器 <b>{serverName}</b> 已添加",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "服务器详情自动刷新",
+  "subscriptionRefresh": "刷新服务器详情",
+  "subscriptionRefreshing": "正在刷新…",
+  "subscriptionRefreshFailed": "未能刷新。请稍后重试",
+  "subscriptionNeverRefreshed": "从未刷新",
+  "subscriptionRefreshedNow": "上次刷新：刚刚",
+  "subscriptionRefreshedMinutes": "{count, plural, other{上次刷新：{count} 分钟前}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, other{上次刷新：{count} 小时前}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, other{上次刷新：{count} 天前}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, other{上次刷新：{count} 个月前}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, other{上次刷新：{count} 年前}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "服务器详情已更新",
+  "subscriptionExpandLink": "展开",
+  "subscriptionCollapseLink": "收起",
+  "subscriptionCopyLink": "复制",
+  "subscriptionManagedDetails": "该链接提供部分详情。这些详情会自动更新，且无法在此处编辑。",
+  "subscriptionAutomaticRefresh": "自动刷新服务器详情",
+  "subscriptionIntervalHourly": "{count, plural, =1{每小时} other{每 {count} 小时}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "从不",
+  "subscriptionIntervalDefault": "默认",
+  "subscriptionIntervalManualOnly": "自动刷新已关闭。您可以手动刷新服务器详情"
 }

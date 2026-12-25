@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "İlk sunucunu oluştur",
-  "serversEmptyDescription": "Güvenli ve anonim veri aktarımı için bir sunucu oluşturun",
+  "serversEmptyTitle": "İlk sunucunu ekle",
+  "serversEmptyDescription": "TrustTunnel ile sunucunuza bağlanın. Bağlantıyı kullanarak ekleyin veya bilgileri el ile girin",
   "create": "Oluştur",
   "save": "Kaydet",
   "unknownError": "Bilinmeyen hata",
@@ -146,11 +146,11 @@
   "tlsAuthenticationClientRandomAuthKey": "Client Random kimlik doğrulama anahtarı",
   "clientRandomAuthKeyLabel": "Client Random kimlik doğrulama anahtarı, onaltılık dizi",
   "clientRandomAuthKeyHint": "abcdef",
-  "clientRandomAuthKeyHelper": "Maksimum uzunluk — 64 karakter",
+  "clientRandomAuthKeyHelper": "En fazla uzunluk — 64 karakter",
   "clientRandomAuthKeySlashError": "Kimlik doğrulama anahtarı “/” içeren değerleri desteklemiyor",
   "clientRandomLabel": "Client Random, onaltılık dizi",
   "clientRandomHint": "abcdef, 0a0b0c/0f0f0f",
-  "clientRandomHelper": "Maksimum uzunluk — 64 karakter",
+  "clientRandomHelper": "En fazla uzunluk — 64 karakter",
   "pemLabel": "Kendinden imzalı sertifika, PEM dosyası",
   "importHint": "İçe aktar",
   "ipv6Label": "Sunucu üzerinden IPv6 bağlantılarına izin ver",
@@ -186,7 +186,7 @@
   "connectionLogEmptyDescription": "Bağlantı günlüğü, trafiğinizin nereye gittiğini ve nasıl yönlendirildiğini gösterir. İlk kaydı eklemek için sunucunuza bağlanın ve bir web sitesi açın",
   "exitDialogTitle": "TrustTunnel'den çıkılsın mı?",
   "exitDialogDescription": "Bu işlem, etkin sunucuyla bağlantınızı kesecektir",
-  "quit": "Çıkış",
+  "quit": "Çıkış yap",
   "dontQuit": "Çıkış yapma",
   "trayStatus": "Durum: {status}",
   "@trayStatus": {
@@ -279,9 +279,9 @@
   "updateCheckError": "Güncellemeler denetlenemedi",
   "updateDownloadError": "Güncelleme indirilemedi",
   "updateDownloadErrorDescription": "İnternet bağlantınızı kontrol edin ve tekrar deneyin",
-  "updateDamagedError": "Güncelleme dosyası hasarlı",
-  "updatePermissionError": "Windows'un güncellemeyi yüklemek için izne ihtiyacı var",
-  "updatePermissionErrorDescription": "Değişiklik yapılmasına izin verilmesi istendiğinde Evet'e tıklayın",
+  "updateDamagedError": "Güncelleme dosyası bozuk",
+  "updatePermissionError": "Uygulamanın güncellemeyi yüklemesine izin verin",
+  "updatePermissionErrorDescription": "Değişiklik yapılmasına izin verilmesi istendiğinde Evet öğesine tıklayın",
   "updateInstallError": "Güncelleme yüklenemedi",
   "updatedToVersion": "{version} sürümüne güncellendi",
   "@updatedToVersion": {
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Güncelleme mevcut",
   "tryAgain": "Tekrar dene",
-  "general": "Genel"
+  "general": "Genel",
+  "language": "Dil",
+  "systemLanguage": "Sistem ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "Uygulama dilinize çevrilmediği için İngilizce'dir",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Sunucu bağlantısı kesilirse internet erişimini engeller",
+  "serverAddFromLink": "Bağlantıdan",
+  "serverAddManually": "El ile",
+  "serverLinkLabel": "Sunucu bağlantısı",
+  "serverLinkFormats": "tt:// veya https://",
+  "serverLinkInvalid": "tt:// veya https:// bağlantısı kullanın",
+  "serverLinkContinue": "Devam et",
+  "serverLinkAddFailed": "Sunucu eklenemedi. Bağlantının doğru olduğundan emin olun ve tekrar deneyin",
+  "serverLinkUnreachable": "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin ve bağlantının doğru olduğundan emin olun",
+  "serverLinkInvalidCredentials": "Bağlantının kullanıcı adı veya parolası yanlış",
+  "serverLinkHelpTitle": "Sunucu bağlantısı nedir?",
+  "serverLinkHelpText": "Bir tt:// bağlantısı, kodlanmış sunucu ayrıntıları içerir. Ayrıntılar otomatik olarak güncellenmez, ancak bunları el ile düzenleyebilirsiniz\n\nBir https:// bağlantısı, sunucu ayrıntılarını bağlantının barındırıldığı sunucudan yükler. TrustTunnel, ayrıntıları güncel tutmak için bunları otomatik olarak yenileyebilir",
+  "serverLinkHelpDismiss": "Anladım",
+  "serverLinkCredentialsPrompt": "Bağlantıyla aldığınız kullanıcı adı ve parolayı girin",
+  "serverLinkUsername": "Bağlantı kullanıcı adı",
+  "serverLinkPassword": "Bağlantı parolası",
+  "serverLinkHidePassword": "Parolayı gizle",
+  "serverLinkShowPassword": "Parolayı göster",
+  "subscriptionServerAdded": "<b>{serverName}</b> sunucusu eklendi",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Sunucu ayrıntıları otomatik olarak yenilenir",
+  "subscriptionRefresh": "Sunucu ayrıntılarını yenile",
+  "subscriptionRefreshing": "Yenileniyor…",
+  "subscriptionRefreshFailed": "Yenilenemedi. Daha sonra tekrar deneyin",
+  "subscriptionNeverRefreshed": "Hiç yenilenmedi",
+  "subscriptionRefreshedNow": "Az önce yenilendi",
+  "subscriptionRefreshedMinutes": "{count, plural, one{En son {count} dakika önce yenilendi} other{En son {count} dakika önce yenilendi}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{En son {count} saat önce yenilendi} other{En son {count} saat önce yenilendi}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{En son {count} gün önce yenilendi} other{En son {count} gün önce yenilendi}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{En son {count} ay önce yenilendi} other{En son {count} ay önce yenilendi}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{En son {count} yıl önce yenilendi} other{En son {count} yıl önce yenilendi}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Sunucu ayrıntıları güncellendi",
+  "subscriptionExpandLink": "Genişlet",
+  "subscriptionCollapseLink": "Daralt",
+  "subscriptionCopyLink": "Kopyala",
+  "subscriptionManagedDetails": "Bağlantı ayrıntıların bir kısmını sağlar. Bunlar otomatik olarak güncellenir ve buradan düzenlenemez",
+  "subscriptionAutomaticRefresh": "Sunucu ayrıntılarını otomatik yenile",
+  "subscriptionIntervalHourly": "{count, plural, one{Her saat} other{Her {count} saatte bir}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Asla",
+  "subscriptionIntervalDefault": "Varsayılan",
+  "subscriptionIntervalManualOnly": "Otomatik yenileme kapalı. Sunucu ayrıntılarını el ile yenileyebilirsiniz"
 }

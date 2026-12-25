@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Opret den første server",
-  "serversEmptyDescription": "Opret en server til sikker og anonym dataoverførsel",
+  "serversEmptyTitle": "Tilføj den første server",
+  "serversEmptyDescription": "Tilslut egen server med TrustTunnel. Tilføj den\nfra et link, eller angiv oplysningerne manuelt",
   "create": "Opret",
   "save": "Gem",
   "unknownError": "Ukendt fejl",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Opdateringen kunne ikke downloades",
   "updateDownloadErrorDescription": "Tjek internetforbindelsen, og forsøg igen",
   "updateDamagedError": "Opdateringsfilen er beskadiget",
-  "updatePermissionError": "Windows behøver tilladelse til at installere opdateringen",
+  "updatePermissionError": "Tillad appen at installere opdateringen",
   "updatePermissionErrorDescription": "Klik på Ja, når der anmodes om at tillade ændringer",
   "updateInstallError": "Opdateringen kunne ikke installeres",
   "updatedToVersion": "Opdateret til version {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Opdatering tilgængelig",
   "tryAgain": "Forsøg igen",
-  "general": "Generelt"
+  "general": "Generelt",
+  "language": "Sprog",
+  "systemLanguage": "System ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "Appen er på engelsk, da den ikke er oversat til det aktuelle sprog",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Blokerer Internetadgang, hvis serverforbindelsen afbrydes",
+  "serverAddFromLink": "Fra link",
+  "serverAddManually": "Manuelt",
+  "serverLinkLabel": "Serverlink",
+  "serverLinkFormats": "tt:// eller https://",
+  "serverLinkInvalid": "Benyt et tt:// eller https:// link",
+  "serverLinkContinue": "Fortsæt",
+  "serverLinkAddFailed": "En server kunne ikke tilføjes. Sørg for, at linket er korrekt, og forsøg igen",
+  "serverLinkUnreachable": "Kunne ikke nå server. Tjek internetforbindelsen, og sørg for, at linket er korrekt",
+  "serverLinkInvalidCredentials": "Brugernavn eller adgangskode til linket er forkert",
+  "serverLinkHelpTitle": "Hvad er et serverlink?",
+  "serverLinkHelpText": "Et tt://-link indeholder kodede serveroplysninger. Oplysningerne opdateres ikke automatisk, men de kan redigeres manuelt\n\nEt https://-link indlæser serveroplysningerne fra linkets vært. TrustTunnel kan opfriske dem automatisk for at holde oplysningerne up to date",
+  "serverLinkHelpDismiss": "Forstået",
+  "serverLinkCredentialsPrompt": "Angiv brugernavnet og adgangskoden leveret med linket",
+  "serverLinkUsername": "Linkbrugernavn",
+  "serverLinkPassword": "Linkadgangskode",
+  "serverLinkHidePassword": "Skjul adgangskode",
+  "serverLinkShowPassword": "Vis adgangskode",
+  "subscriptionServerAdded": "Server <b>{serverName}</b> tilføjet",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Serveroplysninger opfriskes automatisk",
+  "subscriptionRefresh": "Opfrisk serveroplysninger",
+  "subscriptionRefreshing": "Opfrisker…",
+  "subscriptionRefreshFailed": "Mislykkedes at opfriske. Forsøg igen senere",
+  "subscriptionNeverRefreshed": "Aldrig opfrisket",
+  "subscriptionRefreshedNow": "Senest opfrisket netop nu",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Senest opfrisket for {count} minut siden} two{Senest opfrisket for {count} minutte siden} few{Senest opfrisket for {count} minutter siden} many{Senest opfrisket for {count} minutter siden} other{Senest opfrisket for {count} minutter siden}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Senest opfrisket {count} time siden} two{Senest opfrisket {count} timer siden} few{Senest opfrisket {count} timer siden} many{Senest opfrisket {count} timer siden} other{Senest opfrisket {count} timer siden}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Senest opfrisket {count} dag siden} two{Senest opfrisket {count} dage siden} few{Senest opfrisket {count} dage siden} many{Senest opfrisket {count} dage siden} other{Senest opfrisket {count} dage siden}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Senest opfrisket {count} måned siden} two{Senest opfrisket {count} måneder siden} few{Senest opfrisket {count} måneder siden} many{Senest opfrisket {count} måneder siden} other{Senest opfrisket {count} måneder siden}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Senest opfrisket {count} år siden} two{Senest opfrisket {count} år siden} few{Senest opfrisket {count} år siden} many{Senest opfrisket {count} år siden} other{Senest opfrisket {count} år siden}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Serveroplysninger opdateret",
+  "subscriptionExpandLink": "Udvid",
+  "subscriptionCollapseLink": "Skjul",
+  "subscriptionCopyLink": "Kopiér",
+  "subscriptionManagedDetails": "Linket leverer nogle af oplysningerne. De opdateres automatisk og kan ikke redigeres her",
+  "subscriptionAutomaticRefresh": "Autoopfrisk serveroplysninger",
+  "subscriptionIntervalHourly": "{count, plural, one{Hver time} two{Hver {count} timer} few{Hver {count} timer} many{Hver {count} timer} other{Hver {count} timer}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Aldrig",
+  "subscriptionIntervalDefault": "Standard",
+  "subscriptionIntervalManualOnly": "Automatisk opfriskning er slået fra. Serveroplysninger kan opfriskes manuelt"
 }

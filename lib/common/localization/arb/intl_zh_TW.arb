@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "建立您的第一台伺服器",
-  "serversEmptyDescription": "建立伺服器，實現安全、匿名的資料傳輸",
+  "serversEmptyTitle": "新增您的第一台伺服器",
+  "serversEmptyDescription": "使用 TrustTunnel 連線至您的伺服器。\n透過連結新增，或手動輸入詳細資訊。",
   "create": "建立",
   "save": "儲存",
   "unknownError": "未知的錯誤",
@@ -280,7 +280,7 @@
   "updateDownloadError": "無法下載更新",
   "updateDownloadErrorDescription": "請檢查您的互聯網連線並再試一次",
   "updateDamagedError": "更新檔案已損毀",
-  "updatePermissionError": "Windows 需要權限才能安裝更新",
+  "updatePermissionError": "允許應用程式安裝更新",
   "updatePermissionErrorDescription": "在詢問是否允許變更時，請點選「是」",
   "updateInstallError": "無法安裝更新",
   "updatedToVersion": "已更新至版本 {version}",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "有可用更新",
   "tryAgain": "再次嘗試",
-  "general": "General"
+  "general": "General",
+  "language": "語言",
+  "systemLanguage": "系統（{language}）",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "此應用程式目前為英文，因為尚未翻譯為您的語言。",
+  "killSwitch": "終止開關（Kill Switch）",
+  "killSwitchDescription": "伺服器連線中斷時封鎖互聯網存取",
+  "serverAddFromLink": "透過連結",
+  "serverAddManually": "手動地",
+  "serverLinkLabel": "伺服器連結",
+  "serverLinkFormats": "tt:// 或 https://",
+  "serverLinkInvalid": "請使用 tt:// 或 https:// 連結",
+  "serverLinkContinue": "繼續",
+  "serverLinkAddFailed": "無法新增伺服器。請確保連結是正確的並再試一次",
+  "serverLinkUnreachable": "無法連線至伺服器。請檢查您的互聯網連線，並確保連結是正確的。",
+  "serverLinkInvalidCredentials": "連結的使用者名稱或密碼不正確",
+  "serverLinkHelpTitle": "什麼是伺服器連結？",
+  "serverLinkHelpText": "一個 tt:// 連結包含經過編碼的伺服器詳情。這些詳情不會自動更新，但您可以手動編輯。\n\n一個 https:// 連結會從連結的主機載入伺服器詳情。TrustTunnel 可以自動重新整理這些詳情，以確保其保持最新。",
+  "serverLinkHelpDismiss": "知道了",
+  "serverLinkCredentialsPrompt": "請輸入隨連結提供的使用者名稱和密碼",
+  "serverLinkUsername": "連結使用者名稱",
+  "serverLinkPassword": "連結密碼",
+  "serverLinkHidePassword": "隱藏密碼",
+  "serverLinkShowPassword": "顯示密碼",
+  "subscriptionServerAdded": "伺服器 <b>{serverName}</b> 已新增",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "伺服器詳情會自動重新整理",
+  "subscriptionRefresh": "重新整理伺服器詳情",
+  "subscriptionRefreshing": "正在重新整理…",
+  "subscriptionRefreshFailed": "重新整理失敗。請稍後再試一次",
+  "subscriptionNeverRefreshed": "從未重新整理",
+  "subscriptionRefreshedNow": "上次重新整理：剛剛",
+  "subscriptionRefreshedMinutes": "{count, plural, other{上次重新整理：{count} 分鐘前}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, other{上次重新整理：{count} 小時前}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, other{上次重新整理：{count} 天前}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, other{上次重新整理：{count} 個月前}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, other{上次重新整理：{count} 年前}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "伺服器詳情已更新",
+  "subscriptionExpandLink": "展開",
+  "subscriptionCollapseLink": "收起",
+  "subscriptionCopyLink": "複製",
+  "subscriptionManagedDetails": "此連結提供部分詳情。這些詳情會自動更新，且無法在此處編輯。",
+  "subscriptionAutomaticRefresh": "自動重新整理伺服器詳情",
+  "subscriptionIntervalHourly": "{count, plural, =1{每小時} other{每 {count} 小時}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "從不",
+  "subscriptionIntervalDefault": "預設",
+  "subscriptionIntervalManualOnly": "自動重新整理已關閉。您可以手動重新整理伺服器詳情"
 }

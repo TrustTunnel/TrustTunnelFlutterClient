@@ -44,8 +44,8 @@
       }
     }
   },
-  "serversEmptyTitle": "Erstelle deinen ersten Server",
-  "serversEmptyDescription": "Server für sicheren, anonymen Datentransfer anlegen",
+  "serversEmptyTitle": "Ersten Server hinzufügen",
+  "serversEmptyDescription": "Verbinde deinen Server mit TrustTunnel. Füge ihn \nper Link hinzu oder gib die Daten manuell ein",
   "create": "Erstellen",
   "save": "Speichern",
   "unknownError": "Unbekannter Fehler",
@@ -280,7 +280,7 @@
   "updateDownloadError": "Update-Download gescheitert",
   "updateDownloadErrorDescription": "Überprüfe deine Verbindung und versuche es erneut",
   "updateDamagedError": "Die Update-Datei ist beschädigt",
-  "updatePermissionError": "Windows benötigt die Berechtigung, das Update zu installieren",
+  "updatePermissionError": "Erlaube der App, das Update zu installieren",
   "updatePermissionErrorDescription": "Bei Abfrage Änderungen mit „Ja“ erlauben",
   "updateInstallError": "Update nicht installiert",
   "updatedToVersion": "Auf Version {version} aktualisiert",
@@ -293,5 +293,105 @@
   },
   "updateAvailable": "Update verfügbar",
   "tryAgain": "Erneut versuchen",
-  "general": "Allgemein"
+  "general": "Allgemein",
+  "language": "Sprache",
+  "systemLanguage": "System ({language})",
+  "@systemLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguageUnsupportedDescription": "Die App ist auf Englisch, weil sie nicht in deine Sprache übersetzt ist",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Blockiert den Internetzugang, wenn die Serververbindung abbricht",
+  "serverAddFromLink": "Per Link",
+  "serverAddManually": "Manuell",
+  "serverLinkLabel": "Server-Link",
+  "serverLinkFormats": "tt:// oder https://",
+  "serverLinkInvalid": "Einen Link mit tt:// oder https:// verwenden",
+  "serverLinkContinue": "Weiter",
+  "serverLinkAddFailed": "Server nicht hinzugefügt. Link prüfen und erneut versuchen",
+  "serverLinkUnreachable": "Server nicht erreichbar. Internetverbindung und Link prüfen",
+  "serverLinkInvalidCredentials": "Der Benutzername oder das Passwort für den Link ist falsch",
+  "serverLinkHelpTitle": "Was ist ein Server-Link?",
+  "serverLinkHelpText": "Ein Link mit tt:// enthält verschlüsselte Serverdaten. Die Daten werden nicht automatisch aktualisiert, lassen sich aber manuell bearbeiten\n\nEin Link mit https:// lädt die Serverdaten vom Host des Links. TrustTunnel kann sie automatisch aktualisieren, um die Daten aktuell zu halten",
+  "serverLinkHelpDismiss": "Verstanden",
+  "serverLinkCredentialsPrompt": "Benutzername und Passwort vom Link eingeben",
+  "serverLinkUsername": "Link-Benutzername",
+  "serverLinkPassword": "Link-Passwort",
+  "serverLinkHidePassword": "Passwort ausblenden",
+  "serverLinkShowPassword": "Passwort anzeigen",
+  "subscriptionServerAdded": "Server <b>{serverName}</b> hinzugefügt",
+  "@subscriptionServerAdded": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionAutoRefreshCard": "Serverdetails werden automatisch aktualisiert",
+  "subscriptionRefresh": "Serverdetails aktualisieren",
+  "subscriptionRefreshing": "Aktualisieren…",
+  "subscriptionRefreshFailed": "Aktualisierung fehlgeschlagen. Versuche es später noch einmal",
+  "subscriptionNeverRefreshed": "Nie aktualisiert",
+  "subscriptionRefreshedNow": "Gerade eben aktualisiert",
+  "subscriptionRefreshedMinutes": "{count, plural, one{Zuletzt aktualisiert vor {count} Minute} other{Zuletzt aktualisiert vor {count} Minuten}}",
+  "@subscriptionRefreshedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedHours": "{count, plural, one{Zuletzt aktualisiert vor {count} Stunde} other{Zuletzt aktualisiert vor {count} Stunden}}",
+  "@subscriptionRefreshedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedDays": "{count, plural, one{Zuletzt aktualisiert vor {count} Tag} other{Zuletzt aktualisiert vor {count} Tagen}}",
+  "@subscriptionRefreshedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedMonths": "{count, plural, one{Zuletzt aktualisiert vor {count} Monat} other{Zuletzt aktualisiert vor {count} Monaten}}",
+  "@subscriptionRefreshedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionRefreshedYears": "{count, plural, one{Zuletzt aktualisiert vor {count} Jahr} other{Zuletzt aktualisiert vor {count} Jahren}}",
+  "@subscriptionRefreshedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionDetailsUpdated": "Serverdetails aktualisiert",
+  "subscriptionExpandLink": "Erweitern",
+  "subscriptionCollapseLink": "Einklappen",
+  "subscriptionCopyLink": "Kopieren",
+  "subscriptionManagedDetails": "Der Link stellt einige dieser Daten bereit. Sie werden automatisch aktualisiert und lassen sich hier nicht bearbeiten",
+  "subscriptionAutomaticRefresh": "Serverdetails automatisch aktualisieren",
+  "subscriptionIntervalHourly": "{count, plural, one{Jede Stunde} other{Alle {count} Stunden}}",
+  "@subscriptionIntervalHourly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionIntervalNever": "Nie",
+  "subscriptionIntervalDefault": "Standard",
+  "subscriptionIntervalManualOnly": "Automatische Aktualisierung ist aus. Du kannst Serverdetails manuell aktualisieren"
 }
